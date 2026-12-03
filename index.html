@@ -860,6 +860,8 @@ $('#mOut').onclick=()=>$('#btnLogout').click();
 $('#btnLogout').onclick=()=>logout();
 
 /* ================== routing ================== */
+// true = mitra hanya melihat form pendaftaran. Ubah ke false untuk membuka lagi portal monitoring & tagihan.
+const MITRA_HANYA_DAFTAR=true;
 const VP_DESK='width=1280, initial-scale='+Math.max(.25,Math.min(1,(screen.width||390)/1280)).toFixed(3);
 const isPhone=()=>Math.min(screen.width||9999,screen.height||9999)<820;
 const vpMode=()=>{try{return localStorage.getItem('stl_vp')||'desk'}catch(e){return 'desk'}};
@@ -873,13 +875,13 @@ function route(){
   const mm=v.match(/^mitra(\/daftar)?$/);
   if(mm){S.view='portal';$('#modalRoot').innerHTML='';document.body.classList.add('formmode','portalmode');const tok=mTok();
     if(!tok){if(PREG)endPortalReg();$$('.view').forEach(x=>x.classList.toggle('hidden',x.id!=='v-mlogin'));setTimeout(()=>$('#mlUser').focus(),50);return}
-    $$('.view').forEach(x=>x.classList.toggle('hidden',x.id!==(mm[1]?'v-daftar':'v-portal')));window.scrollTo(0,0);
-    if(mm[1])openPortalReg(tok,'#mitra');else{if(PREG)endPortalReg();loadPortal(tok,'#mitra')}return}
+    $$('.view').forEach(x=>x.classList.toggle('hidden',x.id!==(mm[1]||MITRA_HANYA_DAFTAR?'v-daftar':'v-portal')));window.scrollTo(0,0);
+    if(mm[1]||MITRA_HANYA_DAFTAR)openPortalReg(tok,'#mitra');else{if(PREG)endPortalReg();loadPortal(tok,'#mitra')}return}
   // Pratinjau admin: #m-<token>
   const pm=v.match(/^m-([A-Za-z0-9]{8,})(\/daftar)?$/);
   if(pm){S.view='portal';$('#modalRoot').innerHTML='';document.body.classList.add('formmode','portalmode');
-    $$('.view').forEach(x=>x.classList.toggle('hidden',x.id!==(pm[2]?'v-daftar':'v-portal')));window.scrollTo(0,0);
-    if(pm[2])openPortalReg(pm[1]);else{if(PREG)endPortalReg();loadPortal(pm[1])}return}
+    $$('.view').forEach(x=>x.classList.toggle('hidden',x.id!==(pm[2]||MITRA_HANYA_DAFTAR?'v-daftar':'v-portal')));window.scrollTo(0,0);
+    if(pm[2]||MITRA_HANYA_DAFTAR)openPortalReg(pm[1]);else{if(PREG)endPortalReg();loadPortal(pm[1])}return}
   document.body.classList.remove('portalmode');if(PREG)endPortalReg();
   if(!VIEWS.includes(v))v='home';
   S.view=v;$('#modalRoot').innerHTML='';
@@ -1094,7 +1096,7 @@ $('#fReg').addEventListener('submit',async e=>{
     $('#regDone').innerHTML=`<div class="card regdone"><div class="ic">✓</div><h2 style="font-size:22px;margin:0 0 6px">Permintaan akun berhasil dikirim</h2>
       <p style="color:var(--text-2);margin:0 0 14px">Nomor registrasi Anda:</p><div class="mono" style="font-size:22px;font-weight:700;letter-spacing:.04em">${esc(r.id)}</div>
       <p style="color:var(--text-2);max-width:500px;margin:16px auto">Simpan nomor ini. Status: <b>Pendaftaran</b> → admin Starlite akan <b>memverifikasi</b> lalu menyetujui hingga <b>akun aktif</b>. Statusnya bisa dipantau di portal mitra.</p>
-      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${PREG?`<a class="btn" href="${esc(PORTAL&&PORTAL.base||'#m-'+PREG)}">← Kembali ke portal</a>`:''}<button class="btn pri" id="again">Daftarkan tim lain</button></div></div>`;
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${PREG&&!MITRA_HANYA_DAFTAR?`<a class="btn" href="${esc(PORTAL&&PORTAL.base||'#m-'+PREG)}">← Kembali ke portal</a>`:''}<button class="btn pri" id="again">Daftarkan tim lain</button></div></div>`;
     $('#again').onclick=()=>{f.reset();f.classList.remove('hidden');$('#regDone').classList.add('hidden');window.scrollTo(0,0)};
     window.scrollTo(0,0);if(S.admin)refreshAll();
   }catch(err){toast(err.message,true)}
@@ -1298,7 +1300,13 @@ function renderTagihan(){
     .map(([s,k,d])=>`<div data-gs="${s}" style="cursor:pointer" class="${gSt===s?'on':''}"><div class="k">${k}</div><div class="v">${of(s).length}</div><div class="st">${d}</div></div>`).join('');
   let pend='';if(per){const act=S.admin.tims.filter(t=>t.status==='Aktif'&&(!fm||t.mitra===fm)&&!invOfTeam(t.id,per));
     if(act.length){const g={};act.forEach(t=>(g[t.mitra]=g[t.mitra]||[]).push(aName(t)));pend=`<div class="note" style="margin-bottom:14px">ℹ ${act.length} tim aktif belum masuk invoice ${esc(perLabel(per))}: ${Object.entries(g).map(([m,n])=>`<b>${esc(m)}</b> (${n.map(esc).join(', ')})`).join(' · ')}</div>`}}
-  $('#gBody').innerHTML=(S.admin.invErr?`<div class="alert">⚠ Tabel invoice belum ada di database. Jalankan ulang <b>supabase-schema.sql</b> di Supabase SQL Editor. (${esc(S.admin.invErr)})</div>`:'')+pend+
+  const rPer=per||pMonths()[0][0];const G={};S.admin.tims.filter(t=>['Aktif','Nonaktif'].includes(t.status)&&(!fm||t.mitra===fm)).forEach(t=>{const x=calcTeam(t,rPer);if(t.status!=='Aktif'&&!x.hc)return;
+    const g=G[t.mitra]=G[t.mitra]||{tim:0,ikr:0,sls:0,total:0};g.tim++;g[t.jenis==='Sales'?'sls':'ikr']+=x.hc;g.total+=x.total});
+  const rekap=`<div class="card" style="padding:0;margin-bottom:14px"><div style="padding:16px 18px 10px"><h2>Rekap WO per mitra · ${esc(perLabel(rPer))}</h2><p class="sub" style="margin:0">Dihitung otomatis dari HC tim. Nilai = gaji pokok prorata + insentif (estimasi).</p></div>
+    <div class="tbl-wrap" style="border:0;border-top:1px solid var(--line)"><table><thead><tr><th>Mitra</th><th class="num">Tim</th><th class="num">HC IKR</th><th class="num">HC Sales</th><th class="num">Total HC</th><th class="num">Estimasi nilai</th></tr></thead><tbody>
+    ${Object.entries(G).sort((a,b)=>b[1].total-a[1].total).map(([m,g])=>`<tr><td><b>${esc(m)}</b></td><td class="num">${nf(g.tim)}</td><td class="num">${nf(g.ikr)}</td><td class="num">${nf(g.sls)}</td><td class="num"><b>${nf(g.ikr+g.sls)}</b></td><td class="num"><b>${rp(g.total)}</b></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Belum ada tim aktif.</td></tr>'}
+    </tbody></table></div></div>`;
+  $('#gBody').innerHTML=(S.admin.invErr?`<div class="alert">⚠ Tabel invoice belum ada di database. Jalankan ulang <b>supabase-schema.sql</b> di Supabase SQL Editor. (${esc(S.admin.invErr)})</div>`:'')+rekap+pend+
    `<div class="card" style="padding:0"><div class="tbl-wrap" style="border:0"><table><thead><tr><th>No. invoice</th><th>Mitra</th><th>Periode</th><th>Tim ditagih</th><th class="num">HC</th><th class="num">Nilai diajukan</th><th class="num">Hitungan sistem</th><th>Dokumen</th><th>Status</th><th>Diajukan</th><th></th></tr></thead><tbody>
    ${L.map(o=>{const ts=invTeams(o);const sys=invSys(o);const d=Math.round(+o.nilai-sys);const nd=[1,2,3].filter(i=>o['file_'+i]).length;
      return `<tr><td class="mono"><b>${esc(o.id)}</b></td><td style="min-width:160px"><b>${esc(o.mitra)}</b></td><td>${esc(perLabel(o.periode))}</td>
@@ -1540,6 +1548,7 @@ const mTok=()=>{try{return localStorage.getItem('stl_mtok')||''}catch(e){return 
 const mTokSet=t=>{try{t?localStorage.setItem('stl_mtok',t):localStorage.removeItem('stl_mtok')}catch(e){}};
 async function openPortalReg(tok,base){base=base||'#m-'+tok;
   PREG=tok;$('#regBlocked').classList.add('hidden');$('#pregBar').classList.remove('hidden');$('#shareCard').classList.add('hidden');$('#pregBack').href=base;
+  if(MITRA_HANYA_DAFTAR){const b=$('#pregBack'),out=base==='#mitra';b.textContent=out?'Keluar':'← Kembali ke admin';b.href=out?'#mitra':'#akses';b.onclick=out?e=>{e.preventDefault();mTokSet('');PORTAL=null;$('#fMLogin').reset();route()}:null;$('#pregBar .sub2').textContent='Isi form pendaftaran Subsidi Sales & IKR.'}
   if($('#regDone').classList.contains('hidden'))$('#fReg').classList.remove('hidden');
   try{await loadForm();if(!PORTAL||PORTAL.token!==tok){PORTAL=await api('portal',{token:tok});PORTAL.token=tok;PORTAL.mitra=String(PORTAL.mitra||'').toUpperCase()}PORTAL.base=base}
   catch(e){toast(e.message,true);location.hash=base;return}
@@ -1865,6 +1874,10 @@ async function renderInput(){
       const mx=rows.map(x=>x.tanggal).filter(Boolean).sort().pop();if(mx)IWO.per=mx.slice(0,7);await refreshAll()}catch(err){toast(err.message,true);lb.classList.remove('dis')}};
   try{if(!IWO.cache[per])IWO.cache[per]=await api('admin_wo',{pw:S.pw,periode:per});if(IWO.per===per)drawWO()}catch(e){$('#woBody').innerHTML=`<div class="card empty">${esc(e.message)}</div>`}
 }
+/* Status pelanggan dari database → label. Menunggu Pasang dibagi dua: sudah / belum ada IKR. */
+function stPel(w){const s=String(w.status_pelanggan||'').trim().toLowerCase();
+  if(s==='waiting-for-installation')return w.ikr_asli?['Penugasan IKR','warn']:['Menunggu Jadwal Pasang','warn'];
+  const m={active:['Aktif','good'],'canceled-instalation':['Batal Instalasi','bad'],suspend:['Isolir','warn'],dismantle:['Dismantle','mute']};return m[s]||[w.status_pelanggan||'–','mute']}
 function drawWO(){
   const W=IWO.cache[IWO.per]||[];const M=woTimMap(S.admin.tims);const q=IWO.q.trim().toLowerCase();
   const R=W.map(w=>({...w,m:M[String(w.nama_ikr||'').trim().toUpperCase()]})).filter(w=>(!IWO.mitra||w.m&&w.m.t.mitra===IWO.mitra));
@@ -1883,7 +1896,7 @@ function drawWO(){
     <div class="kpi"><div class="k">Nama IKR belum terhubung</div><div class="v">${nf(un)}</div><div class="d">isi di Tracking → Edit → Nama IKR</div></div></div>
    <div class="card" style="padding:0;margin-bottom:16px"><div style="padding:16px 18px 10px"><h2>Detail Pelanggan</h2><p class="sub" style="margin:0">${nf(P.length)} pelanggan${P.length>500?' · menampilkan 500 terbaru':''}</p></div>
    <div class="tbl-wrap" style="border:0;border-top:1px solid var(--line);max-height:620px;border-radius:0 0 12px 12px"><table><thead><tr><th>Nama Sales</th><th>Nama IKR</th><th>Nama Mitra</th><th>Stasiun</th><th>ID Pelanggan</th><th>Nama Pelanggan</th><th>Tanggal Daftar Pelanggan</th><th>Tanggal Aktivasi Pelanggan</th><th>Status Pelanggan</th><th>No Telepon Pelanggan</th><th>Alamat Pelanggan</th></tr></thead><tbody>
-   ${P.slice(0,500).map(w=>`<tr><td>${esc(w.sales_asli||w.nama_sales||'–')}</td><td>${esc(w.ikr_asli||w.nama_ikr||'–')}</td><td>${esc(w.mitra_pelanggan||(w.m?w.m.t.mitra:w.partner)||'–')}</td><td>${esc(w.stasiun||'–')}</td><td class="mono">${esc(w.id_pelanggan||'–')}</td><td>${esc(w.nama_pelanggan||'–')}</td><td>${w.tgl_daftar?fmtD(String(w.tgl_daftar).slice(0,10)):'–'}</td><td>${w.tanggal?fmtD(w.tanggal):'–'}</td><td>${esc(w.status_pelanggan||'–')}</td><td class="mono">${esc(w.no_telp||'–')}</td><td style="min-width:240px">${esc(w.alamat||'–')}</td></tr>`).join('')||'<tr><td colspan="11" class="empty">Belum ada data untuk periode ini. Klik Tarik dari database di atas.</td></tr>'}
+   ${P.slice(0,500).map(w=>`<tr><td>${esc(w.sales_asli||w.nama_sales||'–')}</td><td>${esc(w.ikr_asli||w.nama_ikr||'–')}</td><td>${esc(w.mitra_pelanggan||(w.m?w.m.t.mitra:w.partner)||'–')}</td><td>${esc(w.stasiun||'–')}</td><td class="mono">${esc(w.id_pelanggan||'–')}</td><td>${esc(w.nama_pelanggan||'–')}</td><td>${w.tgl_daftar?fmtD(String(w.tgl_daftar).slice(0,10)):'–'}</td><td>${w.tanggal&&w.status_pengerjaan!=='Belum aktivasi'?fmtD(w.tanggal):'–'}</td><td style="white-space:nowrap">${pill(...stPel(w))}</td><td class="mono">${esc(w.no_telp||'–')}</td><td style="min-width:240px">${esc(w.alamat||'–')}</td></tr>`).join('')||'<tr><td colspan="11" class="empty">Belum ada data untuk periode ini. Klik Tarik dari database di atas.</td></tr>'}
    </tbody></table></div></div>
    <details class="card"><summary style="cursor:pointer;font-weight:700">Rekap HC harian per ID (semua sumber, termasuk Sales) · ${nf(A.length)} baris</summary>
    <div class="tbl-wrap" style="margin-top:10px;max-height:420px"><table><thead><tr><th>Tanggal</th><th>ID akun / Nama IKR</th><th>Tim</th><th class="num">Jumlah</th><th>Sumber</th><th></th></tr></thead><tbody>
