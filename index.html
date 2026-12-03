@@ -730,6 +730,9 @@ async function sbApi(action,b){
   case 'admin_wo':{const a=b.periode+'-01',e=ymd(new Date(+b.periode.slice(0,4),+b.periode.slice(5),0));let out=[],from=0;
     for(;;){const d=chk(await sb.from('mitra_wo').select('*').gte('tanggal',a).lte('tanggal',e).order('tanggal',{ascending:false}).range(from,from+999));out=out.concat(d);if(d.length<1000)break;from+=1000}
     return out.map(w=>({...w,tanggal:s2(w.tanggal),durasi:w.durasi==null?null:+w.durasi}))}
+  case 'admin_wo_tarik':{let off=0,akun=0,pel=0;
+    for(;;){const d=chk(await sb.rpc('mitra_wo_tarik',{p_periode:b.periode,p_offset:off,p_limit:40}));akun=d.akun;pel+=d.pelanggan;off+=d.diproses;if(!d.diproses||off>=akun)break}
+    return{ok:true,akun,pelanggan:pel}}
   case 'admin_wo_upload':{const now=new Date().toISOString();const rows=b.rows.map(r=>({...r,updated_at:now}));
     for(let i=0;i<rows.length;i+=500)chk(await sb.from('mitra_wo').upsert(rows.slice(i,i+500),{onConflict:'id_wo'}));
     const ds=rows.map(r=>r.tanggal).filter(Boolean).sort();const from=ds[0],to=ds[ds.length-1];if(from)chk(await sb.rpc('mitra_wo_rekap',{p_from:from,p_to:to}));return{ok:true,from,to}}
@@ -1843,12 +1846,18 @@ async function renderInput(){
      <div class="chips" id="woSt">${[['','Semua'],['hc','Dihitung HC'],['no','Tidak dihitung'],['sla','Exceeded SLA'],['un','Belum terhubung']].map(([v,l])=>`<span class="chip ${IWO.st===v?'on':''}" data-st="${v}">${l}</span>`).join('')}</div>
      <input id="woQ" placeholder="Cari ID WO / IKR / sales / pelanggan" value="${esc(IWO.q)}" style="width:220px">
      <div class="sp" style="flex:1"></div>
+     <button type="button" class="btn pri" id="woPull">⟳ Tarik dari database</button>
      <label class="btn pri">⬆ Upload Excel Detail WO<input type="file" id="woFile" hidden accept=".xlsx,.xls,.csv"></label></div>
-     <p class="sub2" style="margin:10px 0 0">Format: export Metabase <b>detail instalasi WO</b> (kolom ID Work Order, Status Pengerjaan, Nama IKR, Tanggal Kunjungan Selesai, …). Upload ulang file yang sama/terbaru aman — WO dengan ID sama diperbarui, tidak dobel.</p></div>
+     <p class="sub2" style="margin:10px 0 0">Format: export Metabase <b>detail instalasi WO</b> (kolom ID Work Order, Status Pengerjaan, Nama IKR, Tanggal Kunjungan Selesai, …). Upload ulang file yang sama/terbaru aman — WO dengan ID sama diperbarui, tidak dobel. <b>Tarik dari database</b> menghitung HC untuk akun IKR &amp; Sales aktif; jangan dicampur dengan upload Excel pada periode yang sama (HC bisa dobel).</p></div>
    <div id="woBody"><div class="loading">Memuat detail WO…</div></div>`;
   $('#woPer').onchange=e=>{IWO.per=e.target.value;renderInput()};$('#woMit').onchange=e=>{IWO.mitra=e.target.value;drawWO()};
   $$('#woSt [data-st]').forEach(x=>x.onclick=()=>{IWO.st=x.dataset.st;$$('#woSt .chip').forEach(y=>y.classList.toggle('on',y===x));drawWO()});
   $('#woQ').oninput=e=>{IWO.q=e.target.value;drawWO()};
+  $('#woPull').onclick=async e=>{const bt=e.currentTarget;bt.disabled=true;
+    try{if(DEMO)throw new Error('Tarik database tidak tersedia di mode demo');toast('Menarik data dari database…');
+      const r=await api('admin_wo_tarik',{pw:S.pw,periode:IWO.per});IWO.cache={};
+      toast(r.akun?`${nf(r.pelanggan)} data aktivasi ditarik · ${nf(r.akun)} ID akun aktif`:'Belum ada ID akun pada tim berstatus Aktif',!r.akun);
+      await refreshAll()}catch(err){toast(err.message,true)}finally{bt.disabled=false}};
   $('#woFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const lb=e.target.parentElement;lb.classList.add('dis');
     try{toast('Membaca file…');const rows=await parseWO(f);if(!rows.length)throw new Error('Tidak ada baris WO di file');toast('Menyimpan '+nf(rows.length)+' WO…');
       const r=await api('admin_wo_upload',{pw:S.pw,rows});IWO.cache={};const hc=rows.filter(x=>x.dihitung).length;
