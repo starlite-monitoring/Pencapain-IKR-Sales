@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>(function(){var t=null;try{t=localStorage.getItem('stl_theme')}catch(e){}if(t!=='dark'&&t!=='light')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})();</script>
 <meta name="viewport" id="vpMeta" content="width=device-width, initial-scale=1">
-<title>Starlite Mitra Center — Pencapaian IKR & Sales</title>
+<title>Monitoring IKR & Sales Subsidi Project Starlite</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -431,13 +431,24 @@ body.formmode main{max-width:880px;margin:0 auto}
 .rej-note{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--bad-bg,#fdecec);color:var(--bad);font-size:13px}
 .rej-box{margin:12px 0 0;padding:12px;border:1px solid var(--bad);border-radius:12px;display:grid;gap:8px;background:var(--surface)}.rej-box select,.rej-box textarea{width:100%}
 .rej-in{color:var(--bad);font-size:12.5px;line-height:1.45}
+.akn-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.akn-stat{background:linear-gradient(135deg,var(--a),color-mix(in srgb,var(--a) 70%,#fff));color:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 8px 20px rgba(10,60,130,.18)}
+.akn-stat span{font-size:12px;font-weight:600;opacity:.9}.akn-stat b{display:block;font-size:34px;font-weight:800}
+.akn-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.akn-bar input{flex:1;min-width:200px;width:auto}
+.akn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.akn{background:var(--surface,transparent);border:1px solid var(--line);border-top:4px solid #1a7fe0;border-radius:16px;padding:16px;transition:transform .15s,box-shadow .15s}
+.akn.sls{border-top-color:#12a594}.akn:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(10,60,130,.16)}
+.akn-top{display:flex;gap:10px;align-items:center}.akn-top b{overflow-wrap:anywhere}
+.akn-ini{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;background:#1a7fe0;flex:none}.akn.sls .akn-ini{background:#12a594}
+.akn dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:14px 0 10px}.akn dt{font-size:12px;opacity:.65}.akn dd{margin:0;font-weight:700;text-align:right}
+.akn-ok{font-size:12px;font-weight:700;color:#1d9a4e}
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="side">
   <div class="brandcard"><div class="row1"><img class="s" data-logo="star" alt=""><span class="bsep"></span><img class="w" data-logo="weavew" alt="weave"></div><div class="row2"><img class="t" data-logo="textw" alt="STARLITE"></div></div>
-  <div class="prog-name" id="progName">Mitra Center<small>Pencapaian IKR & Sales</small></div>
+  <div class="prog-name" id="progName">MONITORING IKR &amp; SALES<small>SUBSIDI PROJECT STARLITE</small></div>
   <h6>MENU</h6>
   <a href="#home" data-v="home" data-g="home,tracking,daftar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="lbl">Dashboard &amp; Tracking</span><span class="sl">Dashboard</span><span id="nPipe"></span></a>
   <a href="#tagihan" data-v="tagihan" data-g="tagihan,hitung"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/></svg><span class="lbl">Finance · Penagihan</span><span class="sl">Finance</span><span id="nInv"></span></a>
@@ -785,7 +796,7 @@ async function sbApi(action,b){
 
 /* ================== state ================== */
 const S={pub:null,admin:null,form:null,pw:DEMO?(sGet('stl_pw')||lGet('stl_pw')):null,view:'home',sort:{k:'rank',d:1},dj:''};
-const CFG0={wo_exclude:'batal, cancel, gagal',mitra:'ARIOSY SADIA RESWARA\nDAPOER POESAT NOESANTARA GROUP\nKHATULISTIWA JARINGAN NUSATECH\nDUTA ANUGRAH DAMAI SEJAHTERA\nLINGKUP TOTAL TECHNOLOGY\nSALWA CITRA MANDIRI\nBERATHI\nKASIH RAJAWALI SEJAHTERA\nDESNARUM JAYA AKASHA',nama_program:'Starlite FTTH · Pencapaian Mitra',target_ikr:'65',target_sales:'40',label_ikr:'Home Connect',label_sales:'Aktivasi',stasiun:'',pkwt_bulan:'3',tarif_ikr:'0',tarif_sales:'0',file_tagihan:'Surat PKWT dari mitra, BPJS Kesehatan & Ketenagakerjaan, Bukti capture performance (dashboard)',gaji_jabar:'2000000',gaji_jateng:'2000000',gaji_jatim:'2000000',gaji_jabo:'3000000',ins_ikr_akun:'50000',ins_ikr_mitra:'50000',ins_sales:'50000',hari_kerja:'6'};
+const CFG0={wo_exclude:'batal, cancel, gagal',mitra:'ARIOSY SADIA RESWARA\nDAPOER POESAT NOESANTARA GROUP\nKHATULISTIWA JARINGAN NUSATECH\nDUTA ANUGRAH DAMAI SEJAHTERA\nLINGKUP TOTAL TECHNOLOGY\nSALWA CITRA MANDIRI\nBERATHI\nKASIH RAJAWALI SEJAHTERA\nDESNARUM JAYA AKASHA',nama_program:'Monitoring IKR & Sales Subsidi Project Starlite',target_ikr:'65',target_sales:'40',label_ikr:'Home Connect',label_sales:'Aktivasi',stasiun:'',pkwt_bulan:'3',tarif_ikr:'0',tarif_sales:'0',file_tagihan:'Surat PKWT dari mitra, BPJS Kesehatan & Ketenagakerjaan, Bukti capture performance (dashboard)',gaji_jabar:'2000000',gaji_jateng:'2000000',gaji_jatim:'2000000',gaji_jabo:'3000000',ins_ikr_akun:'50000',ins_ikr_mitra:'50000',ins_sales:'50000',hari_kerja:'6'};
 const cfg=()=>Object.assign({},CFG0,S.form?.config||{},S.admin?.config||{});
 const mitraList=()=>String(cfg().mitra||'').split(/\n|,/).map(x=>x.trim().toUpperCase()).filter(Boolean);
 /* ===== Program Subsidi Sales & IKR Tier 1 — rumus perhitungan ===== */
@@ -861,7 +872,9 @@ $('#btnLogout').onclick=()=>logout();
 
 /* ================== routing ================== */
 // true = mitra hanya melihat form pendaftaran. Ubah ke false untuk membuka lagi portal monitoring & tagihan.
-const MITRA_HANYA_DAFTAR=true;
+const MITRA_HANYA_DAFTAR=false;
+// true = portal mitra hanya menampilkan akun yang Aktif. false = portal lengkap (performa & tagihan).
+const MITRA_HANYA_AKUN=true;
 const VP_DESK='width=1280, initial-scale='+Math.max(.25,Math.min(1,(screen.width||390)/1280)).toFixed(3);
 const isPhone=()=>Math.min(screen.width||9999,screen.height||9999)<820;
 const vpMode=()=>{try{return localStorage.getItem('stl_vp')||'desk'}catch(e){return 'desk'}};
@@ -951,7 +964,7 @@ function lineChart(id,R,daily,label){
 ['#fPer','#fMitra','#fSta'].forEach(s=>$(s).addEventListener('change',renderView));$$('#dJenis .chip').forEach(x=>x.onclick=()=>{S.dj=x.dataset.j;renderView()});$('#fQ').addEventListener('input',renderView);
 function fillLists(){
   const P=S.pub||{tims:[]};const c=cfg();
-  $('#progName').innerHTML=esc(c.nama_program)+'<small>Mitra Center · IKR & Sales</small>';
+  $('#progName').innerHTML='MONITORING IKR &amp; SALES<small>SUBSIDI PROJECT STARLITE</small>';
   if(!$('#fPer').options.length)$('#fPer').innerHTML=periods().map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
   const sel=(el,arr,all)=>{const cur=el.value;el.innerHTML=`<option value="">${all}</option>`+arr.map(x=>`<option>${esc(x)}</option>`).join('');if(arr.includes(cur))el.value=cur};
   const src=S.admin?S.admin.tims:[];
@@ -1575,7 +1588,34 @@ async function loadPortal(tok,base){
   try{PORTAL=await api('portal',{token:tok});PORTAL.token=tok;PORTAL.base=base||'#m-'+tok;PORTAL.mitra=String(PORTAL.mitra||'').toUpperCase();PWO.cache={};renderPortal()}
   catch(e){if(base==='#mitra'){mTokSet('');PORTAL=null;$('#mlMsg').textContent='Sesi berakhir: '+e.message+' Silakan login lagi.';route();return}$('#portalBody').innerHTML=/^demo/.test(tok)&&!DEMO?`<div class="card empty" style="margin-top:10vh"><div style="font-size:40px">🔒</div><h2>Link sudah tidak berlaku</h2><p class="sub">Link ini adalah link contoh lama dan tidak berlaku di sistem.<br>Mohon gunakan link terbaru dari edaran Vendor Management Starlite.</p></div>`:`<div class="card empty" style="margin-top:10vh"><div style="font-size:40px">🔒</div><h2>Link tidak valid</h2><p class="sub">${esc(e.message)}<br>Hubungi Vendor Management Starlite untuk mendapatkan link yang baru.</p></div>`}
 }
+/* Portal mitra ringkas: hanya akun tim berstatus Aktif */
+let AKN={j:'',q:''};
+function renderPortalAkun(){
+  const P=PORTAL;const A=(P.tims||[]).filter(t=>t.status==='Aktif');
+  const akun=A.flatMap(t=>mems(t).filter(i=>t['id_akun_'+i]).map(i=>({jenis:t.jenis,stasiun:t.stasiun||'',nama:t['nama_'+i]||'',id:t['id_akun_'+i],pw:t['pass_akun_'+i]||'',tgl:t.tgl_aktif})));
+  const n=j=>akun.filter(a=>a.jenis===j).length;
+  $('#portalBody').innerHTML=`
+  <div class="p-hero"><img class="wm" src="${LOGO.star}" alt="">
+    <div class="chip"><img class="s" src="${LOGO.star}" alt=""><img class="t" src="${LOGO.text}" alt="STARLITE"><span>×</span><img class="w" src="${LOGO.weave}" alt="weave"></div>
+    <p style="font-weight:800;letter-spacing:.08em;font-size:12px">MONITORING IKR &amp; SALES · SUBSIDI PROJECT STARLITE</p><h1>${esc(P.mitra)}</h1><p>Daftar akun yang sudah aktif</p>
+    <div class="ctl" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="${P.base}/daftar">+ Daftarkan tim baru</a>${P.base==='#mitra'?'<button type="button" class="btn" id="pOut">Keluar</button>':''}</div></div>
+  <div class="akn-stats">${[['Total akun aktif',akun.length,'#0a3a78'],['Akun IKR',n('IKR'),'#1a7fe0'],['Akun Sales',n('Sales'),'#12a594']].map(([k,v,w])=>`<div class="akn-stat" style="--a:${w}"><span>${k}</span><b>${nf(v)}</b></div>`).join('')}</div>
+  <div class="akn-bar">${[['','Semua'],['IKR','IKR'],['Sales','Sales']].map(([v,l])=>`<button type="button" class="chip ${AKN.j===v?'on':''}" data-aj="${v}">${l}</button>`).join('')}<input id="aknQ" placeholder="Cari nama / ID akun / stasiun" value="${esc(AKN.q)}"></div>
+  <div class="akn-grid" id="aknList"></div>
+  <div class="foot-note">Portal Dashboard by Vendor Management</div>
+  ${S.admin?'<a class="btn dark back-admin" href="#akses" style="background:var(--side);color:#fff">← Kembali ke admin</a>':''}`;
+  const draw=()=>{const q=AKN.q.trim().toLowerCase();const L=akun.filter(a=>(!AKN.j||a.jenis===AKN.j)&&(!q||[a.nama,a.id,a.stasiun].join(' ').toLowerCase().includes(q)));
+    $('#aknList').innerHTML=L.map(a=>`<div class="akn ${a.jenis==='Sales'?'sls':''}"><div class="akn-top"><div class="akn-ini">${esc(a.nama.replace(/^ext\.ije_/i,'').slice(0,2).toUpperCase())}</div><div style="min-width:0;flex:1"><b>${esc(a.nama)}</b><div class="sub2">${esc(a.stasiun)}</div></div>${tag(a.jenis)}</div>
+      <dl><dt>ID akun</dt><dd class="mono">${esc(a.id)}</dd>${a.pw?`<dt>Kata sandi</dt><dd><span class="mono" data-v="${esc(a.pw)}">••••••</span> <button type="button" class="btn sm" data-see>lihat</button></dd>`:''}</dl>
+      <div class="akn-ok">● Aktif${a.tgl?' sejak '+fmtD(String(a.tgl).slice(0,10)):''}</div></div>`).join('')||'<div class="card empty" style="grid-column:1/-1">Tidak ada akun aktif.</div>';
+    $$('#aknList [data-see]').forEach(b=>b.onclick=()=>{const s=b.previousElementSibling,on=s.textContent!==s.dataset.v;s.textContent=on?s.dataset.v:'••••••';b.textContent=on?'tutup':'lihat'})};
+  $$('#portalBody [data-aj]').forEach(b=>b.onclick=()=>{AKN.j=b.dataset.aj;$$('#portalBody [data-aj]').forEach(x=>x.classList.toggle('on',x===b));draw()});
+  $('#aknQ').oninput=e=>{AKN.q=e.target.value;draw()};
+  const po=$('#pOut');if(po)po.onclick=()=>{mTokSet('');PORTAL=null;$('#mlMsg').textContent='';$('#fMLogin').reset();location.hash='#mitra';route()};
+  draw();
+}
 function renderPortal(per){
+  if(MITRA_HANYA_AKUN)return renderPortalAkun();
   const P=PORTAL;const c=Object.assign({},CFG0,P.config||{});const ach=P.ach||[];const T=(P.tims||[]).map(t=>({...t}));const IV=P.invoices||[];
   const months=pMonths();per=per||$('#ptPer')?.value||months[0][0];
   const act=T.filter(t=>['Aktif','Nonaktif'].includes(t.status));
