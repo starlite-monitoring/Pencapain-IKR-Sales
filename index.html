@@ -1601,14 +1601,21 @@ function renderPortalAkun(){
     <div class="ctl" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="${P.base}/daftar">+ Daftarkan tim baru</a>${P.base==='#mitra'?'<button type="button" class="btn" id="pOut">Keluar</button>':''}</div></div>
   <div class="akn-stats">${[['Total akun aktif',akun.length,'#0a3a78'],['Akun IKR',n('IKR'),'#1a7fe0'],['Akun Sales',n('Sales'),'#12a594']].map(([k,v,w])=>`<div class="akn-stat" style="--a:${w}"><span>${k}</span><b>${nf(v)}</b></div>`).join('')}</div>
   <div class="akn-bar">${[['','Semua'],['IKR','IKR'],['Sales','Sales']].map(([v,l])=>`<button type="button" class="chip ${AKN.j===v?'on':''}" data-aj="${v}">${l}</button>`).join('')}<input id="aknQ" placeholder="Cari nama / ID akun / stasiun" value="${esc(AKN.q)}"></div>
-  <div class="akn-grid" id="aknList"></div>
+  <div id="aknList"></div>
   <div class="foot-note">Portal Dashboard by Vendor Management</div>
   ${S.admin?'<a class="btn dark back-admin" href="#akses" style="background:var(--side);color:#fff">← Kembali ke admin</a>':''}`;
-  const draw=()=>{const q=AKN.q.trim().toLowerCase();const L=akun.filter(a=>(!AKN.j||a.jenis===AKN.j)&&(!q||[a.nama,a.id,a.stasiun].join(' ').toLowerCase().includes(q)));
-    $('#aknList').innerHTML=L.map(a=>`<div class="akn ${a.jenis==='Sales'?'sls':''}"><div class="akn-top"><div class="akn-ini">${esc(a.nama.replace(/^ext\.ije_/i,'').slice(0,2).toUpperCase())}</div><div style="min-width:0;flex:1"><b>${esc(a.nama)}</b><div class="sub2">${esc(a.stasiun)}</div></div>${tag(a.jenis)}</div>
-      <dl><dt>ID akun</dt><dd class="mono">${esc(a.id)}</dd>${a.pw?`<dt>Kata sandi</dt><dd><span class="mono" data-v="${esc(a.pw)}">••••••</span> <button type="button" class="btn sm" data-see>lihat</button></dd>`:''}</dl>
-      <div class="akn-ok">● Aktif${a.tgl?' sejak '+fmtD(String(a.tgl).slice(0,10)):''}</div></div>`).join('')||'<div class="card empty" style="grid-column:1/-1">Tidak ada akun aktif.</div>';
-    $$('#aknList [data-see]').forEach(b=>b.onclick=()=>{const s=b.previousElementSibling,on=s.textContent!==s.dataset.v;s.textContent=on?s.dataset.v:'••••••';b.textContent=on?'tutup':'lihat'})};
+  /* Baris seperti Tracking admin, tanpa tombol Edit/Hapus. Hanya tim Aktif. */
+  const shut=new Set();
+  const row=t=>`<div class="trk-r p-st"><div class="who"><b>${esc(aName(t))}</b> ${tag(t.jenis)}<div class="sub2">${esc(names(t))}</div><div class="sub2">${esc(t.stasiun||'')} · <span class="mono">${esc(t.id||'')}</span></div></div>${stepper(t,pStage(t))}
+    <div class="inf">${mems(t).filter(i=>t['id_akun_'+i]).map(i=>`<div><b>${esc(t['nama_'+i])}</b> · <span class="mono">${esc(t['id_akun_'+i])}</span>${t['pass_akun_'+i]?` · 🔑 <span class="mono" data-v="${esc(t['pass_akun_'+i])}">••••••</span> <button type="button" class="btn sm" data-see style="padding:1px 7px;font-size:11px">lihat</button>`:''}</div>`).join('')||'<span class="sub2">Akun belum diisi admin</span>'}
+    <div class="sub2">${t.created_at?'📝 Daftar '+fmtD(String(t.created_at).slice(0,10)):''}${t.tgl_aktif?' · ✅ Aktif <b>'+fmtD(String(t.tgl_aktif).slice(0,10))+'</b>':''}</div></div></div>`;
+  const draw=()=>{const q=AKN.q.trim().toLowerCase();
+    const L=A.filter(t=>(!AKN.j||t.jenis===AKN.j)&&(!q||[aName(t),t.nama_1,t.nama_2,t.id_akun_1,t.id_akun_2,t.stasiun].join(' ').toLowerCase().includes(q)));
+    const sub=j=>{const T=L.filter(t=>t.jenis===j);if(!T.length)return'';const open=!shut.has(j);
+      return `<div class="trk-sub ${open?'open':''}"><button type="button" class="trk-sh" data-aksub="${j}"><span class="car">▸</span><span class="jdot ${j==='Sales'?'sls':'ikr'}"></span><b>Tim ${j}</b><span class="sub2">${T.length} tim aktif</span></button>${open?T.map(row).join(''):''}</div>`};
+    $('#aknList').innerHTML=L.length?`<div class="trk-g open"><div class="trk-h"><div class="ini">${esc(P.mitra.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</div><div style="flex:1;min-width:160px"><b>${esc(P.mitra)}</b><div class="sub2"><span class="jdot ikr"></span>IKR ${L.filter(t=>t.jenis==='IKR').length} · <span class="jdot sls"></span>Sales ${L.filter(t=>t.jenis==='Sales').length} · ${nPers(L)} personel</div></div><div class="sub2"><b>${L.length}</b> selesai</div></div>${sub('IKR')}${sub('Sales')}</div>`:'<div class="card empty">Tidak ada akun aktif.</div>';
+    $$('#aknList [data-aksub]').forEach(b=>b.onclick=()=>{const k=b.dataset.aksub;shut.has(k)?shut.delete(k):shut.add(k);draw()});
+    $$('#aknList [data-see]').forEach(x=>x.onclick=()=>{const v=x.previousElementSibling,on=v.textContent!==v.dataset.v;v.textContent=on?v.dataset.v:'••••••';x.textContent=on?'tutup':'lihat'})};
   $$('#portalBody [data-aj]').forEach(b=>b.onclick=()=>{AKN.j=b.dataset.aj;$$('#portalBody [data-aj]').forEach(x=>x.classList.toggle('on',x===b));draw()});
   $('#aknQ').oninput=e=>{AKN.q=e.target.value;draw()};
   const po=$('#pOut');if(po)po.onclick=()=>{mTokSet('');PORTAL=null;$('#mlMsg').textContent='';$('#fMLogin').reset();location.hash='#mitra';route()};
