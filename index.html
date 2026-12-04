@@ -431,17 +431,6 @@ body.formmode main{max-width:880px;margin:0 auto}
 .rej-note{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--bad-bg,#fdecec);color:var(--bad);font-size:13px}
 .rej-box{margin:12px 0 0;padding:12px;border:1px solid var(--bad);border-radius:12px;display:grid;gap:8px;background:var(--surface)}.rej-box select,.rej-box textarea{width:100%}
 .rej-in{color:var(--bad);font-size:12.5px;line-height:1.45}
-.akn-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
-.akn-stat{background:linear-gradient(135deg,var(--a),color-mix(in srgb,var(--a) 70%,#fff));color:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 8px 20px rgba(10,60,130,.18)}
-.akn-stat span{font-size:12px;font-weight:600;opacity:.9}.akn-stat b{display:block;font-size:34px;font-weight:800}
-.akn-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.akn-bar input{flex:1;min-width:200px;width:auto}
-.akn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.akn{background:var(--surface,transparent);border:1px solid var(--line);border-top:4px solid #1a7fe0;border-radius:16px;padding:16px;transition:transform .15s,box-shadow .15s}
-.akn.sls{border-top-color:#12a594}.akn:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(10,60,130,.16)}
-.akn-top{display:flex;gap:10px;align-items:center}.akn-top b{overflow-wrap:anywhere}
-.akn-ini{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;background:#1a7fe0;flex:none}.akn.sls .akn-ini{background:#12a594}
-.akn dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:14px 0 10px}.akn dt{font-size:12px;opacity:.65}.akn dd{margin:0;font-weight:700;text-align:right}
-.akn-ok{font-size:12px;font-weight:700;color:#1d9a4e}
 </style>
 </head>
 <body>
@@ -1588,38 +1577,21 @@ async function loadPortal(tok,base){
   try{PORTAL=await api('portal',{token:tok});PORTAL.token=tok;PORTAL.base=base||'#m-'+tok;PORTAL.mitra=String(PORTAL.mitra||'').toUpperCase();PWO.cache={};renderPortal()}
   catch(e){if(base==='#mitra'){mTokSet('');PORTAL=null;$('#mlMsg').textContent='Sesi berakhir: '+e.message+' Silakan login lagi.';route();return}$('#portalBody').innerHTML=/^demo/.test(tok)&&!DEMO?`<div class="card empty" style="margin-top:10vh"><div style="font-size:40px">🔒</div><h2>Link sudah tidak berlaku</h2><p class="sub">Link ini adalah link contoh lama dan tidak berlaku di sistem.<br>Mohon gunakan link terbaru dari edaran Vendor Management Starlite.</p></div>`:`<div class="card empty" style="margin-top:10vh"><div style="font-size:40px">🔒</div><h2>Link tidak valid</h2><p class="sub">${esc(e.message)}<br>Hubungi Vendor Management Starlite untuk mendapatkan link yang baru.</p></div>`}
 }
-/* Portal mitra ringkas: hanya akun tim berstatus Aktif */
-let AKN={j:'',q:''};
+/* Portal mitra ringkas: daftar tracking tim saja (seperti admin, tanpa tombol aksi) */
 function renderPortalAkun(){
-  const P=PORTAL;const A=(P.tims||[]).filter(t=>t.status==='Aktif');
-  const akun=A.flatMap(t=>mems(t).filter(i=>t['id_akun_'+i]).map(i=>({jenis:t.jenis,stasiun:t.stasiun||'',nama:t['nama_'+i]||'',id:t['id_akun_'+i],pw:t['pass_akun_'+i]||'',tgl:t.tgl_aktif})));
-  const n=j=>akun.filter(a=>a.jenis===j).length;
+  const P=PORTAL;const ord={Daftar:0,Kontrak:1,Akun:2,Aktif:3};
+  const L=(P.tims||[]).filter(t=>t.status in ord).sort((a,b)=>ord[a.status]-ord[b.status]||String(b.created_at||'').localeCompare(String(a.created_at||'')));
+  const d=v=>fmtD(String(v).slice(0,10));
+  const info=t=>t.status==='Aktif'
+    ?(mems(t).filter(i=>t['id_akun_'+i]).map(i=>`<div><b>${esc(t['nama_'+i])}</b> · <span class="mono">${esc(t['id_akun_'+i])}</span>${t['pass_akun_'+i]?` · 🔑 <span class="mono" data-v="${esc(t['pass_akun_'+i])}">••••••</span> <button type="button" class="btn sm" data-see style="padding:1px 7px;font-size:11px">lihat</button>`:''}</div>`).join('')||'<span class="sub2">Akun belum diisi admin</span>')
+    :`<div>${t.status==='Daftar'?'Data tim sudah masuk. Menunggu verifikasi admin Starlite.':'Sedang diverifikasi admin Starlite.'}</div>`;
   $('#portalBody').innerHTML=`
-  <div class="p-hero"><img class="wm" src="${LOGO.star}" alt="">
-    <div class="chip"><img class="s" src="${LOGO.star}" alt=""><img class="t" src="${LOGO.text}" alt="STARLITE"><span>×</span><img class="w" src="${LOGO.weave}" alt="weave"></div>
-    <p style="font-weight:800;letter-spacing:.08em;font-size:12px">MONITORING IKR &amp; SALES · SUBSIDI PROJECT STARLITE</p><h1>${esc(P.mitra)}</h1><p>Daftar akun yang sudah aktif</p>
-    <div class="ctl" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="${P.base}/daftar">+ Daftarkan tim baru</a>${P.base==='#mitra'?'<button type="button" class="btn" id="pOut">Keluar</button>':''}</div></div>
-  <div class="akn-stats">${[['Total akun aktif',akun.length,'#0a3a78'],['Akun IKR',n('IKR'),'#1a7fe0'],['Akun Sales',n('Sales'),'#12a594']].map(([k,v,w])=>`<div class="akn-stat" style="--a:${w}"><span>${k}</span><b>${nf(v)}</b></div>`).join('')}</div>
-  <div class="akn-bar">${[['','Semua'],['IKR','IKR'],['Sales','Sales']].map(([v,l])=>`<button type="button" class="chip ${AKN.j===v?'on':''}" data-aj="${v}">${l}</button>`).join('')}<input id="aknQ" placeholder="Cari nama / ID akun / stasiun" value="${esc(AKN.q)}"></div>
-  <div id="aknList"></div>
-  <div class="foot-note">Portal Dashboard by Vendor Management</div>
-  ${S.admin?'<a class="btn dark back-admin" href="#akses" style="background:var(--side);color:#fff">← Kembali ke admin</a>':''}`;
-  /* Baris seperti Tracking admin, tanpa tombol Edit/Hapus. Hanya tim Aktif. */
-  const shut=new Set();
-  const row=t=>`<div class="trk-r p-st"><div class="who"><b>${esc(aName(t))}</b> ${tag(t.jenis)}<div class="sub2">${esc(names(t))}</div><div class="sub2">${esc(t.stasiun||'')} · <span class="mono">${esc(t.id||'')}</span></div></div>${stepper(t,pStage(t))}
-    <div class="inf">${mems(t).filter(i=>t['id_akun_'+i]).map(i=>`<div><b>${esc(t['nama_'+i])}</b> · <span class="mono">${esc(t['id_akun_'+i])}</span>${t['pass_akun_'+i]?` · 🔑 <span class="mono" data-v="${esc(t['pass_akun_'+i])}">••••••</span> <button type="button" class="btn sm" data-see style="padding:1px 7px;font-size:11px">lihat</button>`:''}</div>`).join('')||'<span class="sub2">Akun belum diisi admin</span>'}
-    <div class="sub2">${t.created_at?'📝 Daftar '+fmtD(String(t.created_at).slice(0,10)):''}${t.tgl_aktif?' · ✅ Aktif <b>'+fmtD(String(t.tgl_aktif).slice(0,10))+'</b>':''}</div></div></div>`;
-  const draw=()=>{const q=AKN.q.trim().toLowerCase();
-    const L=A.filter(t=>(!AKN.j||t.jenis===AKN.j)&&(!q||[aName(t),t.nama_1,t.nama_2,t.id_akun_1,t.id_akun_2,t.stasiun].join(' ').toLowerCase().includes(q)));
-    const sub=j=>{const T=L.filter(t=>t.jenis===j);if(!T.length)return'';const open=!shut.has(j);
-      return `<div class="trk-sub ${open?'open':''}"><button type="button" class="trk-sh" data-aksub="${j}"><span class="car">▸</span><span class="jdot ${j==='Sales'?'sls':'ikr'}"></span><b>Tim ${j}</b><span class="sub2">${T.length} tim aktif</span></button>${open?T.map(row).join(''):''}</div>`};
-    $('#aknList').innerHTML=L.length?`<div class="trk-g open"><div class="trk-h"><div class="ini">${esc(P.mitra.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</div><div style="flex:1;min-width:160px"><b>${esc(P.mitra)}</b><div class="sub2"><span class="jdot ikr"></span>IKR ${L.filter(t=>t.jenis==='IKR').length} · <span class="jdot sls"></span>Sales ${L.filter(t=>t.jenis==='Sales').length} · ${nPers(L)} personel</div></div><div class="sub2"><b>${L.length}</b> selesai</div></div>${sub('IKR')}${sub('Sales')}</div>`:'<div class="card empty">Tidak ada akun aktif.</div>';
-    $$('#aknList [data-aksub]').forEach(b=>b.onclick=()=>{const k=b.dataset.aksub;shut.has(k)?shut.delete(k):shut.add(k);draw()});
-    $$('#aknList [data-see]').forEach(x=>x.onclick=()=>{const v=x.previousElementSibling,on=v.textContent!==v.dataset.v;v.textContent=on?v.dataset.v:'••••••';x.textContent=on?'tutup':'lihat'})};
-  $$('#portalBody [data-aj]').forEach(b=>b.onclick=()=>{AKN.j=b.dataset.aj;$$('#portalBody [data-aj]').forEach(x=>x.classList.toggle('on',x===b));draw()});
-  $('#aknQ').oninput=e=>{AKN.q=e.target.value;draw()};
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><div style="flex:1;min-width:200px"><h2 style="margin:0">${esc(P.mitra)}</h2><div class="sub2">MONITORING IKR &amp; SALES · SUBSIDI PROJECT STARLITE</div></div>
+    <a class="btn pri" href="${P.base}/daftar">+ Daftarkan tim baru</a>${P.base==='#mitra'?'<button type="button" class="btn" id="pOut">Keluar</button>':''}${S.admin?'<a class="btn" href="#akses">← Kembali ke admin</a>':''}</div>
+  <div class="trk-g open">${L.map(t=>`<div class="trk-r p-st"><div class="who"><b>${esc(aName(t))}</b> ${tag(t.jenis)}<div class="sub2">${esc(names(t))}</div><div class="sub2">${esc(t.stasiun||'')} · <span class="mono">${esc(t.id||'')}</span></div></div>${stepper(t,pStage(t))}
+    <div class="inf">${info(t)}<div class="sub2">${t.created_at?'📝 Daftar '+d(t.created_at):''}${t.status==='Aktif'&&t.tgl_aktif?' · ✅ Aktif <b>'+d(t.tgl_aktif)+'</b>':''}</div></div></div>`).join('')||'<div class="trk-empty">Belum ada tim.</div>'}</div>`;
+  $$('#portalBody [data-see]').forEach(x=>x.onclick=()=>{const v=x.previousElementSibling,on=v.textContent!==v.dataset.v;v.textContent=on?v.dataset.v:'••••••';x.textContent=on?'tutup':'lihat'});
   const po=$('#pOut');if(po)po.onclick=()=>{mTokSet('');PORTAL=null;$('#mlMsg').textContent='';$('#fMLogin').reset();location.hash='#mitra';route()};
-  draw();
 }
 function renderPortal(per){
   if(MITRA_HANYA_AKUN)return renderPortalAkun();
