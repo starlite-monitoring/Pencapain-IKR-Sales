@@ -552,7 +552,6 @@ body.formmode main{max-width:880px;margin:0 auto}
           <label class="f">Mitra *<select name="mitra" id="selMitra"><option value="">— pilih mitra —</option></select></label>
           <label class="f">Stasiun *<input name="stasiun" list="dlSta" placeholder="mis. Banjaran"></label>
           <label class="f">Wilayah *<select name="wilayah"><option value="">— pilih wilayah —</option><option>Jawa Barat</option><option>Jawa Tengah</option><option>Jawa Timur</option><option>Jabodetabek</option></select></label>
-          <label class="f full">Nama tim (opsional)<input name="nama_tim" placeholder="mis. Tim Rajawali — kosongkan bila belum ada"></label>
         </div>
       </div>
       <div class="card fsec" style="margin-bottom:16px">
@@ -1130,15 +1129,15 @@ const pStage=t=>stageOf(t.status);
 $('#pMitra').addEventListener('change',()=>renderPipe());$('#pArsip').addEventListener('change',()=>renderPipe());$('#pXls').onclick=e=>exportTimXlsx(e.currentTarget);
 const TSTEPS=['Daftar','Verifikasi','Aktif'];
 const TLBL={Daftar:'Mitra submit',Verifikasi:'Verifikasi',Aktif:'Selesai'};
-const accN=t=>mems(t).filter(i=>t['id_akun_'+i]&&t['pass_akun_'+i]).length;
+const accN=t=>t.id_akun_1&&t.pass_akun_1?1:0;
 function stageDetail(t,st){
   if(st==='Daftar')return Math.floor((Date.now()-new Date(t.created_at))/864e5)+' hari';
-  if(st==='Verifikasi')return 'akun '+accN(t)+'/'+mems(t).length;
+  if(st==='Verifikasi')return 'akun '+accN(t)+'/1';
   if(st==='Aktif')return t.tgl_aktif?'aktif '+fmtD(t.tgl_aktif):'akun aktif';return ''}
 function stepper(t,st){const idx=TSTEPS.indexOf(st);
   return `<div class="stp">${TSTEPS.map((s,i)=>{const fin=s==='Aktif'&&i===idx;const cls=idx<0?'':i<idx?'done':i===idx?(fin?'cur paid':'cur'):'';
     return `<div class="s ${cls}"><i>${i<idx||fin?'✓':i+1}</i>${TLBL[s]}${i===idx?`<span class="dt">${esc(stageDetail(t,st))}</span>`:''}</div>`}).join('')}</div>`}
-const accLines=t=>mems(t).map(i=>`<div><b>${esc(t['nama_'+i]||'–')}</b> · ${t['id_akun_'+i]?`<span class="mono">${esc(t['id_akun_'+i])}</span>`:'<span style="color:var(--warn)">ID kosong</span>'}${t['pass_akun_'+i]?' · 🔑':''}</div>`).join('');
+const accLines=t=>`<div><b>${esc(names(t)||'–')}</b> · ${t.id_akun_1?`<span class="mono">${esc(t.id_akun_1)}</span>`:'<span style="color:var(--warn)">ID kosong</span>'}${t.pass_akun_1?' · 🔑':''}</div>`;
 const REJ_REASONS=['No. HP & email sudah pernah terdaftar dan statusnya masih aktif','Foto KTP / foto diri tidak jelas','Data tim tidak lengkap / tidak sesuai','Nama tidak sesuai KTP'];
 const TRK_OPEN=new Set(),TRK_SUBX=new Set();
 const EXCELJS_SRC='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
@@ -1237,23 +1236,23 @@ function openEdit(id){
   <div class="hist"><b>Riwayat akun</b>${[['📝','Didaftarkan mitra',t.created_at],['🔎','Mulai verifikasi',t.tgl_verifikasi],['✅','Akun aktif',t.status==='Aktif'?t.tgl_aktif:'']].map(([ic,l,d])=>`<span class="${d?'on':''}">${ic} ${l}: <b>${d?fmtDT(d):'belum'}</b></span>`).join('')}</div>
   <form id="fEdit">
    <input type="hidden" name="status" value="${esc(t.status)}">
-   <div class="msec"><h4>Verifikasi akun · diisi admin Starlite</h4>
-    <p class="sub2" style="margin:-4px 0 10px">Isi <b>${lid}</b> &amp; <b>kata sandi</b> tiap anggota. Nama boleh di-rename sesuai format akun, mis. <b class="mono">IJE_RIDHO</b>. ${lid} harus sama dengan kolom "Nama IKR" di Detail WO agar HC terhitung.</p>
-    <div class="grid g2">${mems(t).map(i=>`<div class="fslot ${t['id_akun_'+i]&&t['pass_akun_'+i]?'ok':''}" style="gap:8px"><b>Anggota ${i} ${i===1?pill('Lead','info'):pill('Tim','mute')}</b>
-     <label class="f">Nama<div style="display:flex;gap:6px"><input name="nama_${i}" value="${esc(t['nama_'+i])}" style="flex:1;min-width:0"><button type="button" class="btn sm" data-ren="${i}" title="Rename ke format IJE_NAMA">IJE_</button></div></label>
-     <label class="f">${lid}<input name="id_akun_${i}" value="${esc(t['id_akun_'+i])}" class="mono" placeholder="${esc(ren(t['nama_'+i])||'mis. IJE_RIDHO')}" autocomplete="off"></label>
-     <label class="f">Kata sandi<div style="display:flex;gap:6px"><input name="pass_akun_${i}" value="${esc(t['pass_akun_'+i])}" class="mono" style="flex:1;min-width:0" autocomplete="off" spellcheck="false"><button type="button" class="btn sm" data-gpw="${i}" title="Buat kata sandi acak">🎲</button></div></label></div>`).join('')}</div></div>
-   <div class="msec"><h4>Data tim</h4><div class="fg">
-    <label class="f">Nama tim<input name="nama_tim" value="${esc(t.nama_tim)}" placeholder="${esc(aName(t))}"></label>
+   <div class="msec"><h4>1. Data anggota &amp; dokumen (dari mitra)</h4>
+    <div class="grid g2">${mems(t).map(i=>{const lk=(u,l)=>u&&u!=='#'?`<a href="${esc(u)}" target="_blank" rel="noopener">${l} ↗</a>`:'';const docs=[lk(t['ktp_'+i],'Foto KTP'),lk(t['foto_'+i],'Foto diri'),lk(t['pkwt_file_'+i],'PKWT'),lk(t['bpjs_file_'+i],'BPJS')].filter(Boolean);
+     return `<div class="member"><h4>Anggota ${i}</h4>
+     <label class="f">Nama<input name="nama_${i}" value="${esc(t['nama_'+i])}"></label>
+     <div class="fg"><label class="f">No. telepon<input name="hp_${i}" value="${esc(t['hp_'+i])}"></label><label class="f">Email<input name="email_${i}" value="${esc(t['email_'+i])}"></label></div>
+     <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px">${docs.join('')||'<span class="sub2">Belum ada dokumen</span>'}</div></div>`}).join('')}</div></div>
+   <div class="msec"><h4>2. Data penempatan</h4><div class="fg">
     <label class="f">Jenis<select name="jenis"><option ${t.jenis==='IKR'?'selected':''}>IKR</option><option ${t.jenis==='Sales'?'selected':''}>Sales</option></select></label>
     <label class="f">Mitra<input name="mitra" value="${esc(t.mitra)}" list="dlMitra"></label>
     <label class="f">Stasiun<input name="stasiun" value="${esc(t.stasiun)}" list="dlSta"></label>
     <label class="f">Wilayah (gaji pokok)<select name="wilayah">${WIL.map(([w])=>`<option ${wilOf(t)===w?'selected':''}>${w}</option>`).join('')}</select></label></div></div>
-   <div class="msec"><h4>Kontak &amp; dokumen dari mitra</h4>
-    <div class="grid g2">${mems(t).map(i=>{const lk=(u,l)=>u&&u!=='#'?`<a href="${esc(u)}" target="_blank" rel="noopener">${l} ↗</a>`:'';const docs=[lk(t['ktp_'+i],'Foto KTP'),lk(t['foto_'+i],'Foto diri'),lk(t['pkwt_file_'+i],'PKWT'),lk(t['bpjs_file_'+i],'BPJS')].filter(Boolean);
-     return `<div class="member"><h4>${esc(t['nama_'+i]||'Anggota '+i)}</h4>
-     <div class="fg"><label class="f">HP<input name="hp_${i}" value="${esc(t['hp_'+i])}"></label><label class="f">Email<input name="email_${i}" value="${esc(t['email_'+i])}"></label></div>
-     <div style="display:flex;gap:14px;flex-wrap:wrap">${docs.join('')||'<span class="sub2">'+'Belum ada dokumen'+'</span>'}</div></div>`}).join('')}</div></div>
+   <div class="msec"><h4>3. Nama tim &amp; akun · diisi Admin IJE</h4>
+    <p class="sub2" style="margin:-4px 0 10px">1 tim memakai <b>1 akun</b>${mems(t).length>1?' untuk 2 orang':''}. ${lid} harus sama dengan ID akun di database agar HC terhitung.</p>
+    <label class="f">Nama tim<input name="nama_tim" value="${esc(t.nama_tim)}" placeholder="mis. IJE_${esc(String(t.nama_1||'').split(' ')[0].toUpperCase())}"></label>
+    <div class="fg" style="margin-top:10px"><label class="f">${lid}<input name="id_akun_1" value="${esc(t.id_akun_1)}" class="mono" autocomplete="off"></label>
+     <label class="f">Kata sandi<div style="display:flex;gap:6px"><input name="pass_akun_1" value="${esc(t.pass_akun_1)}" class="mono" style="flex:1;min-width:0" autocomplete="off" spellcheck="false"><button type="button" class="btn sm" data-gpw="1" title="Buat kata sandi acak">🎲</button></div></label></div>
+    ${t.id_akun_2?`<p class="sub2" style="margin-top:8px">Tim lama ini juga punya akun kedua: <b class="mono">${esc(t.id_akun_2)}</b>. Akun itu tetap tersimpan dan tetap dihitung.</p>`:''}</div>
    ${IV.length?`<div class="msec"><h4>Riwayat invoice</h4><div class="tbl-wrap"><table><thead><tr><th>Periode</th><th>No. invoice</th><th class="num">Tim</th><th class="num">Nilai invoice</th><th>Status</th><th></th></tr></thead><tbody>${IV.map(x=>`<tr><td>${esc(perLabel(x.periode))}</td><td class="mono">${esc(x.id)}</td><td class="num">${(x.tim_ids||[]).length}</td><td class="num">${rp(x.nilai)}</td><td>${ipill(x.status)}</td><td><button type="button" class="btn sm" data-oi="${esc(x.id)}">Buka</button></td></tr>`).join('')}</tbody></table></div></div>`:''}
    <div class="msec"><h4>Catatan</h4><textarea name="catatan" rows="2" style="width:100%">${esc(t.catatan)}</textarea></div>
    <div class="foot">
@@ -1264,11 +1263,10 @@ function openEdit(id){
    </div></form>`,true);
   m.querySelector('[data-close]').onclick=()=>$('#modalRoot').innerHTML='';
   const F=m.querySelector('#fEdit');
-  F.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>{const i=b.dataset.ren;const v=ren(F['nama_'+i].value);if(!v){toast('Isi nama dulu');return}F['nama_'+i].value=v;if(!F['id_akun_'+i].value)F['id_akun_'+i].value=v;toast('Nama di-rename → '+v+' · klik Simpan')});
   F.querySelectorAll('[data-gpw]').forEach(b=>b.onclick=()=>{F['pass_akun_'+b.dataset.gpw].value=genPw()});
   const save=async(st,why)=>{const fields=Object.fromEntries(new FormData(F));if(st)fields.status=st;if(st==='Daftar'||st==='Akun'||st==='Aktif')fields.alasan_tolak='';if(why!=null)fields.alasan_tolak=why;
-    ['nama_1','nama_2','id_akun_1','id_akun_2','pass_akun_1','pass_akun_2'].forEach(k=>fields[k]=String(fields[k]||'').trim());
-    if(fields.status==='Aktif'&&st){for(const i of mems(t)){if(!fields['id_akun_'+i]){toast(`Isi ${lid} anggota ${i} dulu`,true);F['id_akun_'+i].focus();return}if(!fields['pass_akun_'+i]){toast(`Isi kata sandi anggota ${i} dulu`,true);F['pass_akun_'+i].focus();return}}}
+    ['nama_1','nama_2','id_akun_1','pass_akun_1'].forEach(k=>{if(k in fields)fields[k]=String(fields[k]||'').trim()});
+    if(fields.status==='Aktif'&&st){for(const [k,l] of [['nama_tim','nama tim'],['id_akun_1',lid],['pass_akun_1','kata sandi']]){if(!String(fields[k]||'').trim()){toast('Isi '+l+' dulu',true);F[k].focus();return}}}
     if(mems(t).some(i=>!fields['nama_'+i])){toast('Nama anggota tidak boleh kosong',true);return}
     F.querySelectorAll('button').forEach(b=>b.disabled=true);
     try{await api('admin_update',{pw:S.pw,id,fields});toast(st==='Aktif'?'Verifikasi selesai · akun aktif':st==='Akun'?'Masuk tahap verifikasi':st?'Status → '+st:'Tersimpan');$('#modalRoot').innerHTML='';await refreshAll()}
@@ -1577,21 +1575,59 @@ async function loadPortal(tok,base){
   try{PORTAL=await api('portal',{token:tok});PORTAL.token=tok;PORTAL.base=base||'#m-'+tok;PORTAL.mitra=String(PORTAL.mitra||'').toUpperCase();PWO.cache={};renderPortal()}
   catch(e){if(base==='#mitra'){mTokSet('');PORTAL=null;$('#mlMsg').textContent='Sesi berakhir: '+e.message+' Silakan login lagi.';route();return}$('#portalBody').innerHTML=/^demo/.test(tok)&&!DEMO?`<div class="card empty" style="margin-top:10vh"><div style="font-size:40px">🔒</div><h2>Link sudah tidak berlaku</h2><p class="sub">Link ini adalah link contoh lama dan tidak berlaku di sistem.<br>Mohon gunakan link terbaru dari edaran Vendor Management Starlite.</p></div>`:`<div class="card empty" style="margin-top:10vh"><div style="font-size:40px">🔒</div><h2>Link tidak valid</h2><p class="sub">${esc(e.message)}<br>Hubungi Vendor Management Starlite untuk mendapatkan link yang baru.</p></div>`}
 }
+/* Invoice versi ringkas: pilih periode + upload 1 PDF. Tim, HC & nilai diisi otomatis. */
+function openInvoiceUpload(invId){
+  const P=PORTAL,c=Object.assign({},CFG0,P.config||{}),IV=P.invoices||[],T=(P.tims||[]).filter(t=>['Aktif','Nonaktif'].includes(t.status));
+  const ex=invId?IV.find(i=>i.id===invId):null;
+  if(!ex&&!T.length){toast('Belum ada tim aktif yang bisa ditagihkan',true);return}
+  const months=pMonths();const def=ex?ex.periode:months[1][0];let F=null;
+  const m=modal(`<h2 style="margin:0">${ex?'Upload ulang invoice · <span class="mono">'+esc(ex.id)+'</span>':'Upload invoice'}</h2><div class="sub2">${esc(P.mitra)}</div>
+   ${ex&&ex.catatan_finance?`<div class="alert" style="margin:12px 0 0">Catatan Finance: ${esc(ex.catatan_finance)}</div>`:''}
+   <form id="fUp"><div class="msec"><label class="f">Periode<select name="per" ${ex?'disabled':''}>${months.map(([v,l])=>`<option value="${v}" ${v===def?'selected':''}>${l}</option>`).join('')}</select></label>
+    <label class="f" style="margin-top:12px">File invoice (PDF, maks 10 MB)<input type="file" name="pdf" accept=".pdf,application/pdf"></label></div>
+   <div class="foot"><span style="flex:1"></span><button type="button" class="btn" data-close>Batal</button><button class="btn pri" type="submit">Kirim</button></div></form>`);
+  m.querySelector('[data-close]').onclick=()=>$('#modalRoot').innerHTML='';
+  const fm=m.querySelector('#fUp');
+  fm.pdf.onchange=()=>{F=null;const f=fm.pdf.files[0];if(!f)return;
+    if(!/\.pdf$/i.test(f.name)){toast('Hanya file PDF yang bisa diupload',true);fm.pdf.value='';return}
+    if(f.size>10*1024*1024){toast('File maksimal 10 MB',true);fm.pdf.value='';return}
+    const r=new FileReader();r.onload=()=>F={name:f.name,data:r.result};r.readAsDataURL(f)};
+  fm.onsubmit=async e=>{e.preventDefault();
+    if(!F){toast('Pilih file PDF invoice dulu',true);return}
+    const per=ex?ex.periode:fm.per.value;
+    const R=ex?[]:T.filter(t=>!IV.some(i=>i.periode===per&&i.status!=='Ditolak'&&(i.tim_ids||[]).includes(t.id)))
+      .map(t=>({t,x:calcPure(t,per,P.ach||[],c)})).filter(r=>r.t.status==='Aktif'||r.x.hc>0);
+    if(!ex&&!R.length){toast('Invoice periode ini sudah diajukan',true);return}
+    const bt=fm.querySelector('[type=submit]');bt.disabled=true;bt.textContent='Mengirim…';
+    try{const r=await api('portal_invoice',{token:P.token,id:ex?.id||'',periode:per,tim_ids:R.map(r=>r.t.id),
+        jumlah:R.reduce((a,r)=>a+r.x.hc,0),nilai:R.reduce((a,r)=>a+r.x.total,0),catatan:ex?.catatan||'',
+        rincian:R.map(r=>({tim_id:r.t.id,nama:aName(r.t),jenis:r.t.jenis,hc:r.x.hc,gaji:r.x.gaji,insTek:r.x.insTek,insMitra:r.x.insMitra,total:r.x.total})),files:{3:F}});
+      $('#modalRoot').innerHTML='';toast('Invoice terkirim · '+r.id);await loadPortal(P.token,P.base)}
+    catch(err){toast(err.message,true);bt.disabled=false;bt.textContent='Kirim'}};
+}
 /* Portal mitra ringkas: daftar tracking tim saja (seperti admin, tanpa tombol aksi) */
 function renderPortalAkun(){
   const P=PORTAL;const ord={Daftar:0,Kontrak:1,Akun:2,Aktif:3};
   const L=(P.tims||[]).filter(t=>t.status in ord).sort((a,b)=>ord[a.status]-ord[b.status]||String(b.created_at||'').localeCompare(String(a.created_at||'')));
   const d=v=>fmtD(String(v).slice(0,10));
   const info=t=>t.status==='Aktif'
-    ?(mems(t).filter(i=>t['id_akun_'+i]).map(i=>`<div><b>${esc(t['nama_'+i])}</b> · <span class="mono">${esc(t['id_akun_'+i])}</span>${t['pass_akun_'+i]?` · 🔑 <span class="mono" data-v="${esc(t['pass_akun_'+i])}">••••••</span> <button type="button" class="btn sm" data-see style="padding:1px 7px;font-size:11px">lihat</button>`:''}</div>`).join('')||'<span class="sub2">Akun belum diisi admin</span>')
+    ?(mems(t).filter(i=>t['id_akun_'+i]).map(i=>`<div><b>${esc(t.id_akun_2?t['nama_'+i]:names(t))}</b> · <span class="mono">${esc(t['id_akun_'+i])}</span>${t['pass_akun_'+i]?` · 🔑 <span class="mono" data-v="${esc(t['pass_akun_'+i])}">••••••</span> <button type="button" class="btn sm" data-see style="padding:1px 7px;font-size:11px">lihat</button>`:''}</div>`).join('')||'<span class="sub2">Akun belum diisi admin</span>')
     :`<div>${t.status==='Daftar'?'Data tim sudah masuk. Menunggu verifikasi admin Starlite.':'Sedang diverifikasi admin Starlite.'}</div>`;
+  const row=t=>`<div class="trk-r p-st"><div class="who"><b>${esc(aName(t))}</b> ${tag(t.jenis)}<div class="sub2">${esc(names(t))}</div><div class="sub2">${esc(t.stasiun||'')} · <span class="mono">${esc(t.id||'')}</span></div></div>${stepper(t,pStage(t))}
+    <div class="inf">${info(t)}<div class="sub2">${t.created_at?'📝 Daftar '+d(t.created_at):''}${t.status==='Aktif'&&t.tgl_aktif?' · ✅ Aktif <b>'+d(t.tgl_aktif)+'</b>':''}</div></div></div>`;
   $('#portalBody').innerHTML=`
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><div style="flex:1;min-width:200px"><h2 style="margin:0">${esc(P.mitra)}</h2><div class="sub2">MONITORING IKR &amp; SALES · SUBSIDI PROJECT STARLITE</div></div>
-    <a class="btn pri" href="${P.base}/daftar">+ Daftarkan tim baru</a>${P.base==='#mitra'?'<button type="button" class="btn" id="pOut">Keluar</button>':''}${S.admin?'<a class="btn" href="#akses">← Kembali ke admin</a>':''}</div>
-  <div class="trk-g open">${L.map(t=>`<div class="trk-r p-st"><div class="who"><b>${esc(aName(t))}</b> ${tag(t.jenis)}<div class="sub2">${esc(names(t))}</div><div class="sub2">${esc(t.stasiun||'')} · <span class="mono">${esc(t.id||'')}</span></div></div>${stepper(t,pStage(t))}
-    <div class="inf">${info(t)}<div class="sub2">${t.created_at?'📝 Daftar '+d(t.created_at):''}${t.status==='Aktif'&&t.tgl_aktif?' · ✅ Aktif <b>'+d(t.tgl_aktif)+'</b>':''}</div></div></div>`).join('')||'<div class="trk-empty">Belum ada tim.</div>'}</div>`;
+    <a class="btn pri" href="${P.base}/daftar">+ Daftarkan tim baru</a>${S.admin?'<a class="btn" href="#akses">← Kembali ke admin</a>':''}</div>
+  ${['IKR','Sales'].map(j=>{const T=L.filter(t=>t.jenis===j),n=T.filter(t=>t.status==='Aktif').length;
+    return `<div class="trk-g open" style="margin-bottom:14px"><div class="trk-h"><div style="flex:1"><b>Akun ${j}</b><div class="sub2">${T.length-n} dalam proses · ${n} aktif</div></div></div>${T.map(row).join('')||`<div class="trk-empty">Belum ada tim ${j}.</div>`}</div>`}).join('')}
+  <div class="card" style="padding:0"><div style="padding:16px 18px 10px;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1"><h2>Invoice penagihan</h2><p class="sub" style="margin:0">Cukup pilih periode lalu upload file PDF.</p></div><button type="button" class="btn pri" id="pInvBtn">⬆ Upload invoice</button></div>
+    <div class="tbl-wrap" style="border:0;border-top:1px solid var(--line)"><table><thead><tr><th>No. invoice</th><th>Periode</th><th class="num">HC</th><th class="num">Nilai</th><th>Dokumen</th><th>Status</th><th>Dibayar</th></tr></thead><tbody>
+    ${(P.invoices||[]).map(b=>`<tr><td class="mono"><b>${esc(b.id)}</b></td><td>${esc(perLabel(b.periode))}</td><td class="num">${nf(b.jumlah)}</td><td class="num"><b>${rp(b.nilai)}</b></td><td>${b.f3?'✓ PDF':'–'}</td>
+      <td>${ipill(b.status)}${b.catatan_finance?`<div class="sub2">Finance: ${esc(b.catatan_finance)}</div>`:''}${['Diajukan','Revisi'].includes(b.status)?` <button type="button" class="btn sm" data-pinv="${esc(b.id)}">⬆ Upload ulang</button>`:''}</td><td>${b.tgl_bayar?fmtD(b.tgl_bayar):'–'}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Belum ada invoice.</td></tr>'}
+    </tbody></table></div></div>`;
+  $('#pInvBtn').onclick=()=>openInvoiceUpload();
+  $$('#portalBody [data-pinv]').forEach(x=>x.onclick=()=>openInvoiceUpload(x.dataset.pinv));
   $$('#portalBody [data-see]').forEach(x=>x.onclick=()=>{const v=x.previousElementSibling,on=v.textContent!==v.dataset.v;v.textContent=on?v.dataset.v:'••••••';x.textContent=on?'tutup':'lihat'});
-  const po=$('#pOut');if(po)po.onclick=()=>{mTokSet('');PORTAL=null;$('#mlMsg').textContent='';$('#fMLogin').reset();location.hash='#mitra';route()};
 }
 function renderPortal(per){
   if(MITRA_HANYA_AKUN)return renderPortalAkun();
@@ -1701,7 +1737,7 @@ function openInvoice(invId){
     <label class="f">Periode<select name="per" ${ex?'disabled':''}>${months.map(([v,l],i)=>`<option value="${v}" ${v===per?'selected':''}>${l}${i===0?' (berjalan)':''}</option>`).join('')}</select></label></div>
     <div style="display:flex;align-items:center;gap:10px;margin:16px 0 8px"><h4 style="margin:0;flex:1">Tim yang ditagih</h4>${ex?'':'<button type="button" class="btn sm" id="invAll">Pilih semua</button><button type="button" class="btn sm" id="invNone">Kosongkan</button>'}</div>
     <div class="inv-tims" id="invTims"></div><div id="invSum" style="margin-top:12px"></div></div>
-   <div class="msec"><h4>Dokumen invoice</h4><div class="files3" id="invFiles"></div><p class="sub2" style="margin:8px 0 0">PDF atau foto, maks 10 MB per file.</p>
+   <div class="msec"><h4>Dokumen invoice</h4><div class="files3" id="invFiles"></div><p class="sub2" style="margin:8px 0 0">Hanya file PDF, maks 10 MB per file.</p>
     <label class="f" style="margin-top:10px">Catatan untuk Finance (opsional)<input name="cat" value="${esc(ex?.catatan||'')}" placeholder="mis. no. invoice internal mitra"></label></div>
    <div class="foot"><span style="flex:1"></span><button type="button" class="btn" data-close>Batal</button><button class="btn pri" type="submit" id="invSend">${ex?'Kirim ulang':'Kirim pengajuan'}</button></div></form>`,true);
   m.querySelector('[data-close]').onclick=()=>$('#modalRoot').innerHTML='';
@@ -1717,15 +1753,15 @@ function openInvoice(invId){
   const drawF=()=>{
     m.querySelector('#invFiles').innerHTML=[1,2,3].map(i=>{const has=F[i];const up=ex&&ex['f'+i];return `<div class="fslot ${has||up?'ok':''}"><b>${i}. ${esc(FN[i-1])}</b>
       ${has?`<span style="color:var(--good);font-weight:600">✓ ${esc(has.name)} <span class="sub2">(akan dikirim)</span></span>`:up?'<span style="color:var(--good);font-weight:600">✓ Sudah diupload</span><span class="sub2">Upload ulang untuk mengganti</span>':'<span class="sub2">Belum ada</span>'}
-      <div style="display:flex;gap:6px;flex-wrap:wrap"><label class="btn sm">${has||up?'⬆ Upload ulang':'Upload'}<input type="file" hidden data-if="${i}" accept=".pdf,image/*"></label>${i===3?'<button type="button" class="btn sm pri" id="invCap">⚡ Buat otomatis dari dashboard</button>':''}</div></div>`}).join('');
-    m.querySelectorAll('[data-if]').forEach(inp=>inp.onchange=()=>{const f=inp.files[0];if(!f)return;if(f.size>10*1024*1024){toast('File maksimal 10 MB',true);return}
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><label class="btn sm">${has||up?'⬆ Upload ulang':'Upload'}<input type="file" hidden data-if="${i}" accept=".pdf,application/pdf"></label></div></div>`}).join('');
+    m.querySelectorAll('[data-if]').forEach(inp=>inp.onchange=()=>{const f=inp.files[0];if(!f)return;if(!/\.pdf$/i.test(f.name)){toast('Hanya file PDF yang bisa diupload',true);inp.value='';return}if(f.size>10*1024*1024){toast('File maksimal 10 MB',true);return}
       const r=new FileReader();r.onload=()=>{F[+inp.dataset.if]={name:f.name,data:r.result};drawF()};r.readAsDataURL(f)});
     const cp=m.querySelector('#invCap');if(cp)cp.onclick=()=>{const R=picked();if(!R.length){toast('Pilih tim dulu',true);return}F[3]={name:'capture-performance-'+per+'.png',data:captureMulti(P.mitra,per,R,P.ach||[]),auto:1};toast('Capture performance dibuat untuk '+R.length+' tim');drawF()}};
   const ab=m.querySelector('#invAll');if(ab)ab.onclick=()=>{calc().forEach(r=>{if(!r.inv)sel.add(r.t.id)});drawT();drawF()};
   const nb=m.querySelector('#invNone');if(nb)nb.onclick=()=>{sel.clear();drawT();drawF()};
   fm.per.onchange=()=>{per=fm.per.value;sel.clear();init=true;F[3]=null;drawT();drawF()};drawT();drawF();
   fm.onsubmit=async e=>{e.preventDefault();const R=picked();
-    if(!ex){if(!R.length){toast('Pilih minimal 1 tim yang ditagih',true);return}if(!F[3]){toast('Lampirkan / buat capture performance (wajib)',true);return}}
+    if(!ex){if(!R.length){toast('Pilih minimal 1 tim yang ditagih',true);return}if(!F[3]){toast('Lampirkan PDF capture performance (wajib)',true);return}}
     else if(!F[1]&&!F[2]&&!F[3]&&(fm.cat.value||'')===(ex.catatan||'')){toast('Pilih dokumen yang ingin dikirim ulang',true);return}
     const bt=m.querySelector('#invSend');bt.disabled=true;bt.textContent='Mengirim…';
     const hc=R.reduce((s,r)=>s+r.x.hc,0),tot=R.reduce((s,r)=>s+r.x.total,0);
