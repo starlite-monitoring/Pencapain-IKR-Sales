@@ -526,7 +526,7 @@ body.formmode main{max-width:880px;margin:0 auto}
 
   <!-- ============ DAFTAR ============ -->
   <section id="v-daftar" class="view hidden">
-    <div class="card hidden" id="shareCard" style="margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-color:var(--brand)"><div style="flex:1;min-width:240px"><b>Form ini untuk input oleh admin</b><div class="sub2">Mitra mendaftarkan tim baru sendiri lewat <b>link monitoring mitra</b> (tombol + di pojok kanan atas portal). <span id="shareLink" class="hidden"></span></div></div><a class="btn brand" href="#akses">Kelola link mitra</a></div>
+    <div class="card hidden" id="shareCard" style="margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-color:var(--brand)"><div style="flex:1;min-width:240px"><b>🔗 Satu link pendaftaran untuk semua mitra</b><div class="sub2">Bagikan link ini ke semua mitra. Mitra memilih nama mitranya di form; setelah submit, riwayat yang tampil hanya milik mitra tersebut.</div><div class="mono" id="shareLink" style="margin-top:6px;font-size:13px;word-break:break-all"></div></div><button type="button" class="btn brand" id="shareCopy">📋 Salin link</button></div>
     <div class="fhero">
       <img class="wm" data-logo="star" alt=""><div class="brandline"><div class="chip"><img class="s" data-logo="star" alt=""><img class="t" data-logo="text" alt="STARLITE"><span class="x">×</span><img class="w" data-logo="weave" alt="weave"></div></div>
       <h1>Permintaan Akun Tim IKR & Sales</h1>
@@ -565,6 +565,7 @@ body.formmode main{max-width:880px;margin:0 auto}
       </div>
     </form>
     <div id="regDone" class="hidden"></div>
+    <div id="regHist"></div>
     <datalist id="dlMitra"></datalist><datalist id="dlSta"></datalist>
     <datalist id="dlBank"><option value="BRI"><option value="BCA"><option value="BNI"><option value="Mandiri"><option value="BSI"><option value="BTN"><option value="CIMB Niaga"><option value="Danamon"><option value="Permata"><option value="BJB"><option value="SeaBank"><option value="Bank Jago"><option value="Bank Jateng"><option value="Bank Jatim"></datalist>
   </section>
@@ -725,7 +726,10 @@ async function sbApi(action,b){
     ['hp_1','hp_2'].forEach(k=>{if(k in f)f[k]=String(f[k]).replace(/\D/g,'').replace(/^62/,'0')});
     ['rek_1','rek_2'].forEach(k=>{if(k in f)f[k]=String(f[k]).replace(/\D/g,'')});
     f.updated_at=new Date().toISOString();if('username_akun_1' in f)f.username_akun_1=String(f.username_akun_1||'').trim();
-    {const r=await sb.from(TB.tim).update(f).eq('id',b.id);if(r.error&&/username_akun_1/.test(r.error.message||''))throw new Error('Kolom username_akun_1 belum ada di database. Jalankan SQL: alter table mitra_tim add column if not exists username_akun_1 text;');chk(r)}return{ok:true}}
+    let warn='';{let r=await sb.from(TB.tim).update(f).eq('id',b.id);
+      if(r.error&&/username_akun_1/.test(r.error.message||'')){const u=f.username_akun_1;delete f.username_akun_1;r=await sb.from(TB.tim).update(f).eq('id',b.id);
+        if(u)warn='Data & kata sandi tersimpan, tapi USERNAME belum tersimpan: kolom username_akun_1 belum ada di database (jalankan SQL dari admin IT).'}
+      chk(r)}return{ok:true,warn}}
   case 'admin_wo':{const a=b.periode+'-01',e=ymd(new Date(+b.periode.slice(0,4),+b.periode.slice(5),0));let out=[],from=0;
     for(;;){const d=chk(await sb.from('mitra_wo').select('*').gte('tanggal',a).lte('tanggal',e).order('tanggal',{ascending:false}).range(from,from+999));out=out.concat(d);if(d.length<1000)break;from+=1000}
     return out.map(w=>({...w,tanggal:s2(w.tanggal),durasi:w.durasi==null?null:+w.durasi}))}
@@ -736,6 +740,7 @@ async function sbApi(action,b){
     for(let i=0;i<rows.length;i+=500)chk(await sb.from('mitra_wo').upsert(rows.slice(i,i+500),{onConflict:'id_wo'}));
     const ds=rows.map(r=>r.tanggal).filter(Boolean).sort();const from=ds[0],to=ds[ds.length-1];if(from)chk(await sb.rpc('mitra_wo_rekap',{p_from:from,p_to:to}));return{ok:true,from,to}}
   case 'mitra_login':{const r=await sb.rpc('mitra_login',{p_username:b.username,p_password:b.password});if(r.error)throw new Error(r.error.message);if(!r.data||!r.data.ok)throw new Error((r.data&&r.data.msg)||'Login gagal');return{token:r.data.token}}
+  case 'reg_history':{const r=await sb.rpc('mitra_riwayat',{p_id:b.id});if(r.error)throw new Error(/function|does not exist|schema cache/i.test(r.error.message)?'fungsi mitra_riwayat belum dibuat di database':r.error.message);return (r.data||[]).map(t=>{const o={};for(const k in t)o[k]=s2(t[k]);return o})}
   case 'admin_mitra_login':{chk(await sb.rpc('mitra_set_login',{p_mitra:b.mitra,p_username:b.username,p_password:b.password||''}));return{ok:true}}
   case 'portal_wo':{const r=await sb.rpc('mitra_portal_wo',{p_token:b.token,p_periode:b.periode});if(r.error)throw new Error(r.error.message);return (r.data||[]).map(w=>({...w,tanggal:s2(w.tanggal),durasi:w.durasi==null?null:+w.durasi}))}
   case 'admin_ach_add':{
@@ -789,7 +794,7 @@ const cfg=()=>Object.assign({},CFG0,S.form?.config||{},S.admin?.config||{});
 const mitraList=()=>String(cfg().mitra||'').split(/\n|,/).map(x=>x.trim().toUpperCase()).filter(Boolean);
 /* Daftar semua mitra untuk form pendaftaran & link per mitra */
 const MITRA_ALL=["SAPUTRA GLOBAL NUSANTARA", "FIBER DATA NUSANTARA", "SARANA MANDIRI USAHA UNGGUL", "VANTARA KARYA JAYA", "BINA TARUNA MANDIRI", "NEIMA NETWORKS ACCESS", "ZONA OPTIC NUSANTARA", "DAPOER POESAT NOESANTARA GROUP", "METRO DUTA SELARAS", "DIGITAL ANDALAN SOLUSI", "ALIGATOR FIBER OPTIC", "TERUS RAIH PRESTASI", "FANIZ AMANAT BERSAMA", "DECON SUKSES INDONESIA", "POWER TELCO INDUSTRI", "BERATHI", "TRIJAYA MAJU TOTALINDO", "ASSET RECOVERY INDONESIA", "FREDY NUGROHO", "HARAPAN USAHA BHAKTI", "DELAPAN UNSUR INTI TAMA", "MIGE TAMA SINERGI", "RIA KUSUMAH BERSAMA", "SALWA CITRA MANDIRI", "KRESA UTAMA MANDIRI", "NURIZ BERKAH ABADI", "WIDIA KARYA ERA MANDIRI UTAMA", "MEGA ARTHA CARAKA", "JASIKOM INDONESIA", "CAHAYA TEKNO UNIVERSA", "KASIH RAJAWALI SEJAHTERA", "RAHAYU KARYA MESARI", "TRIZA PRATAMA", "LENTERA ABADI SOLUSINET", "STAR HOME INDONESIA", "ERAJAYA MAKMUR PERKASA", "LIM CIPTA UTAMA", "PUTRA TELEKOMUNIKASI INDONESIA", "TIGA NOVA SENTOSA", "JAYAHANA MUNAURA MEKANIKA SELARAS", "NUGROHO INFRASTRUKTUR TECHNOLOGY", "PERSONEL ALIH DAYA", "QUEENSHA MIKAILA RAHAYU", "HANDAYANI FIBER MEDIA", "J & JC CONSULTING", "RAFA TEKNOLOGI SOLUSI", "DUKODU DIGITAL SOLUTION", "CITRA DAYA MAXIMA", "ARJI TECH INDONESIA", "BINA UPAYA SEMESTA", "NABAWI NETWORK INDONESIA", "ANDOR GLOBAL PERKASA", "NIXBIAN SOLUSI", "DATAKOM STRATA TIGA", "CIPTA OPTIMA SOLUSI", "NUSA BAKTI KOMUNIKA", "RIZQI KARYA BERSAMA", "PUTRA PERSADA TAMA", "KHATULISTIWA JARINGAN NUSATECH", "BERKAH SERIKAT MANDIRI", "IDKO ECO JAYA ENERGI", "MIFTAHUDDIN", "SAMARRA ALAMSAH BERKAH", "SRINARENDRA SEJAHTERA ABADI", "BERKAH TEKNIK MITRA ABADI", "TUJUH SINAR ABADI", "AZZAHRA RAJAWALI MAKMUR", "TRANS ARTHA TEKNOLOGI NUSANTARA", "ABUDISA PERKASA INDONESIA", "FAJAR MITRA KRIDA ABADI", "ARIOSY SADIA RESWARA", "JALATIKA AGUNG PERKASA", "LINGKUP TOTAL TECHNOLOGY", "TUMINO", "DUTA ANUGRAH DAMAI SEJAHTERA", "NARA VERTEX SOLUTIONS", "BLUE CONNECT INDONESIA", "RADHIKA JAYA PRATAMA", "CAHAYA DUA PUTRA", "RAJASTAR MEDIA NUSANTARA", "MITRA WANWAN DIKDIK", "SYAMINDO TEKNIK MANDIRI", "CLOVER TECH DIGITAL", "ULTRA MANDIRI TEKNOLOGI", "TANGGUH KAPITAL INFRASARANA", "SATYA JALA MANDIRI", "DESNARUM JAYA AKASHA", "RENALDI", "MATERIAL SUPPLY INDONESIA", "WIJAYA PRIMA TELEINDO", "PILAR GAPURA NUSA", "SAMUDERA EMAS NUSANTARA", "ANUGRAH BORNEO NUSANTARA", "KAWAN INFORMATIKA TEKNOLOGI ABADI", "METRO AKSES PRATAMA", "AKSES ARTHA MEDIA", "JAMBON ELEKTRIK UTAMA", "ANUGERAH SELARAS INDONESIA", "KREASI INOVASI ONLINE SEJAHTERA NETWORK", "GOLDEN NETWORK NUSANTARA", "BERKAH INTER GENERATION", "KEDIREN NET MEDIA BLORA", "PRIMA AKSES SOLUSI GLOBAL", "GERBANG NUSANTARA SAKTI", "MITRA JAVA TECHNOLOGY", "ADHI BIMA PARAMITHA", "SINAR MODERN", "OPMC INDONESIA", "ANUGRAH SUKSES ABADI COMMUNICATION", "MEGA NETWORKING ABADI", "DARIA PRATAMA MANDIRI", "STEP POINT INDONESIA", "DAYA KARYA MANDIRI", "KHARISMA ELSYADAI SUKSES ABADI", "DUA PUTRA AKAS SEJAHTERA", "SKYNET LINTAS NUSANTARA", "PANDU SATRIA WICAKSANA", "GARUDA MITRA SOLUSI", "KOPERASI PEGAWAI TELKOM MALANG KOPEGTEL", "TULUNGAGUNG NET", "AGUS JAYA TEKNIK", "MAWAH MITRA MANDIRI", "OLEAN PERMATA TELEMATIKA", "TRI AKSES NUSANTARA", "SIMBIKA TEKNOLOGI SOLUSI", "CIPTA AKSES INDOTAMA", "PULINTA KARYA UTAMA", "SEMERU AGUNG MANDIRI", "GIGA DATACOM", "CIPTAJAYA SEJAHTERA ABADI", "CYBER NETWORK SOLUSINDO", "HAYOOKERJA ABHINAYA INDONESIA", "VINMORZA JAYA NUSANTARA", "PANCA BASWARA SAKTI", "LENTERA DIGITAL NUSANTARA", "RIZKY DIGITAL SOLUSINDO", "MAHAGUNA KARYA MANDIRI", "FIBERHOME TECHNOLOGIES INDONESIA", "CHARA ABADI SEJAHTERA", "PUTRA MALIK SEJAHTERA", "TELKOM AKSES", "JARING SOLUSI PERSADA", "DWI PILAR PRATAMA", "SARANA GUNA MANDIRI", "GENZ PERSADA INDONESIA", "MEDIA ARTOPALA NUSANTARA"];
-const mitraAll=()=>[...new Set([...mitraList(),...MITRA_ALL])].sort((a,b)=>a.localeCompare(b));
+const mitraAll=()=>[...new Set([...mitraList(),...String(cfg().mitra_semua||'').split(/\n|,/).map(x=>x.trim().toUpperCase()).filter(Boolean),...MITRA_ALL])].sort((a,b)=>a.localeCompare(b));
 /* ===== Program Subsidi Sales & IKR Tier 1 — rumus perhitungan ===== */
 const WIL=[['Jawa Barat','gaji_jabar','maks_jabar'],['Jawa Tengah','gaji_jateng','maks_jateng'],['Jawa Timur','gaji_jatim','maks_jatim'],['Jabodetabek','gaji_jabo','maks_jabo']];
 const wilOf=t=>(WIL.find(w=>w[0]===t.wilayah)||WIL[0])[0];
@@ -898,7 +903,8 @@ function route(){
   $$('.view').forEach(x=>x.classList.toggle('hidden',x.id!=='v-'+(sec==='home'?'dash':sec)));
   $$('.side a').forEach(a=>a.classList.toggle('on',(a.dataset.g||a.dataset.v||'').split(',').includes(v)));renderTabs(needLogin?'':v);
   $('#shareCard').classList.toggle('hidden',!S.admin);
-  $('#regBlocked').classList.toggle('hidden',!formOnly);if(formOnly){$('#fReg').classList.add('hidden');$('#regDone').classList.add('hidden')}else if($('#regDone').classList.contains('hidden'))$('#fReg').classList.remove('hidden');
+  $('#regBlocked').classList.add('hidden');if($('#regDone').classList.contains('hidden'))$('#fReg').classList.remove('hidden');
+  if(v==='daftar'&&!PREG){try{fillLists()}catch(e){}if(!S.admin)renderRegHist();else $('#regHist').innerHTML=''}else $('#regHist').innerHTML='';
   window.scrollTo(0,0);
   if(formOnly)return;
   if(needLogin){if(S.pw){$('#loginMsg').textContent='Memuat…';loadAdmin().then(ok=>{$('#loginMsg').textContent='';if(ok)route()})}else setTimeout(()=>$('#lPw').focus(),50);return}
@@ -1105,13 +1111,34 @@ $('#fReg').addEventListener('submit',async e=>{
     f.classList.add('hidden');$('#regDone').classList.remove('hidden');
     $('#regDone').innerHTML=`<div class="card regdone"><div class="ic">✓</div><h2 style="font-size:22px;margin:0 0 6px">Permintaan akun berhasil dikirim</h2>
       <p style="color:var(--text-2);margin:0 0 14px">Nomor registrasi Anda:</p><div class="mono" style="font-size:22px;font-weight:700;letter-spacing:.04em">${esc(r.id)}</div>
-      <p style="color:var(--text-2);max-width:500px;margin:16px auto">Simpan nomor ini. Status: <b>Pendaftaran</b> → admin Starlite akan <b>memverifikasi</b> lalu menyetujui hingga <b>akun aktif</b>. Statusnya bisa dipantau di portal mitra.</p>
+      <p style="color:var(--text-2);max-width:500px;margin:16px auto">Simpan nomor ini. Status: <b>Pendaftaran</b> → admin Starlite akan <b>memverifikasi</b> lalu menyetujui hingga <b>akun aktif</b>. Statusnya bisa dipantau ${PREG||S.admin?'di portal mitra':'di <b>riwayat pendaftaran '+esc(data.mitra)+'</b> di bawah (buka link ini lagi kapan saja dari perangkat yang sama)'}.</p>
       <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${PREG&&!MITRA_HANYA_DAFTAR?`<a class="btn" href="${esc(PORTAL&&PORTAL.base||'#m-'+PREG)}">← Kembali ke portal</a>`:''}<button class="btn pri" id="again">Daftarkan tim lain</button></div></div>`;
     $('#again').onclick=()=>{f.reset();f.classList.remove('hidden');$('#regDone').classList.add('hidden');window.scrollTo(0,0)};
+    if(!PREG&&!S.admin){try{localStorage.setItem('stl_reg',JSON.stringify({id:r.id,mitra:data.mitra}))}catch(e){}renderRegHist()}
     window.scrollTo(0,0);if(S.admin)refreshAll();
   }catch(err){toast(err.message,true)}
   b.disabled=false;b.textContent='Kirim pendaftaran';
 });
+
+/* ================== Riwayat pendaftaran (link umum #daftar) ==================
+   Hanya menampilkan tim milik mitra yang terakhir submit dari perangkat ini.
+   Kuncinya nomor registrasi yang disimpan di perangkat; tanpa ID akun / kata sandi. */
+const regMine=()=>{try{const o=JSON.parse(localStorage.getItem('stl_reg')||'null');return o&&o.id&&o.mitra?o:null}catch(e){return null}};
+async function renderRegHist(){const box=$('#regHist');const me=regMine();if(!me){box.innerHTML='';return}
+  box.innerHTML=`<div class="card" style="margin-top:16px"><h2 style="margin:0">Riwayat pendaftaran · ${esc(me.mitra)}</h2><p class="sub">Memuat…</p></div>`;
+  let L;try{L=await api('reg_history',{id:me.id})}catch(e){box.innerHTML=`<div class="card" style="margin-top:16px"><h2 style="margin:0">Riwayat pendaftaran · ${esc(me.mitra)}</h2><p class="sub" style="color:var(--bad)">Riwayat belum bisa dimuat: ${esc(e.message)}</p></div>`;return}
+  const ord={Daftar:0,Kontrak:1,Akun:1,Aktif:2,Ditolak:3,Nonaktif:4};L=(L||[]).slice().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
+  const ket=t=>t.status==='Ditolak'?`<span style="color:var(--bad)">❌ Ditolak${t.alasan_tolak?': '+esc(t.alasan_tolak):''}</span>`:t.status==='Nonaktif'?'⏸ Nonaktif':t.status==='Aktif'?'✅ Akun aktif — ID &amp; kata sandi dikirim admin Starlite':t.status==='Daftar'?'Menunggu verifikasi admin':'Sedang diverifikasi admin';
+  const off=t=>['Ditolak','Nonaktif'].includes(t.status);
+  box.innerHTML=`<div class="card" style="margin-top:16px;padding:0"><div style="padding:16px 18px 10px;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h2 style="margin:0">Riwayat pendaftaran · ${esc(me.mitra)}</h2><p class="sub" style="margin:0">${L.length} tim · hanya tim milik ${esc(me.mitra)}</p></div>
+    <button type="button" class="btn sm" id="rhReload">↻ Muat ulang</button><button type="button" class="btn sm" id="rhClear" title="Hapus riwayat dari perangkat ini">Bukan mitra ini?</button></div>
+    <div class="tbl-wrap" style="border:0;border-top:1px solid var(--line);border-radius:0 0 12px 12px"><table><thead><tr><th>Nama tim</th><th>Jenis</th><th>Stasiun</th><th style="text-align:center">Progres &amp; tanggal</th><th>Keterangan</th></tr></thead><tbody>
+    ${L.map(t=>`<tr><td><b>${esc(t.nama_tim||aName(t))}</b><div class="sub2">${esc(names(t))}</div></td><td>${tag(t.jenis)}</td><td>${esc(t.stasiun||'–')}</td><td style="min-width:300px">${stepper(t,off(t)?'':pStage(t))}</td><td class="sub2" style="max-width:240px">${ket(t)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Belum ada pendaftaran.</td></tr>'}
+    </tbody></table></div></div>`;
+  $('#rhReload').onclick=()=>renderRegHist();
+  $('#rhClear').onclick=()=>{try{localStorage.removeItem('stl_reg')}catch(e){}box.innerHTML=''};
+}
+$('#shareCopy').onclick=()=>copy(regLink(),'Link pendaftaran disalin');
 
 /* ================== modal & login ================== */
 function modal(html,wide){const root=$('#modalRoot');root.innerHTML=`<div class="modal-bg"><div class="modal" ${wide?'style="max-width:920px"':''}>${html}</div></div>`;
@@ -1281,7 +1308,7 @@ function openEdit(id){
     if(fields.status==='Aktif'&&st){for(const [k,l] of [['nama_tim','nama tim'],['id_akun_1',lid],['pass_akun_1','kata sandi']]){if(!String(fields[k]||'').trim()){toast('Isi '+l+' dulu',true);F[k].focus();return}}}
     if(mems(t).some(i=>!fields['nama_'+i])){toast('Nama anggota tidak boleh kosong',true);return}
     F.querySelectorAll('button').forEach(b=>b.disabled=true);
-    try{await api('admin_update',{pw:S.pw,id,fields});toast(st==='Aktif'?'Verifikasi selesai · akun aktif':st==='Akun'?'Masuk tahap verifikasi':st?'Status → '+st:'Tersimpan');$('#modalRoot').innerHTML='';await refreshAll()}
+    try{const rs=await api('admin_update',{pw:S.pw,id,fields});if(rs&&rs.warn)setTimeout(()=>toast(rs.warn,true),2600);toast(st==='Aktif'?'Verifikasi selesai · akun aktif':st==='Akun'?'Masuk tahap verifikasi':st?'Status → '+st:'Tersimpan');$('#modalRoot').innerHTML='';await refreshAll()}
     catch(err){toast(err.message,true);F.querySelectorAll('button').forEach(b=>b.disabled=false)}};
   F.onsubmit=e=>{e.preventDefault();save()};
   F.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>save(b.dataset.st));
@@ -2111,7 +2138,8 @@ function demoApi(action,b){
       if(!b.files[3])throw new Error('Lampirkan capture performance (wajib)');
       const o={id:'INV-'+b.periode.replace('-','')+'-'+Math.random().toString(36).slice(2,6).toUpperCase(),mitra:a.mitra,periode:b.periode,tim_ids:ids,rincian:JSON.stringify(b.rincian||[]),jumlah:+b.jumlah||0,nilai:+b.nilai||0,status:'Diajukan',
         file_1:fl(b.files[1]),file_2:fl(b.files[2]),file_3:fl(b.files[3]),slip:'',nilai_bayar:'',catatan:b.catatan||'',catatan_finance:'',tgl_ajukan:today,tgl_cek:'',tgl_bayar:'',created_at:new Date().toISOString()};DB.inv.push(o);return{ok:true,id:o.id}}
-    if(action==='register'){const d={...b.data};if(d.token){const a=DB.akses.find(x=>x.token===d.token&&x.aktif);if(!a)throw new Error('Link mitra tidak valid atau sudah dinonaktifkan');d.mitra=a.mitra}else if(!S.admin)throw new Error('Pendaftaran hanya lewat link khusus mitra.');delete d.token;['pkwt_file_1','pkwt_file_2','bpjs_file_1','bpjs_file_2'].forEach(k=>d[k]=d[k]?d2u(d[k]):'');const id='REG-'+ymd(new Date()).slice(2).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+    if(action==='reg_history'){const me=DB.tims.find(x=>x.id===b.id);if(!me)throw new Error('Nomor registrasi tidak ditemukan');return DB.tims.filter(x=>x.mitra===me.mitra).map(t=>({id:t.id,mitra:t.mitra,jenis:t.jenis,nama_tim:t.nama_tim||'',nama_1:t.nama_1||'',nama_2:t.nama_2||'',stasiun:t.stasiun||'',status:t.status,created_at:t.created_at||'',tgl_verifikasi:t.tgl_verifikasi||'',tgl_aktif:t.tgl_aktif||'',alasan_tolak:t.alasan_tolak||''}))}
+    if(action==='register'){const d={...b.data};if(d.token){const a=DB.akses.find(x=>x.token===d.token&&x.aktif);if(!a)throw new Error('Link mitra tidak valid atau sudah dinonaktifkan');d.mitra=a.mitra}delete d.token;['pkwt_file_1','pkwt_file_2','bpjs_file_1','bpjs_file_2'].forEach(k=>d[k]=d[k]?d2u(d[k]):'');const id='REG-'+ymd(new Date()).slice(2).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
       const nh=v=>v.replace(/\D/g,'').replace(/^62/,'0');if(DB.tims.some(t=>!['Ditolak','Nonaktif'].includes(t.status)&&[t.hp_1,t.hp_2].some(h=>h&&(h===nh(d.hp_1)||(d.hp_2&&h===nh(d.hp_2))))))throw new Error('No. HP sudah terdaftar. Hubungi admin bila perlu perubahan.');
       DB.tims.push({...d,hp_1:nh(d.hp_1),hp_2:nh(d.hp_2),rek_1:String(d.rek_1).replace(/\D/g,''),rek_2:String(d.rek_2).replace(/\D/g,''),id,created_at:new Date().toISOString(),status:'Daftar',ktp_1:'#',ktp_2:'#',foto_1:'#',foto_2:'#',id_akun_1:'',id_akun_2:'',kontrak_langkah:'0',pkwt_mulai:'',pkwt_selesai:'',catatan:'',updated_at:new Date().toISOString()});return{ok:true,id}}
     if(b.pw!==DB.pw)throw new Error('Password admin salah');
