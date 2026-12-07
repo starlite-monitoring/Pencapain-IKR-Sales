@@ -978,6 +978,21 @@ function fillLists(){
   $('#dlMitra').innerHTML=mitras.map(m=>`<option value="${esc(m)}">`).join('');$('#dlSta').innerHTML=stas.map(m=>`<option value="${esc(m)}">`).join('');
 }
 function sumRange(ids,R){const sum={},daily={},days={};S.pub.ach.forEach(([tid,d,n])=>{if(!ids.has(tid)||d<R.a||d>R.b)return;sum[tid]=(sum[tid]||0)+n;daily[d]=(daily[d]||0)+n;(days[tid]=days[tid]||{})[d]=(days[tid][d]||0)+n});return{sum,daily,days}}
+/* Kotak "Pendaftaran masuk dari mitra" di dashboard super admin */
+function regInbox(){if(!S.admin)return '';
+  const L=S.admin.tims.filter(t=>['Daftar','Kontrak','Akun'].includes(t.status)).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
+  const nNew=L.filter(t=>t.status==='Daftar').length,today=ymd(new Date()),nToday=S.admin.tims.filter(t=>String(t.created_at||'').slice(0,10)===today).length;
+  const ago2=d=>{const h=Math.floor((Date.now()-new Date(d))/36e5);return h<1?'baru saja':h<24?h+' jam lalu':Math.floor(h/24)+' hari lalu'};
+  return `<div class="card" style="padding:0;margin-bottom:22px;${nNew?'border-color:var(--warn)':''}"><div style="padding:16px 18px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <div style="flex:1;min-width:240px"><h2 style="margin:0">📥 Pendaftaran masuk dari mitra ${nNew?pill(nNew+' baru','warn'):''}</h2>
+    <p class="sub" style="margin:2px 0 0">${L.length?`${nNew} menunggu verifikasi · ${L.length-nNew} sedang diverifikasi · ${nToday} masuk hari ini`:'Belum ada pendaftaran yang menunggu. Isian mitra dari link pendaftaran akan muncul di sini.'}</p></div>
+    <a class="btn sm" href="#tracking">Lihat semua di Tracking →</a></div>
+    ${L.length?`<div class="tbl-wrap" style="border:0;border-top:1px solid var(--line);border-radius:0 0 12px 12px"><table><thead><tr><th>Masuk</th><th>Mitra</th><th>Tim</th><th>Jenis</th><th>Anggota · HP</th><th>Stasiun · wilayah</th><th>Status</th><th></th></tr></thead><tbody>
+    ${L.slice(0,8).map(t=>`<tr><td style="white-space:nowrap">${fmtD(String(t.created_at||'').slice(0,10))}<div class="sub2">${esc(ago2(t.created_at))}</div></td><td><b>${esc(t.mitra)}</b></td><td>${esc(aName(t))}<div class="sub2 mono" style="white-space:nowrap">${esc(t.id)}</div></td><td>${tag(t.jenis)}</td>
+      <td>${mems(t).map(i=>`<div>${esc(t['nama_'+i]||'–')} <span class="sub2">${esc(t['hp_'+i]||'')}</span></div>`).join('')}</td><td>${esc(t.stasiun||'–')}<div class="sub2">${esc(t.wilayah||'')}</div></td>
+      <td>${t.status==='Daftar'?pill('Menunggu verifikasi','warn'):pill('Sedang diverifikasi','info')}</td><td><button type="button" class="btn sm ${t.status==='Daftar'?'pri':''}" data-regv="${esc(t.id)}">${t.status==='Daftar'?'Verifikasi →':'Lanjut →'}</button></td></tr>`).join('')}
+    ${L.length>8?`<tr><td colspan="8" class="sub2" style="text-align:center"><a href="#tracking">+ ${L.length-8} pendaftaran lain di Tracking →</a></td></tr>`:''}
+    </tbody></table></div>`:''}</div>`}
 function renderDash(){
   const P=S.pub;if(!P)return;const c=cfg();const dj=S.dj||'';
   $$('#dJenis .chip').forEach(x=>x.classList.toggle('on',x.dataset.j===dj));
@@ -991,7 +1006,7 @@ function renderDash(){
     $('#dTitle').textContent=nm?`${sal}, ${nm[0].toUpperCase()+nm.slice(1)} 👋`:`${sal} 👋`;tickClock()}
   const H0=S.admin?renderHome():{kpis:'',mitra:'',extra:''};setTimeout(animNums,0);
   const tims=P.tims.filter(t=>JS.includes(t.jenis)&&(!fm||t.mitra===fm)&&(!fs||t.stasiun===fs));
-  if(!tims.length){$('#dBody').innerHTML=`<div class="kpis k4">${H0.kpis}</div>${H0.mitra}<div class="card empty">Belum ada tim aktif${fm||fs||dj?' untuk filter ini':''}.</div>`;$('#updNote').textContent='';return}
+  if(!tims.length){$('#dBody').innerHTML=`<div class="kpis k4">${H0.kpis}</div>${regInbox()}${H0.mitra}<div class="card empty">Belum ada tim aktif${fm||fs||dj?' untuk filter ini':''}.</div>`;$('#updNote').textContent='';return}
   const ids=new Set(tims.map(t=>t.id));const cur=sumRange(ids,R),prev=sumRange(ids,RP);
   const rows=tims.map(t=>{const n=cur.sum[t.id]||0,dd=cur.days[t.id]||{},act=Object.keys(dd).length,target=tgOf(t);
     return{t,n,target,label:LB[t.jenis],prev:prev.sum[t.id]||0,p:target?n/target:null,act,avg:act?n/act:null,best:act?Math.max(...Object.values(dd)):0}});
@@ -1008,6 +1023,7 @@ function renderDash(){
   $('#dBody').innerHTML=`
   <div class="kpis k4">${H0.kpis}${JS.map(kp).join('')}</div>
   
+  ${regInbox()}
   ${H0.mitra}
   <div class="sec-h"><h2>Peringkat tim ${dj?dj:'IKR & Sales'} Mitra</h2><div class="chips lbj">${[['','Semua'],['IKR','IKR'],['Sales','Sales']].map(([v,l])=>`<span class="chip ${v==='IKR'?'j-ikr':v==='Sales'?'j-sls':''} ${dj===v?'on':''}" data-lj="${v}">${l}</span>`).join('')}</div><span class="sub2" style="margin-left:auto">klik baris untuk detail harian</span></div>
   ${show.length?'':'<div class="card empty" style="margin-bottom:16px">Tidak ada tim yang cocok.</div>'}
@@ -1044,6 +1060,7 @@ function renderDash(){
   $$('#dBody th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;S.sort={k,d:S.sort.k===k?-S.sort.d:(k==='rank'||k==='tim'||k==='mitra'||k==='jenis'?1:-1)};renderView()});
   $$('#dBody [data-mf]').forEach(a=>a.onclick=()=>{setTimeout(()=>{$('#pMitra').value=a.dataset.mf;renderPipe()},50)});
   $$('#dBody [data-mx]').forEach(b=>b.onclick=()=>mitDetail(b));
+  $$('#dBody [data-regv]').forEach(b=>b.onclick=()=>openEdit(b.dataset.regv));
   $$('#dBody [data-lj]').forEach(el=>el.onclick=()=>{S.dj=el.dataset.lj;renderView()});
   $$('#dBody [data-tim]').forEach(el=>el.onclick=()=>{const r=rows.find(r=>r.t.id===el.dataset.tim);openTeam(el.dataset.tim,R,r.label,r.target,r)});
   $('#updNote').textContent=P.updated?'Data diperbarui '+new Date(P.updated).toLocaleString('id-ID'):'';
