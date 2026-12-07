@@ -806,14 +806,19 @@ function calcPure(t,per,ach,c){
   const W=WIL.find(w=>w[0]===t.wilayah)||WIL[0];const G=+c[W[1]]||0,M=+c[W[2]]||0,sales=t.jenis==='Sales';
   const hcOf=id=>{const k=String(id||'').trim().toUpperCase();return k?ach.reduce((x,r)=>String(r.id_akun).trim().toUpperCase()===k&&r.tanggal.startsWith(per)?x+(+r.jumlah||0):x,0):0};
   const ppl=mems(t).map(i=>({i,nama:t['nama_'+i],id:t['id_akun_'+i],hc:hcOf(t['id_akun_'+i])}));
-  const hc=ppl.reduce((s,x)=>s+x.hc,0);let rows,target,insMitra=0;
-  if(!sales){target=(+c.target_ikr||0)*f;const p=target?Math.min(1,hc/target):(f?1:0);const insAkun=hc*(+c.ins_ikr_akun||0);insMitra=hc*(+c.ins_ikr_mitra||0);
-    rows=ppl.map(x=>({...x,target:target,pct:p,gaji:Math.round(p*G*f),ins:Math.round(insAkun/2)}))}
-  else{rows=ppl.map(x=>{const T=(+c.target_sales||0)*f;const p=T?Math.min(1,x.hc/T):(f?1:0);return{...x,target:T,pct:p,gaji:Math.round(p*G*f),ins:x.hc*(+c.ins_sales||0)}});target=rows.reduce((s,r)=>s+r.target,0)}
-  /* Batas maksimal dibayar per orang per bulan (gaji pokok + insentif) sesuai wilayah. HC tetap dihitung penuh. */
-  rows.forEach(r=>{r.insFull=r.ins;r.capped=false;if(M>0&&r.gaji+r.ins>M){r.gaji=Math.min(r.gaji,M);r.ins=Math.max(0,M-r.gaji);r.capped=true}r.total=r.gaji+r.ins});
-  const gaji=rows.reduce((s,r)=>s+r.gaji,0),insTek=rows.reduce((s,r)=>s+r.ins,0);
-  return{per,jenis:t.jenis,wilayah:wilOf(t),G,M,capped:rows.some(r=>r.capped),hk,wd,wdTot,f,hc,target,pct:target?Math.min(1,hc/target):0,rows,gaji,insTek,insMitra,total:gaji+insTek+insMitra}}
+  const hc=ppl.reduce((s,x)=>s+x.hc,0),n=ppl.length||1;
+  /* Aturan bayar PER TIM per bulan:
+     - capai/lebih dari target  → dibayar penuh sesuai budget wilayah (Jabo & Jabar 3 jt, Jatim & Jateng 2 jt)
+     - belum capai target       → HC × tarif per WO (Rp50.000), tidak lebih dari budget
+     Target & budget ikut prorata hari kerja PKWT di bulan itu. Insentif ke mitra tidak dipakai lagi. */
+  const rate=sales?(+c.ins_sales||0):(+c.ins_ikr_akun||0);
+  const target=(sales?(+c.target_sales||0)*n:(+c.target_ikr||0))*f;
+  const B=Math.round(M*f),perWo=hc*rate,hit=target>0&&hc>=target;
+  let full=0,wo=0;if(hit&&M>0)full=B;else wo=M>0?Math.min(perWo,B):perWo;
+  const capped=!hit&&M>0&&perWo>B,pctT=target?Math.min(1,hc/target):0;
+  const rows=ppl.map(x=>{const g=Math.round(full/n),i2=Math.round(wo/n);return{...x,target:target/n,pct:pctT,gaji:g,ins:i2,insFull:Math.round(perWo/n),capped,total:g+i2}});
+  const gaji=rows.reduce((s,r)=>s+r.gaji,0),insTek=rows.reduce((s,r)=>s+r.ins,0),insMitra=0;
+  return{per,jenis:t.jenis,wilayah:wilOf(t),G,M,B,rate,perWo,hit,capped,hk,wd,wdTot,f,hc,target,pct:pctT,rows,gaji,insTek,insMitra,total:gaji+insTek}}
 const calcTeam=(t,per)=>calcPure(t,per,S.admin?.ach||[],cfg());
 const mems=t=>t.jenis==='Sales'&&!String(t.nama_2||'').trim()?[1]:[1,2];
 const nPers=L=>L.reduce((s,t)=>s+mems(t).length,0);
@@ -986,7 +991,7 @@ function renderDash(){
     $('#dTitle').textContent=nm?`${sal}, ${nm[0].toUpperCase()+nm.slice(1)} 👋`:`${sal} 👋`;tickClock()}
   const H0=S.admin?renderHome():{kpis:'',mitra:'',extra:''};setTimeout(animNums,0);
   const tims=P.tims.filter(t=>JS.includes(t.jenis)&&(!fm||t.mitra===fm)&&(!fs||t.stasiun===fs));
-  if(!tims.length){$('#dBody').innerHTML=`<div class="kpis k4">${H0.kpis}</div>${H0.extra||''}${H0.mitra}<div class="card empty">Belum ada tim aktif${fm||fs||dj?' untuk filter ini':''}.</div>`;$('#updNote').textContent='';return}
+  if(!tims.length){$('#dBody').innerHTML=`<div class="kpis k4">${H0.kpis}</div>${H0.mitra}<div class="card empty">Belum ada tim aktif${fm||fs||dj?' untuk filter ini':''}.</div>`;$('#updNote').textContent='';return}
   const ids=new Set(tims.map(t=>t.id));const cur=sumRange(ids,R),prev=sumRange(ids,RP);
   const rows=tims.map(t=>{const n=cur.sum[t.id]||0,dd=cur.days[t.id]||{},act=Object.keys(dd).length,target=tgOf(t);
     return{t,n,target,label:LB[t.jenis],prev:prev.sum[t.id]||0,p:target?n/target:null,act,avg:act?n/act:null,best:act?Math.max(...Object.values(dd)):0}});
@@ -1002,7 +1007,7 @@ function renderDash(){
   const jc=t=>t.jenis==='Sales'?'j-sls':'j-ikr';
   $('#dBody').innerHTML=`
   <div class="kpis k4">${H0.kpis}${JS.map(kp).join('')}</div>
-  ${H0.extra||''}
+  
   ${H0.mitra}
   <div class="sec-h"><h2>Peringkat tim ${dj?dj:'IKR & Sales'} Mitra</h2><div class="chips lbj">${[['','Semua'],['IKR','IKR'],['Sales','Sales']].map(([v,l])=>`<span class="chip ${v==='IKR'?'j-ikr':v==='Sales'?'j-sls':''} ${dj===v?'on':''}" data-lj="${v}">${l}</span>`).join('')}</div><span class="sub2" style="margin-left:auto">klik baris untuk detail harian</span></div>
   ${show.length?'':'<div class="card empty" style="margin-bottom:16px">Tidak ada tim yang cocok.</div>'}
@@ -1341,7 +1346,7 @@ function renderTagihan(){
     if(act.length){const g={};act.forEach(t=>(g[t.mitra]=g[t.mitra]||[]).push(aName(t)));pend=`<div class="note" style="margin-bottom:14px">ℹ ${act.length} tim aktif belum masuk invoice ${esc(perLabel(per))}: ${Object.entries(g).map(([m,n])=>`<b>${esc(m)}</b> (${n.map(esc).join(', ')})`).join(' · ')}</div>`}}
   const rPer=per||pMonths()[0][0];const G={};S.admin.tims.filter(t=>['Aktif','Nonaktif'].includes(t.status)&&(!fm||t.mitra===fm)).forEach(t=>{const x=calcTeam(t,rPer);if(t.status!=='Aktif'&&!x.hc)return;
     const g=G[t.mitra]=G[t.mitra]||{tim:0,ikr:0,sls:0,total:0};g.tim++;g[t.jenis==='Sales'?'sls':'ikr']+=x.hc;g.total+=x.total});
-  const rekap=`<div class="card" style="padding:0;margin-bottom:14px"><div style="padding:16px 18px 10px"><h2>Rekap WO per mitra · ${esc(perLabel(rPer))}</h2><p class="sub" style="margin:0">Dihitung otomatis dari HC tim. Nilai = gaji pokok prorata + insentif (estimasi).</p></div>
+  const rekap=`<div class="card" style="padding:0;margin-bottom:14px"><div style="padding:16px 18px 10px"><h2>Rekap WO per mitra · ${esc(perLabel(rPer))}</h2><p class="sub" style="margin:0">Dihitung otomatis dari HC tim. Nilai = capai target → budget penuh, belum → HC × tarif per WO (estimasi).</p></div>
     <div class="tbl-wrap" style="border:0;border-top:1px solid var(--line)"><table><thead><tr><th>Mitra</th><th class="num">Tim</th><th class="num">HC IKR</th><th class="num">HC Sales</th><th class="num">Total HC</th><th class="num">Estimasi nilai</th></tr></thead><tbody>
     ${Object.entries(G).sort((a,b)=>b[1].total-a[1].total).map(([m,g])=>`<tr><td><b>${esc(m)}</b></td><td class="num">${nf(g.tim)}</td><td class="num">${nf(g.ikr)}</td><td class="num">${nf(g.sls)}</td><td class="num"><b>${nf(g.ikr+g.sls)}</b></td><td class="num"><b>${rp(g.total)}</b></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Belum ada tim aktif.</td></tr>'}
     </tbody></table></div></div>`;
@@ -1379,7 +1384,7 @@ function openInvAdmin(id){
   ${o.status==='Revisi'?`<div class="alert" style="margin:12px 0 0">Menunggu mitra upload ulang dokumen · catatan: ${esc(o.catatan_finance)}</div>`:''}
   <form id="fInvA">
    <div class="msec"><h4>Tim yang ditagih (${R.length}) · hitungan sistem Program Subsidi Tier 1</h4>
-    <div class="tbl-wrap"><table class="calc-tbl"><thead><tr><th>Tim</th><th>Anggota · ID</th><th class="num">HC</th><th class="num">Capaian</th><th class="num">Gaji pokok</th><th class="num">Insentif</th><th class="num">Ins. mitra</th><th class="num">Total sistem</th><th class="num">Diajukan</th></tr></thead><tbody>
+    <div class="tbl-wrap"><table class="calc-tbl"><thead><tr><th>Tim</th><th>Anggota · ID</th><th class="num">HC</th><th class="num">Capaian</th><th class="num">Bayar penuh</th><th class="num">Per WO</th><th class="num">Ins. mitra</th><th class="num">Total sistem</th><th class="num">Diajukan</th></tr></thead><tbody>
     ${R.map(({t,x})=>{const s=snap[t.id];return `<tr><td><a href="javascript:void 0" data-why="${esc(t.id)}" title="Lihat rincian perhitungan"><b>${esc(aName(t))}</b></a> ${tag(t.jenis)}</td><td>${x.rows.map(p=>esc(p.nama)+' <span class="mono sub2">'+esc(p.id||'–')+'</span>').join('<br>')}</td><td class="num">${nf(x.hc)}</td><td class="num">${pct(x.pct)}</td><td class="num">${rp(x.gaji)}</td><td class="num">${rp(x.insTek)}</td><td class="num">${rp(x.insMitra)}</td><td class="num"><b>${rp(x.total)}</b></td><td class="num">${s?rp(s.total):'–'}</td></tr>`}).join('')}
     <tr class="sub"><td colspan="7">Total hitungan sistem · klik nama tim untuk rincian</td><td class="num">${rp(sys)}</td><td class="num">${rp(o.nilai)}</td></tr></tbody></table></div>
     ${Math.round(+o.nilai)!==Math.round(sys)?`<div class="alert" style="margin:10px 0 0">Nilai diajukan mitra (${rp(o.nilai)}) berbeda ${rp(Math.abs(+o.nilai-sys))} dari hitungan sistem (${rp(sys)}) — cek data HC sebelum menandai sudah dicek.</div>`:'<div class="note" style="margin:10px 0 0">✓ Nilai diajukan sesuai hitungan sistem.</div>'}</div>
@@ -1689,7 +1694,7 @@ function renderPortal(per){
   <div class="kpis">
     <div class="kpi hero"><div class="k">HC terverifikasi · ${esc(perLabel(per))}</div><div class="v">${nf(hc)}</div><div class="d">${rows.length} tim · ${nPers(rows.map(r=>r.t))} personel</div></div>
     <div class="kpi"><div class="k">Rata-rata capaian target</div><div class="v">${pct(cap)}</div><div class="d">IKR ${nf(+c.target_ikr)} HC/tim · Sales ${nf(+c.target_sales)} HC/orang</div></div>
-    <div class="kpi"><div class="k">Estimasi nilai ${esc(perLabel(per))}</div><div class="v">${rpS(est)}</div><div class="d">gaji pokok prorata + insentif</div></div>
+    <div class="kpi"><div class="k">Estimasi nilai ${esc(perLabel(per))}</div><div class="v">${rpS(est)}</div><div class="d">capai target = budget penuh · belum = HC × tarif WO</div></div>
     <div class="kpi"><div class="k">Total sudah dibayar</div><div class="v">${rpS(paidAll)}</div><div class="d">${paidL.length} invoice lunas</div></div>
   </div>
   <div class="sec-h"><h2>Performa tim ${esc(perLabel(per))}</h2><span class="sub2">Urut dari HC terbanyak</span></div>
@@ -1853,23 +1858,22 @@ function renderHitung(){
   const P=R.flatMap(r=>r.c.rows);const ps=k=>P.reduce((a,p)=>a+(+p[k]||0),0);const hitP=P.filter(p=>p.pct>=1).length;
   $('#hBody').innerHTML=`
   <div class="rumus">
-    <div class="rm main"><h4>Gaji pokok prorata (per orang)</h4><div class="f1">Pencapaian ÷ Target × Gaji Pokok</div>
-      <div class="ln">Maksimal 100% (capai/lebih dari target = gaji pokok penuh). Target & gaji pokok ikut <b>prorata hari kerja</b>
-      (${+c.hari_kerja===5?'Senin–Jumat':'Senin–Sabtu'}) sesuai hari kerja di bulan itu. Hanya HC tercapai & terverifikasi.</div></div>
-    <div class="rm"><h4>Gaji pokok per wilayah</h4><div class="ln">${WIL.map(([w,k])=>`<span class="chipv">${w} ${rpS(+c[k])}</span>`).join('')}</div>
-      <h4 style="margin-top:10px">Maksimal dibayar / orang / bulan</h4><div class="ln">${WIL.map(([w,,k])=>`<span class="chipv">${w} ${+c[k]?rpS(+c[k]):'tanpa batas'}</span>`).join('')}</div>
+    <div class="rm main"><h4>Aturan bayar per tim / bulan</h4><div class="f1">Capai target → bayar penuh budget · belum → HC × tarif per WO</div>
+      <div class="ln">Belum capai target: HC × ${rp(+c.ins_sales)} per WO (tidak lebih dari budget). Capai / lebih dari target: dibayar <b>penuh sesuai budget wilayah</b>.
+      Target & budget ikut <b>prorata hari kerja</b> PKWT (${+c.hari_kerja===5?'Senin–Jumat':'Senin–Sabtu'}). Hanya HC terverifikasi.</div></div>
+    <div class="rm"><h4>Budget maksimal / tim / bulan</h4><div class="ln">${WIL.map(([w,,k])=>`<span class="chipv">${w} ${+c[k]?rpS(+c[k]):'tanpa batas'}</span>`).join('')}</div>
       <h4 style="margin-top:10px">Target bulanan</h4><div class="ln"><span class="chipv">IKR ${nf(+c.target_ikr)} HC / tim (2 orang)</span><span class="chipv">Sales ${nf(+c.target_sales)} HC / orang</span></div></div>
-    <div class="rm"><h4>Rumus insentif</h4><div class="ln" style="line-height:1.7"><b>IKR · per orang</b> = HC tim × ${rp(+c.ins_ikr_akun)} ÷ 2<br><b>IKR · ke mitra</b> = HC tim × ${rp(+c.ins_ikr_mitra)}<br><b>Sales · per orang</b> = HC sendiri × ${rp(+c.ins_sales)} (OTF)<br><span class="sub2">Tidak diprorata · hanya HC terverifikasi · HC lebih dari target tetap dibayar, total per orang (gaji + insentif) maks sesuai wilayah</span></div>
+    <div class="rm"><h4>Tarif per WO (belum capai target)</h4><div class="ln" style="line-height:1.7"><b>IKR</b> = HC tim × ${rp(+c.ins_ikr_akun)} (dibagi rata 2 orang)<br><b>Sales</b> = HC × ${rp(+c.ins_sales)}<br><span class="sub2">Total per tim tidak pernah lebih dari budget wilayah</span></div>
       <h4 style="margin-top:10px">Dokumen invoice</h4><div class="ln">${fileNames().map((f,i)=>(i+1)+'. '+esc(f)).join('<br>')}</div></div>
   </div>
   <div class="kpis" style="grid-template-columns:repeat(5,1fr)">
     <div class="kpi hero"><div class="k">Total tagihan ${esc(perLabel(per))}</div><div class="v">${rpS(sum('total'))}</div><div class="d">${P.length} orang · ${wdTot} hari kerja</div></div>
-    <div class="kpi"><div class="k">Gaji pokok prorata</div><div class="v">${rpS(sum('gaji'))}</div><div class="d">${P.length} orang</div></div>
-    <div class="kpi"><div class="k">Insentif teknisi / sales</div><div class="v">${rpS(sum('insTek'))}</div><div class="d">${nf(sum('hc'))} HC terverifikasi</div></div>
-    <div class="kpi"><div class="k">Insentif ke mitra</div><div class="v">${rpS(sum('insMitra'))}</div><div class="d">dari HC tim IKR</div></div>
-    <div class="kpi"><div class="k">Orang capai target</div><div class="v">${hitP}<span style="font-size:16px;color:var(--muted)"> / ${P.length}</span></div><div class="d">${P.length-hitP} orang gaji pokok prorata</div></div>
+    <div class="kpi"><div class="k">Bayar penuh (capai target)</div><div class="v">${rpS(sum('gaji'))}</div><div class="d">budget wilayah</div></div>
+    <div class="kpi"><div class="k">Bayar per WO (belum target)</div><div class="v">${rpS(sum('insTek'))}</div><div class="d">${nf(sum('hc'))} HC terverifikasi</div></div>
+    <div class="kpi"><div class="k">Tim capai target</div><div class="v">${R.filter(r=>r.c.hit).length}<span style="font-size:16px;color:var(--muted)"> / ${R.length}</span></div><div class="d">dibayar penuh</div></div>
+    <div class="kpi"><div class="k">Tim belum target</div><div class="v">${R.filter(r=>!r.c.hit).length}</div><div class="d">dibayar HC × tarif WO</div></div>
   </div>
-  <div class="card" style="padding:0"><div class="tbl-wrap" style="border:0"><table id="hTbl"><thead><tr><th>Nama · tim · wilayah</th><th>HC / target</th><th class="num">Capaian</th><th class="num">Hari kerja</th><th class="num">Gaji pokok</th><th class="num">Insentif</th><th class="num">Diterima</th><th>Invoice</th><th></th></tr></thead><tbody>
+  <div class="card" style="padding:0"><div class="tbl-wrap" style="border:0"><table id="hTbl"><thead><tr><th>Nama · tim · wilayah</th><th>HC / target</th><th class="num">Capaian</th><th class="num">Hari kerja</th><th class="num">Bayar penuh</th><th class="num">Per WO</th><th class="num">Diterima</th><th>Invoice</th><th></th></tr></thead><tbody>
   ${order.map(m=>{const L=R.filter(r=>r.t.mitra===m);const ss=k=>L.reduce((a,r)=>a+r.c[k],0);
     return L.map(row).join('')+`<tr class="sub"><td colspan="4">Subtotal ${esc(m)} · ${nPers(L.map(r=>r.t))} orang</td><td class="num">${rp(ss('gaji'))}</td><td class="num">${rp(ss('insTek'))}</td><td class="num">${rp(ss('gaji')+ss('insTek'))}</td><td colspan="2">${ss('insMitra')?'+ insentif mitra '+rp(ss('insMitra'))+' → total '+rp(ss('total')):''}</td></tr>`}).join('')||'<tr><td colspan="9" class="empty">Tidak ada orang aktif pada periode ini.</td></tr>'}
   ${R.length?`<tr class="grand"><td colspan="4">TOTAL ${esc(perLabel(per))} · ${P.length} orang</td><td class="num">${rp(sum('gaji'))}</td><td class="num">${rp(sum('insTek'))}</td><td class="num">${rp(sum('gaji')+sum('insTek'))}</td><td colspan="2">${sum('insMitra')?'+ insentif mitra '+rp(sum('insMitra'))+' → total tagihan '+rp(sum('total')):''}</td></tr>`:''}
@@ -1877,18 +1881,17 @@ function renderHitung(){
   $$('#hBody [data-why]').forEach(b=>b.onclick=()=>openWhy(b.dataset.why,per));
   $$('#hBody [data-oi]').forEach(b=>b.onclick=()=>openInvAdmin(b.dataset.oi));
 }
-function calcTable(x,t){return `<table class="calc-tbl"><thead><tr><th>Anggota</th><th>${t.jenis==='Sales'?'Sales ID':'IKR ID'}</th><th class="num">HC</th><th class="num">Target</th><th class="num">Capaian</th><th class="num">Gaji pokok</th><th class="num">Insentif</th><th class="num">Diterima</th></tr></thead><tbody>
-  ${x.rows.map(r=>`<tr><td>${esc(r.nama)}</td><td class="mono">${esc(r.id||'–')}</td><td class="num">${nf(r.hc)}</td><td class="num">${nf(r.target,1)}</td><td class="num">${pct(r.pct)}</td><td class="num">${rp(r.gaji)}</td><td class="num">${rp(r.ins)}${r.capped?`<div class="sub2">dari ${rp(r.insFull)}</div>`:''}</td><td class="num"><b>${rp(r.total)}</b>${r.capped?'<div class="sub2" style="color:var(--warn)">maks</div>':''}</td></tr>`).join('')}
+function calcTable(x,t){return `<table class="calc-tbl"><thead><tr><th>Anggota</th><th>${t.jenis==='Sales'?'Sales ID':'IKR ID'}</th><th class="num">HC</th><th class="num">Target</th><th class="num">Capaian</th><th class="num">Bayar penuh</th><th class="num">Per WO</th><th class="num">Diterima</th></tr></thead><tbody>
+  ${x.rows.map(r=>`<tr><td>${esc(r.nama)}</td><td class="mono">${esc(r.id||'–')}</td><td class="num">${nf(r.hc)}</td><td class="num">${nf(r.target,1)}</td><td class="num">${pct(r.pct)}</td><td class="num">${rp(r.gaji)}</td><td class="num">${rp(r.ins)}${r.capped?`<div class="sub2">dari ${rp(r.insFull)}</div>`:''}</td><td class="num"><b>${rp(r.total)}</b>${r.capped?'<div class="sub2" style="color:var(--warn)">maks budget</div>':''}</td></tr>`).join('')}
   ${x.insMitra?`<tr><td colspan="6">Insentif ke mitra (${esc(t.mitra)})</td><td class="num">${rp(x.insMitra)}</td><td class="num"><b>${rp(x.insMitra)}</b></td></tr>`:''}
   <tr class="sub"><td colspan="7">Total tagihan</td><td class="num">${rp(x.total)}</td></tr></tbody></table>`}
-function whyText(x,t){const c=cfg();const f=x.f,ft=`${x.wd}/${x.wdTot}`;
-  const lines=[`<b>Wilayah ${esc(x.wilayah)}</b> → gaji pokok <b>${rp(x.G)}</b> / orang. Hari kerja aktif di ${esc(perLabel(x.per))}: <b>${ft}</b> (${+c.hari_kerja===5?'Sen–Jum':'Sen–Sab'}${t.pkwt_mulai?', PKWT '+fmtD(t.pkwt_mulai)+' – '+fmtD(t.pkwt_selesai):''}) → faktor <b>${nf(f*100,1)}%</b>.`];
-  if(t.jenis!=='Sales'){const T=x.target;lines.push(`Target IKR ${nf(+c.target_ikr)} HC × ${nf(f*100,1)}% = <b>${nf(T,1)} HC</b> untuk tim. Tercapai <b>${nf(x.hc)} HC</b> → capaian <b>${pct(x.pct)}</b>${x.pct>=1?' (penuh, maks 100%)':''}.`,
-     `Gaji pokok per orang = ${pct(x.pct)} × ${rp(x.G)} × ${nf(f*100,1)}% = <b>${rp(x.rows[0].gaji)}</b>.`,
-     `Insentif ke akun IKR = ${nf(x.hc)} × ${rp(+c.ins_ikr_akun)} = <b>${rp(x.insTek)}</b> (dibagi 2 orang). Insentif ke mitra = ${nf(x.hc)} × ${rp(+c.ins_ikr_mitra)} = <b>${rp(x.insMitra)}</b>.`)}
-  else x.rows.forEach(r=>lines.push(`${esc(r.nama)}: target ${nf(+c.target_sales)} × ${nf(f*100,1)}% = ${nf(r.target,1)} HC, tercapai <b>${nf(r.hc)}</b> → ${pct(r.pct)} → gaji pokok <b>${rp(r.gaji)}</b>; insentif OTF ${nf(r.hc)} × ${rp(+c.ins_sales)} = <b>${rp(r.ins)}</b>.`));
-  if(x.M)lines.push(x.capped?`<b>Batas maksimal ${esc(x.wilayah)} = ${rp(x.M)} / orang / bulan</b> (gaji pokok + insentif). HC di atas target tetap dibayar, tapi ${x.rows.filter(r=>r.capped).map(r=>esc(r.nama)).join(' & ')} dibatasi jadi <b>${rp(x.M)}</b> → insentif disesuaikan.`:`Batas maksimal ${esc(x.wilayah)} = ${rp(x.M)} / orang / bulan — belum tercapai.`);
-  lines.push(`<b>Total tagihan = ${rp(x.gaji)} (gaji) + ${rp(x.insTek)} (insentif ${t.jenis==='Sales'?'sales':'teknisi'})${x.insMitra?' + '+rp(x.insMitra)+' (insentif mitra)':''} = ${rp(x.total)}</b>`);
+function whyText(x,t){const c=cfg();const f=x.f,ft=`${x.wd}/${x.wdTot}`,J=t.jenis==='Sales'?'Sales':'IKR';
+  const lines=[`<b>Wilayah ${esc(x.wilayah)}</b> → budget maksimal <b>${rp(x.M)}</b> / tim / bulan. Hari kerja aktif di ${esc(perLabel(x.per))}: <b>${ft}</b> (${+c.hari_kerja===5?'Sen–Jum':'Sen–Sab'}${t.pkwt_mulai?', PKWT '+fmtD(t.pkwt_mulai)+' – '+fmtD(t.pkwt_selesai):''}) → faktor <b>${nf(f*100,1)}%</b>${f<1?' → budget '+rp(x.B):''}.`,
+    `Target ${J} ${nf(J==='Sales'?+c.target_sales*x.rows.length:+c.target_ikr)} HC × ${nf(f*100,1)}% = <b>${nf(x.target,1)} HC</b>. Tercapai <b>${nf(x.hc)} HC</b> → capaian <b>${pct(x.pct)}</b>.`];
+  if(x.hit)lines.push(`<b>Target tercapai</b> → tim dibayar <b>penuh ${rp(x.B)}</b> (berapa pun kelebihan HC-nya).`);
+  else lines.push(`<b>Belum capai target</b> → dibayar per WO: ${nf(x.hc)} HC × ${rp(x.rate)} = <b>${rp(x.perWo)}</b>${x.capped?` → dibatasi budget jadi <b>${rp(x.B)}</b>`:''}.`);
+  if(x.rows.length>1)lines.push(`Dibagi rata ${x.rows.length} orang: ${x.rows.map(r=>esc(r.nama)+' '+rp(r.total)).join(' · ')}.`);
+  lines.push(`<b>Total tagihan tim = ${rp(x.total)}</b>`);
   return '<div class="why">'+lines.map(l=>'• '+l).join('<br>')+'</div>'}
 function openWhy(tid,per){const t=S.admin.tims.find(x=>x.id===tid);const x=calcTeam(t,per);const b=invOfTeam(tid,per);
   const m=modal(`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h2 style="margin:0">Rincian perhitungan · ${esc(aName(t))} ${tag(t.jenis)}</h2><div class="sub2">${esc(t.mitra)} · ${esc(perLabel(per))}</div></div><div style="font-size:22px;font-weight:800">${rp(x.total)}</div></div>
@@ -1898,7 +1901,7 @@ function openWhy(tid,per){const t=S.admin.tims.find(x=>x.id===tid);const x=calcT
   m.querySelector('[data-close]').onclick=()=>$('#modalRoot').innerHTML='';const o=m.querySelector('#wOpen');if(o)o.onclick=()=>openInvAdmin(b.id)}
 const calcSnap=(x)=>JSON.stringify({wilayah:x.wilayah,G:x.G,wd:x.wd,wdTot:x.wdTot,hc:x.hc,target:Math.round(x.target*10)/10,pct:Math.round(x.pct*1000)/1000,gaji:x.gaji,insTek:x.insTek,insMitra:x.insMitra,total:x.total,rows:x.rows.map(r=>({nama:r.nama,id:r.id,hc:r.hc,gaji:r.gaji,ins:r.ins,total:r.total})),at:new Date().toISOString()});
 $('#hCopy').onclick=()=>{const per=$('#hPer').value;const R=hitungRows(per);
-  const head=['Mitra','Tim','Jenis','Wilayah','Anggota','ID akun','HC','Target','Capaian %','Hari kerja','Gaji pokok','Insentif','Diterima','Insentif mitra (tim)','Total tim','Status tagihan'];
+  const head=['Mitra','Tim','Jenis','Wilayah','Anggota','ID akun','HC','Target','Capaian %','Hari kerja','Bayar penuh','Per WO','Diterima','Insentif mitra (tim)','Total tim','Status tagihan'];
   const lines=[head.join('\t')];R.forEach(r=>r.c.rows.forEach((p,k)=>lines.push([r.t.mitra,aName(r.t),r.t.jenis,r.c.wilayah,p.nama,p.id,p.hc,Math.round(p.target*10)/10,Math.round(p.pct*100),r.c.wd+'/'+r.c.wdTot,p.gaji,p.ins,p.total,k?'':r.c.insMitra,k?'':r.c.total,k?'':(r.b?(ILBL[r.b.status]+' '+r.b.id):'Belum diajukan')].join('\t'))));
   copy(lines.join('\n'),'Tabel perhitungan disalin — tempel di Excel')};
 /* capture performance otomatis (dokumen wajib no. 3) */
@@ -1908,7 +1911,7 @@ function capturePerformance(t,per,x0,ach0){const x=x0||calcTeam(t,per);const c=c
   g.fillStyle='#fff';g.font='800 34px Plus Jakarta Sans, Arial';g.fillText('STARLITE · Capture Performance',130,62);g.font='500 18px Plus Jakarta Sans, Arial';g.fillText(`${t.jenis} · ${t.mitra} · ${perLabel(per)}`,130,96);
   g.fillStyle='#0b0b0b';g.font='800 30px Plus Jakarta Sans, Arial';g.fillText(aName(t),40,185);g.fillStyle='#52514e';g.font='500 17px Plus Jakarta Sans, Arial';g.fillText(`${mems(t).map(i=>`${t['nama_'+i]} (${t['id_akun_'+i]||'-'})`).join('  &  ')}  ·  ${t.stasiun} · ${x.wilayah}`,40,215);
   const box=(bx,lbl,val,sub)=>{g.fillStyle='#f0f4fa';g.fillRect(bx,245,260,110);g.fillStyle='#52514e';g.font='600 15px Arial';g.fillText(lbl,bx+18,275);g.fillStyle='#0b0b0b';g.font='800 36px Arial';g.fillText(val,bx+18,320);g.fillStyle='#85837d';g.font='500 13px Arial';g.fillText(sub,bx+18,343)};
-  box(40,'HC terverifikasi',nf(x.hc),'dari data pencapaian');box(320,'Target',nf(x.target,1),`prorata ${x.wd}/${x.wdTot} hari kerja`);box(600,'Capaian',pct(x.pct),x.pct>=1?'target tercapai':'gaji pokok prorata');box(880,'Total tagihan',rpS(x.total),'gaji + insentif');
+  box(40,'HC terverifikasi',nf(x.hc),'dari data pencapaian');box(320,'Target',nf(x.target,1),`prorata ${x.wd}/${x.wdTot} hari kerja`);box(600,'Capaian',pct(x.pct),x.hit?'target tercapai':'dibayar per WO');box(880,'Total tagihan',rpS(x.total),x.hit?'budget penuh':'HC × tarif WO');
   const days=[];const end=ymd(new Date(+per.slice(0,4),+per.slice(5),0));for(let d=new Date(per+'-01T00:00');ymd(d)<=end;d.setDate(d.getDate()+1))days.push(ymd(d));
   const ids=[t.id_akun_1,t.id_akun_2].filter(Boolean).map(v=>v.toUpperCase());const dv=days.map(d=>(ach0||S.admin.ach).reduce((a,r)=>ids.includes(r.id_akun.toUpperCase())&&r.tanggal===d?a+r.jumlah:a,0));
   const mx=Math.max(1,...dv),cx=40,cy=660,cw=1120,ch=240,bw=cw/days.length;g.strokeStyle='#e2e1dc';g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+cw,cy);g.stroke();
@@ -2017,13 +2020,13 @@ function renderSetting(){const c=cfg();
    <label class="f">Label pencapaian IKR<input name="label_ikr" value="${esc(c.label_ikr)}"></label><label class="f">Label pencapaian Sales<input name="label_sales" value="${esc(c.label_sales)}"></label>
    <label class="f">Durasi PKWT (bulan)<input name="pkwt_bulan" type="number" min="1" value="${esc(c.pkwt_bulan)}"></label>
    <label class="f">Hari kerja untuk prorata<select name="hari_kerja"><option value="6" ${+c.hari_kerja!==5?'selected':''}>Senin–Sabtu (6 hari)</option><option value="5" ${+c.hari_kerja===5?'selected':''}>Senin–Jumat (5 hari)</option></select></label>
-   <div class="full" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--text-2);margin-top:8px">Gaji pokok per orang per wilayah (Rp)</div>
+   <div class="full" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--text-2);margin-top:8px">Gaji pokok per orang per wilayah (Rp) · tidak dipakai lagi di rumus bayar</div>
    ${WIL.map(([w,k])=>`<label class="f">${w}<input name="${k}" type="number" min="0" step="50000" value="${esc(c[k])}"></label>`).join('')}
-   <div class="full" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--text-2);margin-top:8px">Maksimal dibayar per orang per bulan · gaji pokok + insentif (Rp)</div>
+   <div class="full" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--text-2);margin-top:8px">Budget maksimal dibayar per TIM per bulan (Rp)</div>
    ${WIL.map(([w,,k])=>`<label class="f">${w}<input name="${k}" type="number" min="0" step="50000" value="${esc(c[k])}"></label>`).join('')}
-   <div class="full sub2" style="margin-top:-4px">HC di atas target tetap dihitung & dibayar insentifnya, tapi total per orang tidak melebihi angka ini. Isi 0 = tanpa batas.</div>
-   <div class="full" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--text-2);margin-top:8px">Insentif per HC (Rp)</div>
-   <label class="f">IKR → ke akun IKR (teknisi)<input name="ins_ikr_akun" type="number" min="0" step="1000" value="${esc(c.ins_ikr_akun)}"></label><label class="f">IKR → ke mitra<input name="ins_ikr_mitra" type="number" min="0" step="1000" value="${esc(c.ins_ikr_mitra)}"></label>
+   <div class="full sub2" style="margin-top:-4px">Capai / lebih dari target = dibayar penuh angka ini. Belum capai target = HC × tarif per WO (IKR & Sales di bawah), tidak lebih dari angka ini.</div>
+   <div class="full" style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--text-2);margin-top:8px">Tarif per WO bila belum capai target (Rp)</div>
+   <label class="f">IKR → ke akun IKR (teknisi)<input name="ins_ikr_akun" type="number" min="0" step="1000" value="${esc(c.ins_ikr_akun)}"></label><label class="f">IKR → ke mitra (tidak dipakai lagi)<input name="ins_ikr_mitra" type="number" min="0" step="1000" value="${esc(c.ins_ikr_mitra)}"></label>
    <label class="f">OTF Sales<input name="ins_sales" type="number" min="0" step="1000" value="${esc(c.ins_sales)}"></label><div></div>
    <label class="f full">Detail WO — kata kunci status yang TIDAK dihitung HC (pisahkan koma)<input name="wo_exclude" value="${esc(c.wo_exclude)}"><span class="sub2" style="font-weight:500">WO dihitung bila "Status Pengerjaan" berisi <i>selesai</i> dan Status Category / Status Pelanggan / Alasan Pembatalan tidak mengandung kata kunci ini.</span></label>
    <label class="f full">Nama 3 dokumen invoice (pisahkan koma) — no. 1 & 2 opsional, no. 3 wajib<input name="file_tagihan" value="${esc(c.file_tagihan)}"></label>
