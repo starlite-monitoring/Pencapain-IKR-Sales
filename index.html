@@ -431,6 +431,18 @@ body.formmode main{max-width:880px;margin:0 auto}
 .rej-note{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--bad-bg,#fdecec);color:var(--bad);font-size:13px}
 .rej-box{margin:12px 0 0;padding:12px;border:1px solid var(--bad);border-radius:12px;display:grid;gap:8px;background:var(--surface)}.rej-box select,.rej-box textarea{width:100%}
 .rej-in{color:var(--bad);font-size:12.5px;line-height:1.45}
+
+/* --- Dashboard: baris filter polos (pengganti banner) --- */
+.dfilter{margin:0 0 16px}.dfilter .ph{margin:0;justify-content:flex-end}.dfilter .dhide{display:none}
+/* --- Kartu ringkasan dashboard bergaya ikon --- */
+#dBody .kpis{gap:12px}
+#dBody .kpi{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i v" "k k" "d d";align-items:center;column-gap:10px;row-gap:2px;
+  background:var(--surface);border:1px solid var(--line);border-top:1px solid var(--line);border-radius:12px;box-shadow:none;padding:14px 16px}
+#dBody .kpi .ki{grid-area:i;display:flex}#dBody .kpi .ki svg{width:22px;height:22px}
+#dBody .kpi .v{grid-area:v;margin:0;font-size:22px;font-weight:800;color:var(--text)}
+#dBody .kpi .k{grid-area:k;font-size:12.5px;font-weight:500;color:var(--text-2);margin-top:2px}
+#dBody .kpi .k .dot{display:none}#dBody .kpi .k::before{display:none}
+#dBody .kpi .d{grid-area:d;font-size:11.5px;color:var(--text-3,var(--text-2));opacity:.85}
 </style>
 </head>
 <body>
@@ -439,7 +451,8 @@ body.formmode main{max-width:880px;margin:0 auto}
   <div class="brandcard"><div class="row1"><img class="s" data-logo="star" alt=""><span class="bsep"></span><img class="w" data-logo="weavew" alt="weave"></div><div class="row2"><img class="t" data-logo="textw" alt="STARLITE"></div></div>
   <div class="prog-name" id="progName">MONITORING IKR &amp; SALES<small>SUBSIDI PROJECT STARLITE</small></div>
   <h6>MENU</h6>
-  <a href="#home" data-v="home" data-g="home,tracking,daftar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="lbl">Dashboard &amp; Tracking</span><span class="sl">Dashboard</span><span id="nPipe"></span></a>
+  <a href="#home" data-v="home" data-g="home"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="lbl">Dashboard</span><span class="sl">Dashboard</span></a>
+  <a href="#tracking" data-v="tracking" data-g="tracking,daftar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="18" rx="2"/><path d="M9 3.5h6v3H9z"/><path d="M9 12l2 2 4-4"/><path d="M9 17.5h6"/></svg><span class="lbl">Pendaftaran Mitra</span><span class="sl">Daftar</span><span id="nPipe"></span></a>
   <a href="#tagihan" data-v="tagihan" data-g="tagihan,hitung"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/></svg><span class="lbl">Finance · Penagihan</span><span class="sl">Finance</span><span id="nInv"></span></a>
   <a href="#input" data-v="input" data-g="input"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.4 3.4 0 0 1 0 6.8"/><path d="M18.2 14.8c1.7.8 2.8 2.6 3.3 5.2"/></svg><span class="lbl">Detail Pelanggan Aktivasi</span><span class="sl">Pelanggan</span><span id="nUnm"></span></a>
   <h6>SUPERADMIN</h6>
@@ -480,9 +493,9 @@ body.formmode main{max-width:880px;margin:0 auto}
 
   <!-- ============ DASHBOARD (IKR / Sales) ============ -->
   <section id="v-dash" class="view">
-    <div class="banner"><img class="wm" data-logo="star" alt="">
+    <div class="dfilter">
     <div class="ph">
-      <div><div class="eyebrow" id="dEyebrow">★ DASHBOARD · SUPERADMIN <span id="dClock" class="clk"></span></div><h1 id="dTitle">Selamat datang di Mitra Center</h1><p id="dSub"></p></div>
+      <div class="dhide"><div class="eyebrow" id="dEyebrow">★ DASHBOARD · SUPERADMIN <span id="dClock" class="clk"></span></div><h1 id="dTitle">Selamat datang di Mitra Center</h1><p id="dSub"></p></div>
       <div class="sp"></div>
       <div class="ctl">
         <div class="chips" id="dJenis"><span class="chip on" data-j="">Semua</span><span class="chip j-ikr" data-j="IKR">IKR</span><span class="chip j-sls" data-j="Sales">Sales</span></div>
@@ -585,6 +598,7 @@ body.formmode main{max-width:880px;margin:0 auto}
     </div>
     <div class="flowbar" id="flowbar"></div>
     <div id="pAlert"></div>
+    <div id="pInbox"></div>
     <div style="display:flex;justify-content:flex-end;margin:-4px 0 10px"><label style="display:flex;gap:7px;align-items:center;font-size:12.5px;color:var(--text-2);cursor:pointer"><input type="checkbox" id="pArsip"> Tampilkan tim nonaktif</label></div>
     <div id="trk"></div>
   </section>
@@ -859,8 +873,8 @@ setInterval(async()=>{
     const after=cnt(d);const msg=[];if(after.d>before.d)msg.push((after.d-before.d)+' pendaftaran tim baru');if(after.i>before.i)msg.push((after.i-before.i)+' invoice baru dari mitra');if(msg.length)toast('🔔 Masuk: '+msg.join(' · '))}
   catch(e){console.warn('auto-sinkron gagal',e.message)}
 },60000);
-const TABG=[[['home','Dashboard'],['tracking','Tracking Mitra'],['daftar','Form Pendaftaran']],[['tagihan','Penagihan'],['hitung','Perhitungan Gaji']],[['setting','Pengaturan umum'],['admins','Pengguna Admin']]];
-function renderTabs(v){const el=$('#vtabs');const g=TABG.find(g=>g.some(x=>x[0]===v));if(!v||!g||!S.admin){el.classList.add('hidden');return}
+const TABG=[[['tracking','Tracking Mitra'],['daftar','Form Pendaftaran']],[['tagihan','Penagihan'],['hitung','Perhitungan Gaji']],[['setting','Pengaturan umum'],['admins','Pengguna Admin']]];
+function renderTabs(v){const el=$('#vtabs');const g=TABG.find(g=>g.some(x=>x[0]===v));if(!v||!g||g.length<2||!S.admin){el.classList.add('hidden');return}
   const nP=S.admin.tims.filter(t=>['Daftar','Kontrak','Akun'].includes(t.status)).length,nI=(S.admin.invoices||[]).filter(i=>i.status==='Diajukan').length;
   const bd={tracking:nP,tagihan:nI};el.classList.remove('hidden');
   el.innerHTML=g.map(([k,l])=>`<a href="#${k}" class="${k===v?'on':''}">${l}${bd[k]?` <span class="n">${bd[k]}</span>`:''}</a>`).join('')}
@@ -979,20 +993,33 @@ function fillLists(){
 }
 function sumRange(ids,R){const sum={},daily={},days={};S.pub.ach.forEach(([tid,d,n])=>{if(!ids.has(tid)||d<R.a||d>R.b)return;sum[tid]=(sum[tid]||0)+n;daily[d]=(daily[d]||0)+n;(days[tid]=days[tid]||{})[d]=(days[tid][d]||0)+n});return{sum,daily,days}}
 /* Kotak "Pendaftaran masuk dari mitra" di dashboard super admin */
-function regInbox(){if(!S.admin)return '';
+function regInbox(inTrk){if(!S.admin)return '';
   const L=S.admin.tims.filter(t=>['Daftar','Kontrak','Akun'].includes(t.status)).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
   const nNew=L.filter(t=>t.status==='Daftar').length,today=ymd(new Date()),nToday=S.admin.tims.filter(t=>String(t.created_at||'').slice(0,10)===today).length;
   const ago2=d=>{const h=Math.floor((Date.now()-new Date(d))/36e5);return h<1?'baru saja':h<24?h+' jam lalu':Math.floor(h/24)+' hari lalu'};
   return `<div class="card" style="padding:0;margin-bottom:22px;${nNew?'border-color:var(--warn)':''}"><div style="padding:16px 18px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
     <div style="flex:1;min-width:240px"><h2 style="margin:0">📥 Pendaftaran masuk dari mitra ${nNew?pill(nNew+' baru','warn'):''}</h2>
     <p class="sub" style="margin:2px 0 0">${L.length?`${nNew} menunggu verifikasi · ${L.length-nNew} sedang diverifikasi · ${nToday} masuk hari ini`:'Belum ada pendaftaran yang menunggu. Isian mitra dari link pendaftaran akan muncul di sini.'}</p></div>
-    <a class="btn sm" href="#tracking">Lihat semua di Tracking →</a></div>
+    ${inTrk?'':'<a class="btn sm" href="#tracking">Lihat semua di Tracking →</a>'}</div>
     ${L.length?`<div class="tbl-wrap" style="border:0;border-top:1px solid var(--line);border-radius:0 0 12px 12px"><table><thead><tr><th>Masuk</th><th>Mitra</th><th>Tim</th><th>Jenis</th><th>Anggota · HP</th><th>Stasiun · wilayah</th><th>Status</th><th></th></tr></thead><tbody>
-    ${L.slice(0,8).map(t=>`<tr><td style="white-space:nowrap">${fmtD(String(t.created_at||'').slice(0,10))}<div class="sub2">${esc(ago2(t.created_at))}</div></td><td><b>${esc(t.mitra)}</b></td><td>${esc(aName(t))}<div class="sub2 mono" style="white-space:nowrap">${esc(t.id)}</div></td><td>${tag(t.jenis)}</td>
+    ${(inTrk?L:L.slice(0,8)).map(t=>`<tr><td style="white-space:nowrap">${fmtD(String(t.created_at||'').slice(0,10))}<div class="sub2">${esc(ago2(t.created_at))}</div></td><td><b>${esc(t.mitra)}</b></td><td>${esc(aName(t))}<div class="sub2 mono" style="white-space:nowrap">${esc(t.id)}</div></td><td>${tag(t.jenis)}</td>
       <td>${mems(t).map(i=>`<div>${esc(t['nama_'+i]||'–')} <span class="sub2">${esc(t['hp_'+i]||'')}</span></div>`).join('')}</td><td>${esc(t.stasiun||'–')}<div class="sub2">${esc(t.wilayah||'')}</div></td>
       <td>${t.status==='Daftar'?pill('Menunggu verifikasi','warn'):pill('Sedang diverifikasi','info')}</td><td><button type="button" class="btn sm ${t.status==='Daftar'?'pri':''}" data-regv="${esc(t.id)}">${t.status==='Daftar'?'Verifikasi →':'Lanjut →'}</button></td></tr>`).join('')}
-    ${L.length>8?`<tr><td colspan="8" class="sub2" style="text-align:center"><a href="#tracking">+ ${L.length-8} pendaftaran lain di Tracking →</a></td></tr>`:''}
+    ${!inTrk&&L.length>8?`<tr><td colspan="8" class="sub2" style="text-align:center"><a href="#tracking">+ ${L.length-8} pendaftaran lain di Tracking →</a></td></tr>`:''}
     </tbody></table></div>`:''}</div>`}
+/* Ikon untuk kartu ringkasan dashboard */
+const KIC={users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.4 3.4 0 0 1 0 6.8"/><path d="M18.2 14.8c1.7.8 2.8 2.6 3.3 5.2"/>',
+  trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  bill:'<path d="M6 2.5h12v19l-3-2-3 2-3-2-3 2z"/><path d="M9 7.5h6M9 11.5h6M9 15.5h3"/>',
+  cash:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/>',
+  tool:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3.5 17.5l3 3 5.8-5.8a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/>',
+  wifi:'<path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5 12.4a10 10 0 0 1 14 0"/><path d="M8.5 15.9a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r=".8" fill="currentColor"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'};
+function kpiIcons(){$$('#dBody .kpi').forEach(el=>{if(el.querySelector('.ki'))return;const k=(el.querySelector('.k')?.textContent||'').toLowerCase();
+  const [ic,col]=/tim aktif/.test(k)?['users','#2a78d6']:/hc bulan/.test(k)?['trend','#159a8c']:/estimasi/.test(k)?['bill','#e07b16']:/dibayar/.test(k)?['cash','#1f9d55']
+    :/capaian/.test(k)?['target',/sales/.test(k)?'#2a78d6':'#1f9d55']:/sales/.test(k)?['wifi','#2a78d6']:/ikr/.test(k)?['tool','#1f9d55']:['trend','#2a78d6'];
+  const sp=document.createElement('span');sp.className='ki';sp.style.color=col;
+  sp.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${KIC[ic]}</svg>`;el.prepend(sp)})}
 function renderDash(){
   const P=S.pub;if(!P)return;const c=cfg();const dj=S.dj||'';
   $$('#dJenis .chip').forEach(x=>x.classList.toggle('on',x.dataset.j===dj));
@@ -1006,7 +1033,7 @@ function renderDash(){
     $('#dTitle').textContent=nm?`${sal}, ${nm[0].toUpperCase()+nm.slice(1)} 👋`:`${sal} 👋`;tickClock()}
   const H0=S.admin?renderHome():{kpis:'',mitra:'',extra:''};setTimeout(animNums,0);
   const tims=P.tims.filter(t=>JS.includes(t.jenis)&&(!fm||t.mitra===fm)&&(!fs||t.stasiun===fs));
-  if(!tims.length){$('#dBody').innerHTML=`<div class="kpis k4">${H0.kpis}</div>${regInbox()}${H0.mitra}<div class="card empty">Belum ada tim aktif${fm||fs||dj?' untuk filter ini':''}.</div>`;$('#updNote').textContent='';return}
+  if(!tims.length){$('#dBody').innerHTML=`<div class="kpis k4">${H0.kpis}</div>${H0.mitra}<div class="card empty">Belum ada tim aktif${fm||fs||dj?' untuk filter ini':''}.</div>`;kpiIcons();$('#updNote').textContent='';return}
   const ids=new Set(tims.map(t=>t.id));const cur=sumRange(ids,R),prev=sumRange(ids,RP);
   const rows=tims.map(t=>{const n=cur.sum[t.id]||0,dd=cur.days[t.id]||{},act=Object.keys(dd).length,target=tgOf(t);
     return{t,n,target,label:LB[t.jenis],prev:prev.sum[t.id]||0,p:target?n/target:null,act,avg:act?n/act:null,best:act?Math.max(...Object.values(dd)):0}});
@@ -1022,9 +1049,12 @@ function renderDash(){
   const jc=t=>t.jenis==='Sales'?'j-sls':'j-ikr';
   $('#dBody').innerHTML=`
   <div class="kpis k4">${H0.kpis}${JS.map(kp).join('')}</div>
-  
-  ${regInbox()}
   ${H0.mitra}
+  <div class="grid g-side" style="margin-bottom:16px">
+    <div class="card"><h2>HC per hari</h2><p class="sub"><span class="lg j-ikr"><i></i>IKR · ${esc(LB.IKR)}</span> <span class="lg j-sls"><i></i>Sales · ${esc(LB.Sales)}</span></p><div class="chart-box"><canvas id="cTrend"></canvas></div></div>
+    <div class="card"><h2>Jumlah aktivasi per mitra</h2><p class="sub">Total dalam periode</p><div class="chart-box"><canvas id="cMitra"></canvas></div></div>
+  </div>
+  <div class="card" style="margin-bottom:16px"><h2>Aktivasi harian per mitra</h2><p class="sub" id="cMDsub">Jumlah per hari, ditumpuk per mitra</p><div class="chart-box" style="height:320px"><canvas id="cMitraDay"></canvas></div></div>
   <div class="sec-h"><h2>Peringkat tim ${dj?dj:'IKR & Sales'} Mitra</h2><div class="chips lbj">${[['','Semua'],['IKR','IKR'],['Sales','Sales']].map(([v,l])=>`<span class="chip ${v==='IKR'?'j-ikr':v==='Sales'?'j-sls':''} ${dj===v?'on':''}" data-lj="${v}">${l}</span>`).join('')}</div><span class="sub2" style="margin-left:auto">klik baris untuk detail harian</span></div>
   ${show.length?'':'<div class="card empty" style="margin-bottom:16px">Tidak ada tim yang cocok.</div>'}
   ${JS.map(J=>{const T2=tbl.filter(r=>r.t.jenis===J);if(!T2.length)return '';const rk={};ranked.filter(r=>r.t.jenis===J).forEach((r,k)=>rk[r.t.id]=k+1);
@@ -1033,11 +1063,6 @@ function renderDash(){
    ${T2.map(r=>{const n=rk[r.t.id];return `<tr class="${jc(r.t)}" data-tim="${esc(r.t.id)}" style="cursor:pointer"><td><div class="rkc ${n<=3&&r.n>0?'r'+n:''}">${n}</div></td><td><b>${esc(tName(r.t))}</b> ${r.t.status!=='Aktif'?pill(r.t.status,'mute'):''}<div class="sub2">${esc((r.t.anggota||[]).join(' & '))}</div></td><td>${esc(r.t.mitra)}<div class="sub2">${esc(r.t.stasiun)}</div></td>
      <td class="num"><b style="font-size:15px">${nf(r.n)}</b> <span class="sub2">${esc(r.label)}</span></td></tr>`}).join('')}
    </tbody></table></div></div>`}).join('')}
-  <div class="grid g-side" style="margin-bottom:16px">
-    <div class="card"><h2>HC per hari</h2><p class="sub"><span class="lg j-ikr"><i></i>IKR · ${esc(LB.IKR)}</span> <span class="lg j-sls"><i></i>Sales · ${esc(LB.Sales)}</span></p><div class="chart-box"><canvas id="cTrend"></canvas></div></div>
-    <div class="card"><h2>Jumlah aktivasi per mitra</h2><p class="sub">Total dalam periode</p><div class="chart-box"><canvas id="cMitra"></canvas></div></div>
-  </div>
-  <div class="card" style="margin-bottom:16px"><h2>Aktivasi harian per mitra</h2><p class="sub" id="cMDsub">Jumlah per hari, ditumpuk per mitra</p><div class="chart-box" style="height:320px"><canvas id="cMitraDay"></canvas></div></div>
   `;
   const CI=css('--c-ikr'),CS=css('--c-sls');
   const days=[];const end=new Date(Math.min(new Date(R.b+'T00:00'),new Date()));for(let d=new Date(R.a+'T00:00');d<=end;d.setDate(d.getDate()+1))days.push(ymd(d));
@@ -1059,8 +1084,8 @@ function renderDash(){
    chart('cMitraDay',{type:'bar',data:{labels:days.map(d=>+d.slice(8)+(R.months>1?'/'+(+d.slice(5,7)):'')),datasets:dsM},options:om})}
   $$('#dBody th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;S.sort={k,d:S.sort.k===k?-S.sort.d:(k==='rank'||k==='tim'||k==='mitra'||k==='jenis'?1:-1)};renderView()});
   $$('#dBody [data-mf]').forEach(a=>a.onclick=()=>{setTimeout(()=>{$('#pMitra').value=a.dataset.mf;renderPipe()},50)});
+  kpiIcons();
   $$('#dBody [data-mx]').forEach(b=>b.onclick=()=>mitDetail(b));
-  $$('#dBody [data-regv]').forEach(b=>b.onclick=()=>openEdit(b.dataset.regv));
   $$('#dBody [data-lj]').forEach(el=>el.onclick=()=>{S.dj=el.dataset.lj;renderView()});
   $$('#dBody [data-tim]').forEach(el=>el.onclick=()=>{const r=rows.find(r=>r.t.id===el.dataset.tim);openTeam(el.dataset.tim,R,r.label,r.target,r)});
   $('#updNote').textContent=P.updated?'Data diperbarui '+new Date(P.updated).toLocaleString('id-ID'):'';
@@ -1199,7 +1224,7 @@ function stepper(t,st){const idx=TSTEPS.indexOf(st);
     return `<div class="s ${cls}"><i>${i<idx||fin?'✓':i+1}</i>${TLBL[s]}${det?`<span class="dt">${esc(det)}</span>`:''}</div>`}).join('')}</div>`}
 const accLines=t=>`<div><b>${esc(names(t)||'–')}</b> · ${t.username_akun_1?'👤 <span class="mono">'+esc(t.username_akun_1)+'</span> · ':''}${t.id_akun_1?`<span class="mono">${esc(t.id_akun_1)}</span>`:'<span style="color:var(--warn)">ID kosong</span>'}${t.pass_akun_1?' · 🔑':''}</div>`;
 const REJ_REASONS=['No. HP & email sudah pernah terdaftar dan statusnya masih aktif','Foto KTP / foto diri tidak jelas','Data tim tidak lengkap / tidak sesuai','Nama tidak sesuai KTP'];
-const TRK_OPEN=new Set(),TRK_SUBX=new Set();
+const TRK_OPEN=new Set(),TRK_SUBX=new Set(),TRK_AUTO=new Set();
 const EXCELJS_SRC='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
 async function loadExcelJS(){if(window.ExcelJS)return;await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=EXCELJS_SRC;sc.onload=res;sc.onerror=()=>rej(new Error('Gagal memuat pembuat Excel (cek koneksi internet)'));document.head.appendChild(sc)})}
 async function thumbOf(url){if(!url)return null;try{const r=await fetch(url);if(!r.ok)return null;const bl=await r.blob();if(!/^image\//.test(bl.type))return{pdf:true};
@@ -1250,7 +1275,11 @@ function renderPipe(){
   fb.innerHTML=[['1 · Mitra submit',by('Daftar').length,'pendaftaran tim masuk · menunggu admin'],['2 · Verifikasi',by('Verifikasi').length,'cek data · isi ID IKR, kata sandi & rename'],['3 · Selesai',by('Aktif').length,'akun aktif · tim mulai bekerja']]
     .map(x=>`<div><div class="k">${x[0]}</div><div class="v">${x[1]}</div><div class="st">${x[2]}</div></div>`).join('');
   $('#pAlert').innerHTML=noId.length?`<div class="alert">⚠ ${noId.length} tim aktif belum punya IKR/Sales ID — pencapaiannya belum terhitung: ${noId.map(t=>esc(aName(t))).join(', ')}</div>`:'';
-  const order=[...new Set([...mitraList(),...T.map(t=>t.mitra)])].filter(m=>!fm||m===fm);
+  $('#pInbox').innerHTML=regInbox(true);$$('#pInbox [data-regv]').forEach(b=>b.onclick=()=>openEdit(b.dataset.regv));
+  const isProc=t=>['Daftar','Kontrak','Akun'].includes(t.status);
+  const order=[...new Set([...mitraList(),...T.map(t=>t.mitra)])].filter(m=>!fm||m===fm)
+    .map((m,i)=>({m,i,p:T.filter(t=>t.mitra===m&&isProc(t)).length})).sort((a,b)=>(b.p>0)-(a.p>0)||a.i-b.i).map(x=>x.m);
+  order.forEach(m=>{if(T.some(t=>t.mitra===m&&isProc(t))&&!TRK_AUTO.has(m)){TRK_AUTO.add(m);TRK_OPEN.add(m)}});
   const ini=m=>m.replace(/^(PT|CV)\.?\s+/i,'').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
   const auto=!!(q||fm);
   const row=t=>{const st=pStage(t);const off=['Ditolak','Nonaktif'].includes(t.status);
