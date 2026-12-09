@@ -258,7 +258,7 @@ button.trk-h,div.trk-h{width:100%;border:0;border-bottom:1px solid var(--line);t
 .trk-sh{display:flex;align-items:center;gap:8px;width:100%;border:0;border-bottom:1px solid var(--line);background:var(--surface-2,color-mix(in srgb,var(--text) 3%,var(--surface)));padding:9px 18px;cursor:pointer;font:inherit;color:inherit;text-align:left;flex-wrap:wrap}
 .trk-sh:hover,button.trk-h:hover:not(:disabled){filter:brightness(.98)}
 .trk-r .act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.trk-r{display:grid;grid-template-columns:minmax(190px,1.05fr) minmax(430px,2.9fr) minmax(140px,.8fr) auto;gap:16px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
+.trk-r{display:grid;grid-template-columns:minmax(190px,1.05fr) minmax(360px,2.3fr) minmax(250px,1.2fr) auto;gap:16px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
 .trk-r:last-child{border-bottom:0}.trk-r:hover{background:var(--surface-2)}
 .trk-r.off>.who,.trk-r.off>.stp{opacity:.55}.trk-r.off{background:color-mix(in srgb,var(--bad) 3%,transparent)}
 .trk-r .who b{font-size:14px}.trk-r .who .sub2{margin-top:2px}
@@ -443,6 +443,8 @@ body.formmode main{max-width:880px;margin:0 auto}
 #dBody .kpi .k{grid-area:k;font-size:12.5px;font-weight:500;color:var(--text-2);margin-top:2px}
 #dBody .kpi .k .dot{display:none}#dBody .kpi .k::before{display:none}
 #dBody .kpi .d{grid-area:d;font-size:11.5px;color:var(--text-3,var(--text-2));opacity:.85}
+
+.accm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:12.5px;align-items:center}.accm>span{color:var(--text-2);white-space:nowrap}.accm>div{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}.accm b{color:var(--text);overflow:hidden;text-overflow:ellipsis}.accm .btn.sm{padding:0 6px;font-size:10.5px}.accm .pwv{overflow:visible}
 </style>
 </head>
 <body>
@@ -1222,6 +1224,12 @@ function stepper(t,st){const idx=TSTEPS.indexOf(st);
   return `<div class="stp">${TSTEPS.map((s,i)=>{const fin=s==='Aktif'&&i===idx;const cls=idx<0?'':i<idx?'done':i===idx?(fin?'cur paid':'cur'):'';
     const dd=(idx<0||i<=idx)?stepDate(t,s):'';const det=dd||(i===idx?stageDetail(t,st):'');
     return `<div class="s ${cls}"><i>${i<idx||fin?'✓':i+1}</i>${TLBL[s]}${det?`<span class="dt">${esc(det)}</span>`:''}</div>`}).join('')}</div>`}
+const actOf=t=>{const ids=new Set([t.id_akun_1,t.id_akun_2].filter(Boolean).map(x=>x.toUpperCase()));const per=ymd(new Date()).slice(0,7);let all=0,m=0;
+  (S.admin?.ach||[]).forEach(a=>{if(a.tim_id===t.id||ids.has(String(a.id_akun||'').toUpperCase())){all+=a.jumlah;if(a.tanggal.startsWith(per))m+=a.jumlah}});return{all,m}};
+const accMini=t=>{const a=actOf(t);const lb=t.jenis==='Sales'?(cfg().label_sales||'Aktivasi'):(cfg().label_ikr||'Home Connect');
+  return `<div class="accm"><span>👤 Username</span><div><b class="mono" title="${esc(t.username_akun_1||t.email_1||'')}">${esc(t.username_akun_1||t.email_1||'–')}</b></div>
+  <span>🔑 Kata sandi</span><div>${t.pass_akun_1?`<b class="mono pwv" data-pw="${esc(t.pass_akun_1)}">••••••</b> <button type="button" class="btn sm pwt">lihat</button>`:'<b style="color:var(--warn)">belum diisi</b>'}</div>
+  <span>📶 ${esc(lb)}</span><div><b>${nf(a.m)}</b> <small class="sub2">bulan ini · total ${nf(a.all)}</small></div></div>`};
 const accLines=t=>`<div><b>${esc(names(t)||'–')}</b> · ${t.username_akun_1?'👤 <span class="mono">'+esc(t.username_akun_1)+'</span> · ':''}${t.id_akun_1?`<span class="mono">${esc(t.id_akun_1)}</span>`:'<span style="color:var(--warn)">ID kosong</span>'}${t.pass_akun_1?' · 🔑':''}</div>`;
 const REJ_REASONS=['No. HP & email sudah pernah terdaftar dan statusnya masih aktif','Foto KTP / foto diri tidak jelas','Data tim tidak lengkap / tidak sesuai','Nama tidak sesuai KTP'];
 const TRK_OPEN=new Set(),TRK_SUBX=new Set(),TRK_AUTO=new Set();
@@ -1286,7 +1294,7 @@ function renderPipe(){
     return `<div class="trk-r ${off?'off':''}">
       <div class="who"><b>${esc(aName(t))}</b> ${tag(t.jenis)} ${off?pill(t.status,STK[t.status]):''}<div class="sub2">${esc(names(t))}</div><div class="sub2">${esc(t.stasiun)} · <span class="mono">${esc(t.id)}</span></div></div>
       ${stepper(t,off?'':st)}
-      <div class="inf">${t.status==='Ditolak'?`<div class="rej-in">❌ <b>Ditolak</b>${t.alasan_tolak?': '+esc(t.alasan_tolak):''}</div>`:t.status==='Nonaktif'?`<div class="rej-in">⏸ <b>Nonaktif</b>${t.alasan_tolak?': '+esc(t.alasan_tolak):''}</div>`+accLines(t):st==='Daftar'?'Data tim dari mitra sudah masuk.<br>Klik <b>Verifikasi</b> untuk memproses.':accLines(t)}<div class="sub2" style="margin-top:4px">📝 Daftar ${fmtD(t.created_at)}${t.tgl_aktif&&t.status==='Aktif'?` · ✅ Aktif <b style="color:var(--good)">${fmtD(t.tgl_aktif)}</b>`:''}</div></div>
+      <div class="inf">${t.status==='Ditolak'?`<div class="rej-in">❌ <b>Ditolak</b>${t.alasan_tolak?': '+esc(t.alasan_tolak):''}</div>`:t.status==='Nonaktif'?`<div class="rej-in">⏸ <b>Nonaktif</b>${t.alasan_tolak?': '+esc(t.alasan_tolak):''}</div>`+accLines(t):st==='Daftar'?'Data tim dari mitra sudah masuk.<br>Klik <b>Verifikasi</b> untuk memproses.':t.status==='Aktif'?accMini(t):accLines(t)}${t.status==='Aktif'?'':`<div class="sub2" style="margin-top:4px">📝 Daftar ${fmtD(t.created_at)}</div>`}</div>
       <div class="act">${st==='Daftar'?`<button class="btn sm pri" data-edit="${esc(t.id)}">Verifikasi →</button>`:st==='Verifikasi'?`<button class="btn sm pri" data-edit="${esc(t.id)}">Lanjut verifikasi →</button>`:`<button class="btn sm" data-edit="${esc(t.id)}">✎ Edit</button>`}<button class="btn sm bad" data-del="${esc(t.id)}" title="Hapus tim ini">🗑 Hapus</button></div></div>`};
   $('#trk').innerHTML=`<div class="trk-tools"><button type="button" class="btn sm" id="trkOpenAll">Buka semua</button><button type="button" class="btn sm" id="trkCloseAll">Tutup semua</button></div>`+(order.map(m=>{
     const L=T.filter(t=>t.mitra===m);const vis=L.filter(t=>arsip||t.status!=='Nonaktif')
@@ -1304,6 +1312,7 @@ function renderPipe(){
   $$('#trk [data-sub]').forEach(b=>b.onclick=()=>{const k=b.dataset.sub;TRK_SUBX.has(k)?TRK_SUBX.delete(k):TRK_SUBX.add(k);renderPipe()});
   $('#trkOpenAll').onclick=()=>{order.forEach(m=>TRK_OPEN.add(m));renderPipe()};$('#trkCloseAll').onclick=()=>{TRK_OPEN.clear();renderPipe()};
   $$('#trk [data-edit]').forEach(b=>b.onclick=()=>openEdit(b.dataset.edit));
+  $$('#trk .accm .pwt').forEach(b=>b.onclick=()=>{const v=b.previousElementSibling;const sh=v.textContent==='••••••';v.textContent=sh?v.dataset.pw:'••••••';b.textContent=sh?'sembunyikan':'lihat'});
   $$('#trk [data-del]').forEach(b=>b.onclick=()=>delTim(b.dataset.del,b));
 }
 async function delTim(id,btn){const t=S.admin.tims.find(x=>x.id===id);if(!t)return;
@@ -1339,7 +1348,7 @@ function openEdit(id){
    <div class="msec"><h4>3. Nama tim &amp; akun · diisi Admin IJE</h4>
     <p class="sub2" style="margin:-4px 0 10px">1 tim memakai <b>1 akun</b>${mems(t).length>1?' untuk 2 orang':''}. ${lid} harus sama dengan ID akun di database agar HC terhitung.</p>
     <div class="fg"><label class="f">Nama tim<input name="nama_tim" value="${esc(t.nama_tim)}" placeholder="mis. IJE_${esc(String(t.nama_1||'').split(' ')[0].toUpperCase())}"></label>
-     <label class="f">Username<input name="username_akun_1" value="${esc(t.username_akun_1)}" class="mono" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="username login akun"></label></div>
+     <label class="f">Username<input name="username_akun_1" value="${esc(t.username_akun_1||String(t.email_1||'').trim())}" class="mono" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="username login akun"></label></div>
     <div class="fg" style="margin-top:10px"><label class="f">${lid}<input name="id_akun_1" value="${esc(t.id_akun_1)}" class="mono" autocomplete="off"></label>
      <label class="f">Kata sandi<div style="display:flex;gap:6px"><input name="pass_akun_1" value="${esc(t.pass_akun_1)}" class="mono" style="flex:1;min-width:0" autocomplete="off" spellcheck="false"><button type="button" class="btn sm" data-gpw="1" title="Buat kata sandi acak">🎲</button></div></label></div>
     ${t.id_akun_2?`<p class="sub2" style="margin-top:8px">Tim lama ini juga punya akun kedua: <b class="mono">${esc(t.id_akun_2)}</b>. Akun itu tetap tersimpan dan tetap dihitung.</p>`:''}</div>
@@ -1356,6 +1365,7 @@ function openEdit(id){
   F.querySelectorAll('[data-gpw]').forEach(b=>b.onclick=()=>{F['pass_akun_'+b.dataset.gpw].value=genPw()});
   const save=async(st,why)=>{const fields=Object.fromEntries(new FormData(F));if(st)fields.status=st;if(st==='Daftar'||st==='Akun'||st==='Aktif')fields.alasan_tolak='';if(why!=null)fields.alasan_tolak=why;
     ['nama_1','nama_2','id_akun_1','pass_akun_1','username_akun_1'].forEach(k=>{if(k in fields)fields[k]=String(fields[k]||'').trim()});
+    if('username_akun_1' in fields&&!fields.username_akun_1&&t.email_1)fields.username_akun_1=String(t.email_1).trim();
     if(fields.status==='Aktif'&&st){for(const [k,l] of [['nama_tim','nama tim'],['id_akun_1',lid],['pass_akun_1','kata sandi']]){if(!String(fields[k]||'').trim()){toast('Isi '+l+' dulu',true);F[k].focus();return}}}
     if(mems(t).some(i=>!fields['nama_'+i])){toast('Nama anggota tidak boleh kosong',true);return}
     F.querySelectorAll('button').forEach(b=>b.disabled=true);
