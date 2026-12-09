@@ -710,7 +710,8 @@ async function sbApi(action,b){
   switch(action){
   case 'public':return{ok:true,config:chk(await sb.rpc('mitra_config_publik'))||{}};
   case 'portal':{const r=await sb.rpc('mitra_portal',{p_token:b.token});if(r.error)throw new Error(/tidak valid|nonaktif/i.test(r.error.message)?r.error.message:'Link tidak valid atau sudah dinonaktifkan');
-    const d=r.data||{};d.tims=(d.tims||[]).map(t=>{const o={};for(const k in t)o[k]=s2(t[k]);return o});d.ach=(d.ach||[]).map(a=>({tanggal:s2(a.tanggal),id_akun:s2(a.id_akun),jumlah:+a.jumlah||0}));
+    const d=r.data||{};d.tims=(d.tims||[]).map(t=>{const o={};for(const k in t)o[k]=s2(t[k]);return o});
+    try{const u=await sb.rpc('mitra_portal_username',{p_token:b.token});if(!u.error&&Array.isArray(u.data)){const m={};u.data.forEach(x=>m[String(x.id)]=s2(x.username));d.tims.forEach(t=>{if(!String(t.username_akun_1||'').trim()&&m[t.id])t.username_akun_1=m[t.id]})}}catch(e){}d.ach=(d.ach||[]).map(a=>({tanggal:s2(a.tanggal),id_akun:s2(a.id_akun),jumlah:+a.jumlah||0}));
     d.invoices=(d.invoices||[]).map(x=>({...x,periode:s2(x.periode),tgl_ajukan:s2(x.tgl_ajukan),tgl_bayar:s2(x.tgl_bayar),catatan_finance:s2(x.catatan_finance),catatan:s2(x.catatan),nilai:+x.nilai||0,jumlah:+x.jumlah||0,nilai_bayar:x.nilai_bayar==null?null:+x.nilai_bayar,tim_ids:Array.isArray(x.tim_ids)?x.tim_ids.map(String):[]}));const cf={};Object.entries(d.config||{}).forEach(([k,v])=>cf[k]=s2(v));d.config=cf;return d}
   case 'portal_invoice':{
     const dir='inv/'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+rnd4());const p={id:b.id||'',periode:b.periode,tim_ids:b.tim_ids||[],jumlah:b.jumlah,nilai:b.nilai,rincian:b.rincian||null,catatan:b.catatan||''};
@@ -870,7 +871,7 @@ async function refreshAll(){if(await loadAdmin())renderView()}
 /* Tim yang sudah diverifikasi sebelum fitur username otomatis: username = email yang didaftarkan */
 let UFILL=false;async function fillUsernames(){if(UFILL||!S.admin)return;UFILL=true;
   const L=S.admin.tims.filter(t=>['Kontrak','Akun','Aktif'].includes(t.status)&&!String(t.username_akun_1||'').trim()&&String(t.email_1||'').trim());if(!L.length)return;
-  let ok=0;for(const t of L){try{await api('admin_update',{pw:S.pw,id:t.id,fields:{username_akun_1:String(t.email_1).trim()}});ok++}catch(e){console.warn('username',t.id,e.message);if(/username_akun_1/.test(e.message||''))break}}
+  let ok=0;for(const t of L){try{const r=await api('admin_update',{pw:S.pw,id:t.id,fields:{username_akun_1:String(t.email_1).trim()}});if(r&&r.warn){toast('⚠ Username tidak bisa disimpan: kolom username_akun_1 belum ada di tabel mitra_tim (Supabase).',true);break}ok++}catch(e){console.warn('username',t.id,e.message);toast('⚠ Gagal mengisi username otomatis: '+e.message,true);break}}
   if(ok){toast(ok+' username tim diisi otomatis dari email');if(await loadAdmin())renderView()}}
 /* Auto-sinkron: data dari mitra (pendaftaran / invoice) muncul sendiri tiap 60 detik */
 setInterval(async()=>{
