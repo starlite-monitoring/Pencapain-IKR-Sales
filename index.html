@@ -512,6 +512,38 @@ th{font-size:11px;letter-spacing:.05em;color:var(--muted)}
 .kpi{background:var(--surface)!important;border:1px solid var(--line)!important;border-top:1px solid var(--line)!important;border-radius:10px}
 .kpi .v{color:var(--text)!important}
 thead th{background:var(--surface-2)!important}
+
+/* Detail Pelanggan: 4 kartu */
+.wo4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.wo4c{border:1.5px solid #2f4f8a;border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:2px;text-align:center}
+.wo4c span{font-size:13.5px;font-weight:600}.wo4c b{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.2}.wo4c small{font-size:11.5px;opacity:.75}
+.wo4c.c-all{background:#fff2cc;color:#3d2e00}.wo4c.c-sls{background:#dae3f3;color:#10264d}.wo4c.c-ikr{background:#e2efda;color:#173a12}.wo4c.c-akt{background:#4472c4;color:#fff}
+@media (max-width:900px){.wo4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Modal detail tim */
+.ti-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:14px}
+.ti-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (max-width:760px){.ti-grid{grid-template-columns:1fr}}
+.ti-card{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.ti-card h3{margin:0 0 10px;font-size:14px}
+.ti-r{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;padding:6px 0;font-size:13px;align-items:center}
+.ti-r>span{color:var(--muted)}.ti-r>div{word-break:break-word}
+.ti-cp{border:0;background:none;color:var(--accent);cursor:pointer;font-size:13px;padding:0 2px}
+.ti-role{display:inline-block;background:#1a62c9;color:#fff;border-radius:999px;padding:2px 12px;font-size:12px;font-weight:600}
+.ti-imgs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.ti-img{display:flex;flex-direction:column;align-items:center;gap:4px;width:112px;text-decoration:none;color:var(--text-2)}
+.ti-img img{width:112px;height:80px;object-fit:cover;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+.ti-img.none{height:100px;justify-content:center;border:1px dashed var(--line-2);border-radius:8px;text-align:center}.ti-img small{font-size:11px}
+.ti-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.ti-stats>div{border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;border:1px solid}
+.ti-stats span{font-size:11.5px;color:var(--text-2)}.ti-stats b{font-size:22px;font-weight:800}.ti-stats small{font-size:11px;color:var(--muted)}
+.ti-stats .s1{background:#eaf2fe;border-color:#c9dcfb}.ti-stats .s1 b{color:#1a62c9}
+.ti-stats .s2{background:#f6eefe;border-color:#e3d2fb}.ti-stats .s2 b{color:#7a3fd0}
+.ti-stats .s3{background:#f3f4f6;border-color:#e5e7eb}
+html[data-theme=dark] .ti-stats>div{background:var(--surface-2);border-color:var(--line)}
+.ti-tbl{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ti-th{background:var(--surface-2);padding:8px 12px;font-size:12px;font-weight:700}
+.ti-tbl .ti-r{padding:7px 12px;border-top:1px solid var(--line);grid-template-columns:minmax(0,1fr) auto;font-size:12px}
+.ti-tbl .ti-r>div{text-align:right}.ti-tbl .ti-r.tot{background:var(--accent-soft)}
 </style>
 </head>
 <body>
@@ -1194,14 +1226,49 @@ function renderDash(){
   $('#updNote').textContent=P.updated?'Data diperbarui '+new Date(P.updated).toLocaleString('id-ID'):'';
 }
 function openTeam(id,R,label,target,r){
-  const dd=sumRange(new Set([id]),R).daily;
-  const m=modal(`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h2 style="margin:0">${esc(tName(r.t))} ${tag(r.t.jenis)}</h2><div class="sub2">${esc(r.t.mitra)} · ${esc(r.t.stasiun)} · ${esc((r.t.anggota||[]).join(' & '))}</div></div><div class="rkc ${r.rank<=3&&r.n>0?'r'+r.rank:''}" style="width:40px;height:40px;font-size:15px">${r.rank}</div></div>
-  <div class="kpis" style="margin:16px 0 12px"><div class="kpi hero"><div class="k">${esc(label)}</div><div class="v">${nf(r.n)}</div><div class="d">${target?pct(r.p)+' dari target '+nf(target):''}</div></div><div class="kpi"><div class="k">${esc(R.pl)}</div><div class="v">${nf(r.prev)}</div></div><div class="kpi"><div class="k">Hari aktif</div><div class="v">${nf(r.act)}</div></div><div class="kpi"><div class="k">Rata²/hari</div><div class="v">${r.avg==null?'–':nf(r.avg,1)}</div></div></div>
-  <div class="chart-box"><canvas id="cTeam"></canvas></div>
+  const dd=sumRange(new Set([id]),R).daily;const t=(S.admin?.tims||[]).find(x=>x.id===id)||r.t;const sales=r.t.jenis==='Sales';const M=mems(t);
+  const J=(k,sep)=>M.map(i=>t[k+'_'+i]).filter(Boolean).join(sep||' · ');
+  const row=(l,v,cp)=>`<div class="ti-r"><span>${l}</span><div>${v||'<span class="sub2">–</span>'}${cp&&v?` <button type="button" class="ti-cp" data-cp="${esc(cp)}" title="Salin">⧉</button>`:''}</div></div>`;
+  const img=(u,l)=>u&&u!=='#'?`<a class="ti-img" href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${l}" loading="lazy"><small>${l}</small></a>`:`<div class="ti-img none"><small>${l}<br>belum ada</small></div>`;
+  const stl=({Aktif:['Aktif','good'],Nonaktif:['Nonaktif','mute'],Ditolak:['Ditolak','bad']})[t.status]||['Proses verifikasi','warn'];
+  const m=modal(`<div class="ti-head"><div><h2 style="margin:0">${esc(tName(r.t))} ${tag(r.t.jenis)}</h2><div class="sub2">${esc(r.t.mitra)} · ${esc(r.t.stasiun||'')}</div></div><div class="rkc ${r.rank<=3&&r.n>0?'r'+r.rank:''}" style="width:40px;height:40px;font-size:15px">${r.rank}</div></div>
+  <div class="ti-grid">
+   <div class="ti-card"><h3>Informasi ${sales?'Sales':'IKR'}</h3>
+    ${row(sales?'Nomor Sales':'ID IKR',J('id_akun')?`<span class="mono">${esc(J('id_akun'))}</span>`:'',J('id_akun'))}
+    ${row('Nama',esc(J('nama',' & ')),J('nama',' & '))}
+    ${row('Nomor telepon',J('hp')?`<span class="mono">${esc(J('hp'))}</span>`:'',J('hp'))}
+    ${row('Email',esc(J('email')),J('email'))}
+    ${row('Username',t.username_akun_1?`<span class="mono">${esc(t.username_akun_1)}</span>`:'',t.username_akun_1)}
+    ${row('Mitra',esc(t.mitra),t.mitra)}
+    ${row('Lokasi',esc(t.stasiun||''),t.stasiun)}
+    ${row('Wilayah',esc(t.wilayah||''))}
+    ${row('Status',pill(stl[0],stl[1]))}
+    ${row('Role',`<span class="ti-role">${sales?'Sales':'IKR'}</span>`)}
+    <div class="ti-imgs">${M.map(i=>img(t['ktp_'+i],'Foto KTP'+(M.length>1?' '+i:''))+img(t['foto_'+i],'Foto diri'+(M.length>1?' '+i:''))).join('')}</div>
+   </div>
+   <div class="ti-card"><h3>Detail performa ${sales?'Sales':'IKR'}</h3>
+    <div class="ti-stats"><div class="s1"><span>Jumlah ${esc(label)}</span><b>${nf(r.n)}</b><small>${target?pct(r.p)+' dari target '+nf(target):''}</small></div>
+     <div class="s2"><span>Hari aktif</span><b>${nf(r.act)}</b><small>rata² ${r.avg==null?'–':nf(r.avg,1)}/hari</small></div>
+     <div class="s3"><span>${esc(R.pl)}</span><b>${nf(r.prev)}</b><small>periode sebelumnya</small></div></div>
+    <div class="ti-tbl"><div class="ti-th">Jumlah customer · ${esc(fmtD(R.a))} – ${esc(fmtD(R.b))}</div><div id="tiCust"><div class="sub2" style="padding:10px 12px">Memuat data pelanggan…</div></div></div>
+    <div class="chart-box" style="height:170px;margin-top:12px"><canvas id="cTeam"></canvas></div>
+   </div>
+  </div>
   <div class="foot">${S.admin?`<button class="btn" id="tEdit">Kelola data tim</button>`:''}<button class="btn" data-close>Tutup</button></div>`,true);
   lineChart('cTeam',R,dd,label);
+  m.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copy(b.dataset.cp,'Disalin'));
   const te=m.querySelector('#tEdit');if(te)te.onclick=()=>openEdit(id);
+  teamCust(id,R).then(h=>{const el=m.querySelector('#tiCust');if(el)el.innerHTML=h}).catch(e=>{const el=m.querySelector('#tiCust');if(el)el.innerHTML=`<div class="sub2" style="padding:10px 12px">${esc(e.message)}</div>`});
 }
+/* Rincian status pelanggan milik satu tim pada periode R (dari data WO Metabase) */
+async function teamCust(id,R){if(!S.admin)return '<div class="sub2" style="padding:10px 12px">Hanya untuk admin.</div>';
+  const ms=[];for(let d=new Date(R.a.slice(0,7)+'-01T00:00');ymd(d).slice(0,7)<=R.b.slice(0,7);d.setMonth(d.getMonth()+1))ms.push(ymd(d).slice(0,7));
+  for(const p of ms)if(!IWO.cache[p])IWO.cache[p]=await api('admin_wo',{pw:S.pw,periode:p});
+  const MP=woTimMap(S.admin.tims);const W=ms.flatMap(p=>IWO.cache[p]||[]).filter(w=>{const x=[w.nama_ikr,w.ikr_asli,w.nama_sales,w.sales_asli].some(k=>{const m=MP[String(k||'').trim().toUpperCase()];return m&&m.t.id===id});return x&&(!w.tanggal||w.tanggal>=R.a&&w.tanggal<=R.b)});
+  const U=[...new Map(W.map(w=>[String(w.id_wo).startsWith('CUST-')?'c'+w.id_pelanggan:w.id_wo,w])).values()];
+  const ORD=['Menunggu Jadwal Pasang','Penugasan IKR','Aktif','Isolir','Batal Instalasi','Dismantle'];const c={};U.forEach(w=>{const k=w.status_pelanggan?stPel(w)[0]:'Lainnya';c[k]=(c[k]||0)+1});
+  const keys=[...ORD,...Object.keys(c).filter(k=>!ORD.includes(k))];
+  return `<div class="ti-r tot"><span>Total customer</span><div><b>${nf(U.length)}</b></div></div>`+keys.map(k=>`<div class="ti-r"><span>${esc(k.toUpperCase())}</span><div><b>${nf(c[k]||0)}</b></div></div>`).join('')}
 
 /* ================== DAFTAR ================== */
 const memberHTML=i=>`<div class="member" id="mem-${i}"><h4><span class="memT">Anggota ${i}</span> ${i===1?pill('Lead','info'):pill('Tim','mute')}</h4>
@@ -2159,12 +2226,13 @@ function drawWO(){
   const hc=R.filter(w=>w.dihitung).length,no=R.length-hc,sla=R.filter(w=>/exceed/i.test(w.status_sla)).length,un=new Set(R.filter(w=>!w.m).map(w=>w.nama_ikr)).size;
   const dur=R.filter(w=>w.dihitung&&w.durasi!=null);const avg=dur.length?dur.reduce((a,w)=>a+(+w.durasi||0),0)/dur.length:null;
   const A=S.admin.ach;const recent=A.slice().sort((a,b)=>b.tanggal.localeCompare(a.tanggal)).slice(0,300);const nm=id=>{const t=S.admin.tims.find(x=>x.id===id);return t?aName(t):''};
-  $('#woBody').innerHTML=`<div class="kpis k5">
-    <div class="kpi hero"><div class="k">Total WO · ${esc(perLabel(IWO.per))}</div><div class="v">${nf(R.length)}</div><div class="d">${IWO.mitra?esc(IWO.mitra):'semua mitra'}</div></div>
-    <div class="kpi j-ikr"><div class="k"><span class="dot"></span>Dihitung HC</div><div class="v">${nf(hc)}</div><div class="d">${R.length?pct(hc/R.length):'–'} dari total WO</div></div>
-    <div class="kpi"><div class="k">Tidak dihitung</div><div class="v">${nf(no)}</div><div class="d">batal / belum selesai</div></div>
-    <div class="kpi"><div class="k">Exceeded SLA</div><div class="v">${nf(sla)}</div><div class="d">${R.length?pct(sla/R.length):'–'} · rata² durasi ${avg==null?'–':nf(avg,0)+' mnt'}</div></div>
-    <div class="kpi"><div class="k">Nama IKR belum terhubung</div><div class="v">${nf(un)}</div><div class="d">isi di Tracking → Edit → Nama IKR</div></div></div>
+  const jOf=w=>w.m?w.m.t.jenis:(w.ikr_asli||w.nama_ikr)&&!(w.sales_asli||w.nama_sales)?'IKR':(w.sales_asli||w.nama_sales)?'Sales':'';
+  const nS=R.filter(w=>jOf(w)==='Sales').length,nI=R.filter(w=>jOf(w)==='IKR').length,nA=R.filter(w=>stPel(w)[0]==='Aktif').length;
+  $('#woBody').innerHTML=`<div class="wo4">
+    <div class="wo4c c-all"><span>Total WO</span><b>${nf(R.length)}</b><small>${esc(perLabel(IWO.per))} · ${IWO.mitra?esc(IWO.mitra):'semua mitra'}</small></div>
+    <div class="wo4c c-sls"><span>Total WO Sales</span><b>${nf(nS)}</b><small>${R.length?pct(nS/R.length):'–'} dari total WO</small></div>
+    <div class="wo4c c-ikr"><span>Total WO IKR</span><b>${nf(nI)}</b><small>${R.length?pct(nI/R.length):'–'} dari total WO</small></div>
+    <div class="wo4c c-akt"><span>Total WO aktif</span><b>${nf(nA)}</b><small>pelanggan berstatus aktif</small></div></div>
    <div class="card" style="padding:0;margin-bottom:16px"><div style="padding:16px 18px 10px"><h2>Detail Pelanggan</h2><p class="sub" style="margin:0">${nf(P.length)} pelanggan${P.length>500?' · menampilkan 500 terbaru':''}</p></div>
    <div class="tbl-wrap" style="border:0;border-top:1px solid var(--line);max-height:620px;border-radius:0 0 12px 12px"><table><thead><tr><th>Nama Sales</th><th>Nama IKR</th><th>Nama Mitra</th><th>Stasiun</th><th>ID Pelanggan</th><th>Nama Pelanggan</th><th>Tanggal Daftar Pelanggan</th><th>Tanggal Aktivasi Pelanggan</th><th>Status Pelanggan</th><th>No Telepon Pelanggan</th><th>Alamat Pelanggan</th></tr></thead><tbody>
    ${P.slice(0,500).map(w=>`<tr><td>${esc(w.sales_asli||w.nama_sales||'–')}</td><td>${esc(w.ikr_asli||w.nama_ikr||'–')}</td><td>${esc(w.mitra_pelanggan||(w.m?w.m.t.mitra:w.partner)||'–')}</td><td>${esc(w.stasiun||'–')}</td><td class="mono">${esc(w.id_pelanggan||'–')}</td><td>${esc(w.nama_pelanggan||'–')}</td><td>${w.tgl_daftar?fmtD(String(w.tgl_daftar).slice(0,10)):'–'}</td><td>${w.tanggal&&w.status_pengerjaan!=='Belum aktivasi'?fmtD(w.tanggal):'–'}</td><td style="white-space:nowrap">${pill(...stPel(w))}</td><td class="mono">${esc(w.no_telp||'–')}</td><td style="min-width:240px">${esc(w.alamat||'–')}</td></tr>`).join('')||'<tr><td colspan="11" class="empty">Belum ada data untuk periode ini. Klik Tarik data Metabase di kanan atas.</td></tr>'}
