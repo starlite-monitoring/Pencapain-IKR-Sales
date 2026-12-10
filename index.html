@@ -448,6 +448,70 @@ body.formmode main{max-width:880px;margin:0 auto}body.formmode main:has(#v-porta
 
 tr.p-rej td{background:color-mix(in srgb,var(--bad) 5%,transparent)}
 .rank1 th.num,.rank1 td.num{text-align:right;white-space:nowrap}.rank1 tfoot td{border-top:2px solid var(--line);background:var(--surface-2,transparent)}
+
+/* ===================== LOGIN (split) ===================== */
+.auth{position:fixed;inset:0;z-index:40;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(400px,1fr);background:#fff;color:#0f172a}
+.auth-hero{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:44px 56px;color:#fff;
+  background:#0b3d91 linear-gradient(160deg,#0a2f73 0%,#0d47a8 55%,#1565d8 100%)}
+.auth-hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background:repeating-radial-gradient(circle at 115% 110%,transparent 0 58px,rgba(255,255,255,.07) 59px 60px)}
+.auth-hero>*{position:relative}
+.auth-brand{display:flex;align-items:center;gap:14px}.auth-brand img.s{height:46px}.auth-brand img.t{height:20px}.auth-brand .sep{width:1px;height:30px;background:rgba(255,255,255,.35)}
+.auth-copy{max-width:520px}
+.auth-kicker{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#bcd4ff;margin-bottom:16px}
+.auth-copy h1{font-size:46px;line-height:1.08;letter-spacing:-.025em;margin:0 0 18px;font-weight:800;color:#fff}
+.auth-copy p{font-size:16px;line-height:1.6;color:#d4e2fb;margin:0;max-width:440px}
+.auth-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:#c5d7f7;border-top:1px solid rgba(255,255,255,.16);padding-top:18px}
+.auth-foot b{color:#fff;font-weight:700}.auth-foot img{height:16px;opacity:.9}
+.auth-side{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 32px;position:relative;background:#fff}
+.auth-form{width:100%;max-width:340px}
+.auth-mark img{height:54px;display:block;margin:0 0 34px -4px}
+.auth-form h2{font-size:26px;letter-spacing:-.02em;margin:0 0 6px;color:#0f172a}
+.auth-sub{font-size:13px;color:#64748b;margin:0 0 28px;line-height:1.5}
+.auth-f{display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:18px}
+.auth-f input{display:block;width:100%;margin-top:6px;border:0;border-bottom:1.5px solid #dbe1ea;border-radius:0;padding:9px 2px;font:inherit;font-size:14.5px;font-weight:500;color:#0f172a;background:transparent;outline:none;transition:border-color .15s}
+.auth-f input:focus{border-bottom-color:#0d47a8}
+.auth-f input::placeholder{color:#a3adbb;font-weight:400}
+.auth-btn{width:100%;margin-top:10px;padding:12px 16px;border:0;border-radius:8px;background:#0f172a;color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:background .15s}
+.auth-btn:hover{background:#0d47a8}
+.auth-msg{min-height:18px;margin-top:12px;font-size:12.5px;color:#64748b;text-align:center}.auth-msg.bad{color:#c42b2b}
+.auth-alt{margin:18px 0 0;font-size:13px;color:#64748b;text-align:center}.auth-alt a{color:#0d47a8;font-weight:600}
+.auth-copy-r{position:absolute;bottom:22px;font-size:11.5px;color:#94a3b8}
+html[data-theme=dark] .auth,html[data-theme=dark] .auth-side{background:#111827}
+html[data-theme=dark] .auth-form h2,html[data-theme=dark] .auth-f input{color:#f1f5f9}
+html[data-theme=dark] .auth-f{color:#cbd5e1}html[data-theme=dark] .auth-f input{border-bottom-color:#334155}
+html[data-theme=dark] .auth-btn{background:#2563eb}
+@media (max-width:860px){.auth{grid-template-columns:1fr;overflow:auto}.auth-hero{padding:28px 24px;min-height:auto;gap:28px}.auth-copy h1{font-size:30px}.auth-foot{display:none}.auth-side{padding:32px 24px 60px}}
+
+/* ===================== PENYEGARAN TAMPILAN ===================== */
+:root{--bg:#f4f5f7;--surface:#ffffff;--surface-2:#f7f8fa;--line:#e5e7eb;--line-2:#d1d5db;--text:#111827;--text-2:#4b5563;--muted:#6b7280;--r:10px;--shadow:none;
+  --side:#0b2447;--side-2:#12305c;--side-text:#c7d3e6;--side-muted:#7d91b2}
+html,body{letter-spacing:-.003em}
+h1{letter-spacing:-.02em}h2{letter-spacing:-.01em}
+.side a.on{background:rgba(255,255,255,.08);box-shadow:inset 3px 0 0 #4a9df0;color:#fff}
+.card,.kpi,.trk-g,.flowbar{box-shadow:none!important}
+.card{border-radius:10px}
+.trk-g .trk-h{background:var(--surface)!important}
+.trk-g.open .trk-h{border-bottom:1px solid var(--line)}
+.vtabs{border-radius:10px}.vtabs a.on{background:#0b2447}
+th{font-size:11px;letter-spacing:.05em;color:var(--muted)}
+.btn{border-radius:8px}
+.chip{border-radius:8px}
+/* header tools kanan atas */
+.ph-tools{display:flex;gap:8px;align-items:center}
+.dd{position:relative}.dd-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:170px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:4px;box-shadow:0 8px 24px rgba(15,23,42,.12)}
+.dd-menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:6px;font:inherit;font-size:13px;color:var(--text);cursor:pointer}.dd-menu button:hover{background:var(--surface-2)}
+/* filter bar akun mitra */
+.filterbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.filterbar input{width:260px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:600;color:var(--text-2);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}.seg button.on{background:#0b2447;color:#fff}
+#akCnt{margin-left:auto}
+.auth-brand img.s{filter:brightness(0) invert(1)}
+.kpi{background:var(--surface)!important;border:1px solid var(--line)!important;border-top:1px solid var(--line)!important;border-radius:10px}
+.kpi .v{color:var(--text)!important}
+thead th{background:var(--surface-2)!important}
 </style>
 </head>
 <body>
@@ -516,31 +580,48 @@ tr.p-rej td{background:color-mix(in srgb,var(--bad) 5%,transparent)}
 
   <!-- ============ LOGIN ============ -->
   <section id="v-panduan" class="view hidden"><div id="panduanBody"></div></section>
-  <section id="v-mlogin" class="view hidden">
-    <div class="login-bg"><img data-logo="star" alt=""></div>
-    <div class="login-wrap"><form class="login-card" id="fMLogin" autocomplete="on">
-      <img class="logo-full" data-logo="full" alt="STARLITE"><div class="pw">bersama <img data-logo="weave" alt="weave"></div>
-      <div style="text-align:center;font-weight:800;font-size:16px;margin-bottom:2px">Portal Mitra</div><div class="sub2" style="text-align:center;margin-bottom:18px">Monitoring tim IKR &amp; Sales · pendaftaran tim · pengajuan tagihan</div>
-      <label class="f" style="margin-bottom:12px">Username<input name="username" id="mlUser" autocomplete="username" autocapitalize="none" required></label>
-      <label class="f">Password<input type="password" name="pw" id="mlPw" autocomplete="current-password" required></label>
-      <div style="height:16px"></div>
-      <button class="btn pri" type="submit" style="width:100%;justify-content:center;padding:11px">Masuk</button>
-      <div class="sub2" id="mlMsg" style="margin-top:10px;text-align:center;color:var(--bad)"></div>
-      <p class="sub2" style="margin:16px 0 0;text-align:center">Username &amp; password diberikan oleh Vendor Management Starlite.<br><a href="#panduan">📖 Lihat panduan penggunaan</a></p>
-    </form></div>
-  </section>
-  <section id="v-login" class="view hidden">
-    <div class="login-bg"><img data-logo="star" alt=""></div>
-    <div class="login-wrap"><form class="login-card" id="fLoginPage">
-      <img class="logo-full" data-logo="full" alt="STARLITE"><div class="pw">bersama <img data-logo="weave" alt="weave"></div><div style="text-align:center;font-weight:800;font-size:16px;margin-bottom:2px">Mitra Center</div><div class="sub2" style="text-align:center;margin-bottom:18px">Dashboard admin IKR & Sales</div>
-      <label class="f" id="lEmailWrap" style="margin-bottom:12px">Email admin<input type="email" name="email" id="lEmail" autocomplete="username"></label>
-      <label class="f">Password<input type="password" name="pw" id="lPw" required autocomplete="current-password"></label>
-      <div style="height:16px"></div>
-      <button class="btn pri" type="submit" style="width:100%;justify-content:center;padding:11px">Masuk</button>
-      <div class="sub2" id="loginMsg" style="margin-top:10px;text-align:center"></div>
-      <p class="sub2" style="margin:16px 0 0;text-align:center">Mitra? Masuk lewat <a href="#mitra">Portal Mitra</a>.</p>
-    </form></div>
-  </section>
+  <section id="v-mlogin" class="view hidden"><div class="auth">
+    <div class="auth-hero">
+      <div class="auth-brand"><img class="s" data-logo="star" alt=""><span class="sep"></span><img class="t" data-logo="textw" alt="STARLITE"></div>
+      <div class="auth-copy">
+        <div class="auth-kicker">Program Subsidi Tier 1</div>
+        <h1>Portal Mitra<br>Subsidi Sales &amp; IKR</h1>
+        <p>Daftarkan tim, pantau status akun dan aktivasi, serta ajukan tagihan subsidi.</p>
+      </div>
+      <div class="auth-foot"><span>Dibuat oleh <b>Tim Vendor Management</b> · Starlite</span><img data-logo="weavew" alt="weave"></div>
+    </div>
+    <div class="auth-side"><form class="auth-form" id="fMLogin" autocomplete="on">
+      <div class="auth-mark"><img data-logo="full" alt="STARLITE"></div>
+      <h2>Masuk portal mitra</h2>
+      <p class="auth-sub">Username &amp; password diberikan oleh Tim Vendor Management Starlite.</p>
+      <label class="auth-f">Username<input name="username" id="mlUser" autocomplete="username" autocapitalize="none" required placeholder="username mitra"></label>
+      <label class="auth-f">Password<input type="password" name="pw" id="mlPw" autocomplete="current-password" required placeholder="••••••••"></label>
+      <button class="auth-btn" type="submit">Masuk</button>
+      <div class="auth-msg bad" id="mlMsg"></div>
+      <p class="auth-alt"><a href="#panduan">Lihat panduan penggunaan</a></p>
+    </form><div class="auth-copy-r">© Starlite · Vendor Management</div></div>
+  </div></section>
+  <section id="v-login" class="view hidden"><div class="auth">
+    <div class="auth-hero">
+      <div class="auth-brand"><img class="s" data-logo="star" alt=""><span class="sep"></span><img class="t" data-logo="textw" alt="STARLITE"></div>
+      <div class="auth-copy">
+        <div class="auth-kicker">Program Subsidi Tier 1</div>
+        <h1>Dashboard Subsidi<br>Sales &amp; IKR</h1>
+        <p>Pantau pendaftaran tim mitra, pencapaian aktivasi harian, dan pembayaran subsidi dalam satu tempat.</p>
+      </div>
+      <div class="auth-foot"><span>Dibuat oleh <b>Tim Vendor Management</b> · Starlite</span><img data-logo="weavew" alt="weave"></div>
+    </div>
+    <div class="auth-side"><form class="auth-form" id="fLoginPage">
+      <div class="auth-mark"><img data-logo="full" alt="STARLITE"></div>
+      <h2>Masuk</h2>
+      <p class="auth-sub">Gunakan akun admin yang diberikan Tim Vendor Management.</p>
+      <label class="auth-f" id="lEmailWrap">Username<input type="email" name="email" id="lEmail" autocomplete="username" placeholder="nama@starlite.co.id"></label>
+      <label class="auth-f">Password<input type="password" name="pw" id="lPw" required autocomplete="current-password" placeholder="••••••••"></label>
+      <button class="auth-btn" type="submit">Masuk</button>
+      <div class="auth-msg" id="loginMsg"></div>
+      <p class="auth-alt">Mitra? Masuk lewat <a href="#mitra">Portal Mitra</a></p>
+    </form><div class="auth-copy-r">© Starlite · Vendor Management</div></div>
+  </div></section>
 
   <!-- ============ DAFTAR ============ -->
   <section id="v-daftar" class="view hidden">
@@ -643,7 +724,7 @@ tr.p-rej td{background:color-mix(in srgb,var(--bad) 5%,transparent)}
 
   <!-- ============ INPUT PENCAPAIAN (admin) ============ -->
   <section id="v-input" class="view hidden">
-    <div class="ph"><div><h1>Detail Pelanggan Aktivasi</h1><p>Upload Excel "detail instalasi WO" dari Metabase — sistem membaca tiap WO, menghitung HC per teknisi per hari, dan mencocokkan ke tim lewat Nama IKR / IKR ID</p></div></div>
+    <div class="ph"><div><h1>Detail Pelanggan Aktivasi</h1><p>Data pelanggan per sales &amp; IKR dari database Metabase</p></div><div class="sp"></div><div class="ph-tools"><button type="button" class="btn sm" id="woPull" title="Tarik data terbaru dari database Metabase">⟳ Tarik data Metabase</button><div class="dd"><button type="button" class="btn sm" id="woDl">⬇ Download ▾</button><div class="dd-menu hidden" id="woDlMenu"><button type="button" data-dl="xlsx">Excel (.xlsx)</button><button type="button" data-dl="csv">CSV (.csv)</button></div></div></div></div>
     <div id="iBody"></div>
   </section>
 
@@ -1009,7 +1090,7 @@ function regInbox(inTrk){if(!S.admin)return '';
   const nNew=L.filter(t=>t.status==='Daftar').length,today=ymd(new Date()),nToday=S.admin.tims.filter(t=>String(t.created_at||'').slice(0,10)===today).length;
   const ago2=d=>{const h=Math.floor((Date.now()-new Date(d))/36e5);return h<1?'baru saja':h<24?h+' jam lalu':Math.floor(h/24)+' hari lalu'};
   return `<div class="card" style="padding:0;margin-bottom:22px;${nNew?'border-color:var(--warn)':''}"><div style="padding:16px 18px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-    <div style="flex:1;min-width:240px"><h2 style="margin:0">📥 Pendaftaran masuk dari mitra ${nNew?pill(nNew+' baru','warn'):''}</h2>
+    <div style="flex:1;min-width:240px"><h2 style="margin:0">Pendaftaran masuk dari mitra ${nNew?pill(nNew+' baru','warn'):''}</h2>
     <p class="sub" style="margin:2px 0 0">${L.length?`${nNew} menunggu verifikasi · ${L.length-nNew} sedang diverifikasi · ${nToday} masuk hari ini`:'Belum ada pendaftaran yang menunggu. Isian mitra dari link pendaftaran akan muncul di sini.'}</p></div>
     ${inTrk?'':'<a class="btn sm" href="#tracking">Lihat semua di Tracking →</a>'}</div>
     ${L.length?`<div class="tbl-wrap" style="border:0;border-top:1px solid var(--line);border-radius:0 0 12px 12px"><table><thead><tr><th>Masuk</th><th>Mitra</th><th>Tim</th><th>Jenis</th><th>Anggota · HP</th><th>Stasiun · wilayah</th><th>Status</th><th></th></tr></thead><tbody>
@@ -1613,15 +1694,20 @@ const slugU=m=>String(m||'').toLowerCase().replace(/^(pt|cv)\.?\s+/,'').replace(
 const genPw=()=>{const ch='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';return Array.from({length:10},()=>ch[Math.floor(Math.random()*ch.length)]).join('')};
 const mitraUrl=()=>location.href.split('#')[0]+'#mitra';
 const loginInfo=(m,u,pw)=>`Portal Mitra Starlite — ${m}\nLink: ${mitraUrl()}\nUsername: ${u}\nPassword: ${pw||'(password yang sudah diberikan sebelumnya)'}\n\nDari portal ini Bapak/Ibu bisa memantau performa tim, mendaftarkan tim baru (tombol + di kanan atas) dan mengajukan tagihan. Mohon username & password tidak dibagikan ke pihak lain.`;
+const AKF={q:'',st:'',tim:''};
 function renderAkses(){
   const A=S.admin.akses||[];const ml=[...new Set([...mitraAll(),...S.admin.tims.map(t=>t.mitra)])];
   const aOf=m=>A.find(x=>x.mitra===m)||{};const missing=ml.filter(m=>!aOf(m).token);
-  $('#aksesBody').innerHTML=(DEMO?`<div class="alert" style="margin-bottom:14px;font-size:14px;line-height:1.6"><div><b>⚠ Website ini belum tersambung ke database Supabase.</b> Link mitra belum bisa dibuat — data di halaman ini tidak tersimpan dan link apa pun tidak akan bisa dibuka mitra.<br>Isi <span class="mono">SUPABASE_URL</span> &amp; <span class="mono">SUPABASE_ANON_KEY</span> di baris 19–20 <span class="mono">index.html</span>, upload ulang ke GitHub, lalu buka halaman ini lagi untuk membuat link asli.</div></div>`:'')+`<div class="card" style="margin-bottom:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:280px"><b>🔗 Link langsung per mitra — tanpa username &amp; password</b>
+  $('#aksesBody').innerHTML=(DEMO?`<div class="alert" style="margin-bottom:14px;font-size:14px;line-height:1.6"><div><b>⚠ Website ini belum tersambung ke database Supabase.</b> Link mitra belum bisa dibuat — data di halaman ini tidak tersimpan dan link apa pun tidak akan bisa dibuka mitra.<br>Isi <span class="mono">SUPABASE_URL</span> &amp; <span class="mono">SUPABASE_ANON_KEY</span> di baris 19–20 <span class="mono">index.html</span>, upload ulang ke GitHub, lalu buka halaman ini lagi untuk membuat link asli.</div></div>`:'')+`<div class="card" style="margin-bottom:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:280px"><b>Link langsung per mitra · tanpa username &amp; password</b>
      <div class="sub2" style="margin-top:6px">Setiap mitra punya link sendiri. Mitra cukup klik link → portal langsung terbuka dan hanya menampilkan tim miliknya. Kirim lewat <b>📋 Salin edaran</b>. Bila link bocor, klik <b>↻ Ganti link</b> — link lama langsung tidak berlaku.</div></div>
      <div style="display:flex;gap:8px;flex-wrap:wrap">${missing.length&&!DEMO?`<button class="btn pri" id="mkAllLink">Buat link untuk ${missing.length} mitra</button>`:''}<button class="btn" id="cpAllLink">Salin semua link</button><a class="btn" href="#panduan" target="_blank" rel="noopener">📖 Panduan ↗</a></div></div>
-  <div class="card" style="padding:0"><div class="tbl-wrap" style="border:0"><table><thead><tr><th>Mitra</th><th class="num">Tim</th><th>Link langsung</th><th>Status</th><th></th></tr></thead><tbody>
+  <div class="filterbar"><input id="akQ" placeholder="Cari nama mitra…" value="${esc(AKF.q)}">
+    <div class="seg" id="akSt">${[['','Semua status'],['aktif','Aktif'],['non','Nonaktif'],['none','Belum ada link']].map(([v,l])=>`<button type="button" data-v="${v}" class="${AKF.st===v?'on':''}">${l}</button>`).join('')}</div>
+    <div class="seg" id="akTim">${[['','Semua'],['ada','Punya tim'],['kosong','Belum ada tim']].map(([v,l])=>`<button type="button" data-v="${v}" class="${AKF.tim===v?'on':''}">${l}</button>`).join('')}</div>
+    <span class="sub2" id="akCnt"></span></div>
+  <div class="card" style="padding:0"><div class="tbl-wrap" style="border:0"><table id="akTbl"><thead><tr><th>Mitra</th><th class="num">Tim</th><th>Link langsung</th><th>Status</th><th></th></tr></thead><tbody>
   ${ml.map((m,k)=>{const a=aOf(m);const n=S.admin.tims.filter(t=>t.mitra===m).length;
-    return `<tr><td style="min-width:200px"><b>${esc(m)}</b></td><td class="num">${n}</td>
+    return `<tr data-ak="${esc(m.toLowerCase())}" data-st="${a.token?(a.aktif?'aktif':'non'):'none'}" data-n="${n}"><td style="min-width:200px"><b>${esc(m)}</b></td><td class="num">${n}</td>
      <td style="max-width:360px">${DEMO?'<span class="sub2">Tersedia setelah tersambung database</span>':a.token?`<div class="lnk mono" style="font-size:12px;word-break:break-all">${esc(portalLink(a.token))}</div>`:'<span class="sub2">Belum dibuat</span>'}</td>
      <td>${DEMO?pill('Belum tersambung','warn'):a.token?(a.aktif?pill('Aktif','good'):pill('Nonaktif','mute')):pill('Belum ada link','mute')}</td>
      <td><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:420px;margin-left:auto">${DEMO?'':a.token?`<button class="btn sm pri" data-ed="${k}" style="background:var(--good);border-color:var(--good)">📋 Salin edaran</button><button class="btn sm pri" data-cl="${k}">🔗 Salin link</button><a class="btn sm" href="#m-${esc(a.token)}" target="_blank" rel="noopener">👁 Buka</a><button class="btn sm" data-rl="${k}">↻ Ganti link</button><button class="btn sm" data-tg="${k}">${a.aktif?'Nonaktifkan':'Aktifkan'}</button>`
@@ -1635,6 +1721,11 @@ function renderAkses(){
      <td><div style="display:flex;gap:6px;align-items:center"><input data-p="${k}" value="${esc(LASTPW[m]||'')}" placeholder="${has?'•••••• tersimpan (isi untuk ganti)':'belum ada'}" style="width:190px" class="mono"><button class="btn sm" data-gen="${k}" title="Buat password acak">🎲</button></div></td>
      <td><div style="display:flex;gap:6px;justify-content:flex-end"><button class="btn sm" data-sv="${k}">${has?'Simpan':'Buat login'}</button>${has?`<button class="btn sm" data-ci="${k}">Salin info login</button>`:''}</div></td></tr>`}).join('')}
    </tbody></table></div></details>`;
+  const akApply=()=>{const q=AKF.q.trim().toLowerCase();let n=0;$$('#akTbl tbody tr[data-ak]').forEach(tr=>{const ok=(!q||tr.dataset.ak.includes(q))&&(!AKF.st||tr.dataset.st===AKF.st)&&(!AKF.tim||(AKF.tim==='ada'?+tr.dataset.n>0:+tr.dataset.n===0));tr.style.display=ok?'':'none';if(ok)n++});
+    $('#akCnt').textContent=`${n} dari ${ml.length} mitra`};
+  $('#akQ').oninput=e=>{AKF.q=e.target.value;akApply()};
+  [['#akSt','st'],['#akTim','tim']].forEach(([id,k])=>$$(id+' button').forEach(b=>b.onclick=()=>{AKF[k]=b.dataset.v;$$(id+' button').forEach(x=>x.classList.toggle('on',x===b));akApply()}));
+  akApply();
   const rowOf=k=>({m:ml[k],a:aOf(ml[k]),u:($(`#aksesBody [data-u="${k}"]`)?.value||'').trim().toLowerCase(),p:$(`#aksesBody [data-p="${k}"]`)?.value||''});
   const setTok=async(m,aktif)=>api('admin_akses_save',{pw:S.pw,row:{mitra:m,token:genToken(),aktif}});
   $$('#aksesBody [data-mk]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await setTok(ml[b.dataset.mk],true);toast('Link dibuat — klik 📋 Salin edaran lalu kirim ke mitra');await refreshAll()}catch(e){toast(e.message,true);b.disabled=false}});
@@ -2025,28 +2116,34 @@ async function renderInput(){
   $('#iBody').innerHTML=`<div class="card" style="margin-bottom:16px"><div class="ctl" style="flex-wrap:wrap;gap:10px;align-items:flex-end">
      <label class="f">Periode<select id="woPer">${months.map(([v,l],i)=>`<option value="${v}" ${v===per?'selected':''}>${l}${i===0?' (berjalan)':''}</option>`).join('')}</select></label>
      <label class="f">Mitra<select id="woMit"><option value="">Semua mitra</option>${ml.map(m=>`<option ${m===IWO.mitra?'selected':''}>${esc(m)}</option>`).join('')}</select></label>
-     <div class="chips" id="woSt">${[['','Semua'],['hc','Dihitung HC'],['no','Tidak dihitung'],['sla','Exceeded SLA'],['un','Belum terhubung']].map(([v,l])=>`<span class="chip ${IWO.st===v?'on':''}" data-st="${v}">${l}</span>`).join('')}</div>
-     <input id="woQ" placeholder="Cari ID WO / IKR / sales / pelanggan" value="${esc(IWO.q)}" style="width:220px">
-     <div class="sp" style="flex:1"></div>
-     <button type="button" class="btn pri" id="woPull">⟳ Tarik dari database</button>
-     <label class="btn pri">⬆ Upload Excel Detail WO<input type="file" id="woFile" hidden accept=".xlsx,.xls,.csv"></label></div>
-     <p class="sub2" style="margin:10px 0 0">Format: export Metabase <b>detail instalasi WO</b> (kolom ID Work Order, Status Pengerjaan, Nama IKR, Tanggal Kunjungan Selesai, …). Upload ulang file yang sama/terbaru aman — WO dengan ID sama diperbarui, tidak dobel. <b>Tarik dari database</b> menghitung HC untuk akun IKR &amp; Sales aktif; jangan dicampur dengan upload Excel pada periode yang sama (HC bisa dobel).</p></div>
+     <input id="woQ" placeholder="Cari ID WO / IKR / sales / pelanggan" value="${esc(IWO.q)}" style="width:260px"></div></div>
    <div id="woBody"><div class="loading">Memuat detail WO…</div></div>`;
   $('#woPer').onchange=e=>{IWO.per=e.target.value;renderInput()};$('#woMit').onchange=e=>{IWO.mitra=e.target.value;drawWO()};
-  $$('#woSt [data-st]').forEach(x=>x.onclick=()=>{IWO.st=x.dataset.st;$$('#woSt .chip').forEach(y=>y.classList.toggle('on',y===x));drawWO()});
+  IWO.st='';
   $('#woQ').oninput=e=>{IWO.q=e.target.value;drawWO()};
+  woTools();
   $('#woPull').onclick=async e=>{const bt=e.currentTarget;bt.disabled=true;
     try{if(DEMO)throw new Error('Tarik database tidak tersedia di mode demo');toast('Menarik data dari database…');
       const r=await api('admin_wo_tarik',{pw:S.pw,periode:IWO.per});IWO.cache={};
       toast(r.akun?`${nf(r.pelanggan)} data aktivasi ditarik · ${nf(r.akun)} ID akun aktif`:'Belum ada ID akun pada tim berstatus Aktif',!r.akun);
       await refreshAll()}catch(err){toast(err.message,true)}finally{bt.disabled=false}};
-  $('#woFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const lb=e.target.parentElement;lb.classList.add('dis');
-    try{toast('Membaca file…');const rows=await parseWO(f);if(!rows.length)throw new Error('Tidak ada baris WO di file');toast('Menyimpan '+nf(rows.length)+' WO…');
-      const r=await api('admin_wo_upload',{pw:S.pw,rows});IWO.cache={};const hc=rows.filter(x=>x.dihitung).length;
-      toast(`${nf(rows.length)} WO tersimpan · ${nf(hc)} dihitung HC · rekap ${fmtD(r.from)} – ${fmtD(r.to)}`);
-      const mx=rows.map(x=>x.tanggal).filter(Boolean).sort().pop();if(mx)IWO.per=mx.slice(0,7);await refreshAll()}catch(err){toast(err.message,true);lb.classList.remove('dis')}};
   try{if(!IWO.cache[per])IWO.cache[per]=await api('admin_wo',{pw:S.pw,periode:per});if(IWO.per===per)drawWO()}catch(e){$('#woBody').innerHTML=`<div class="card empty">${esc(e.message)}</div>`}
 }
+/* Menu Download & pasang tombol di header halaman */
+function woTools(){const b=$('#woDl'),m=$('#woDlMenu');if(!b||b.dataset.ok)return;b.dataset.ok=1;
+  b.onclick=e=>{e.stopPropagation();m.classList.toggle('hidden')};document.addEventListener('click',()=>m.classList.add('hidden'));
+  m.querySelectorAll('[data-dl]').forEach(x=>x.onclick=()=>{m.classList.add('hidden');woDownload(x.dataset.dl)})}
+async function woDownload(kind){const P=IWO.rows||[];if(!P.length){toast('Belum ada data untuk diunduh',true);return}
+  if(kind==='xlsx'){try{await loadXLSX()}catch(e){toast('Excel gagal dimuat, diunduh sebagai CSV',true)}}
+  const H=['Nama Sales','Nama IKR','Nama Mitra','Stasiun','ID Pelanggan','Nama Pelanggan','Tanggal Daftar','Tanggal Aktivasi','Status Pelanggan','No Telepon','Alamat'];
+  const rows=P.map(w=>[w.sales_asli||w.nama_sales||'',w.ikr_asli||w.nama_ikr||'',w.mitra_pelanggan||(w.m?w.m.t.mitra:w.partner)||'',w.stasiun||'',w.id_pelanggan||'',w.nama_pelanggan||'',
+    w.tgl_daftar?String(w.tgl_daftar).slice(0,10):'',w.tanggal&&w.status_pengerjaan!=='Belum aktivasi'?w.tanggal:'',stPel(w)[0],w.no_telp||'',w.alamat||'']);
+  const fn=`Detail-Pelanggan-${IWO.per}${IWO.mitra?'-'+IWO.mitra.replace(/\s+/g,'_'):''}`;
+  const save=(blob,ext)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn+'.'+ext;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};
+  if(kind==='xlsx'&&window.XLSX){const ws=XLSX.utils.aoa_to_sheet([H,...rows]);ws['!cols']=H.map((h,i)=>({wch:i===10?48:i===5?28:18}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Detail Pelanggan');
+    save(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'xlsx')}
+  else{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';save(new Blob(['﻿'+[H,...rows].map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),'csv')}
+  toast(nf(P.length)+' baris diunduh')}
 /* Status pelanggan dari database → label. Menunggu Pasang dibagi dua: sudah / belum ada IKR. */
 function stPel(w){const s=String(w.status_pelanggan||'').trim().toLowerCase();
   if(s==='waiting-for-installation')return w.ikr_asli?['Penugasan IKR','warn']:['Menunggu Jadwal Pasang','warn'];
@@ -2057,7 +2154,7 @@ function drawWO(){
   const L=R.filter(w=>IWO.st==='hc'?w.dihitung:IWO.st==='no'?!w.dihitung:IWO.st==='sla'?/exceed/i.test(w.status_sla):IWO.st==='un'?!w.m:true)
     .filter(w=>!q||[w.id_wo,w.nama_ikr,w.nama_sales,w.id_pelanggan,w.nama_pelanggan,w.stasiun,w.m?aName(w.m.t):''].join(' ').toLowerCase().includes(q))
     .sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal))||String(a.nama_ikr).localeCompare(String(b.nama_ikr)));
-  const P=[...new Map(L.map(w=>[String(w.id_wo).startsWith('CUST-')?'c'+w.id_pelanggan:w.id_wo,w])).values()];
+  const P=[...new Map(L.map(w=>[String(w.id_wo).startsWith('CUST-')?'c'+w.id_pelanggan:w.id_wo,w])).values()];IWO.rows=P;
   const hc=R.filter(w=>w.dihitung).length,no=R.length-hc,sla=R.filter(w=>/exceed/i.test(w.status_sla)).length,un=new Set(R.filter(w=>!w.m).map(w=>w.nama_ikr)).size;
   const dur=R.filter(w=>w.dihitung&&w.durasi!=null);const avg=dur.length?dur.reduce((a,w)=>a+(+w.durasi||0),0)/dur.length:null;
   const A=S.admin.ach;const recent=A.slice().sort((a,b)=>b.tanggal.localeCompare(a.tanggal)).slice(0,300);const nm=id=>{const t=S.admin.tims.find(x=>x.id===id);return t?aName(t):''};
@@ -2069,7 +2166,7 @@ function drawWO(){
     <div class="kpi"><div class="k">Nama IKR belum terhubung</div><div class="v">${nf(un)}</div><div class="d">isi di Tracking → Edit → Nama IKR</div></div></div>
    <div class="card" style="padding:0;margin-bottom:16px"><div style="padding:16px 18px 10px"><h2>Detail Pelanggan</h2><p class="sub" style="margin:0">${nf(P.length)} pelanggan${P.length>500?' · menampilkan 500 terbaru':''}</p></div>
    <div class="tbl-wrap" style="border:0;border-top:1px solid var(--line);max-height:620px;border-radius:0 0 12px 12px"><table><thead><tr><th>Nama Sales</th><th>Nama IKR</th><th>Nama Mitra</th><th>Stasiun</th><th>ID Pelanggan</th><th>Nama Pelanggan</th><th>Tanggal Daftar Pelanggan</th><th>Tanggal Aktivasi Pelanggan</th><th>Status Pelanggan</th><th>No Telepon Pelanggan</th><th>Alamat Pelanggan</th></tr></thead><tbody>
-   ${P.slice(0,500).map(w=>`<tr><td>${esc(w.sales_asli||w.nama_sales||'–')}</td><td>${esc(w.ikr_asli||w.nama_ikr||'–')}</td><td>${esc(w.mitra_pelanggan||(w.m?w.m.t.mitra:w.partner)||'–')}</td><td>${esc(w.stasiun||'–')}</td><td class="mono">${esc(w.id_pelanggan||'–')}</td><td>${esc(w.nama_pelanggan||'–')}</td><td>${w.tgl_daftar?fmtD(String(w.tgl_daftar).slice(0,10)):'–'}</td><td>${w.tanggal&&w.status_pengerjaan!=='Belum aktivasi'?fmtD(w.tanggal):'–'}</td><td style="white-space:nowrap">${pill(...stPel(w))}</td><td class="mono">${esc(w.no_telp||'–')}</td><td style="min-width:240px">${esc(w.alamat||'–')}</td></tr>`).join('')||'<tr><td colspan="11" class="empty">Belum ada data untuk periode ini. Klik Tarik dari database di atas.</td></tr>'}
+   ${P.slice(0,500).map(w=>`<tr><td>${esc(w.sales_asli||w.nama_sales||'–')}</td><td>${esc(w.ikr_asli||w.nama_ikr||'–')}</td><td>${esc(w.mitra_pelanggan||(w.m?w.m.t.mitra:w.partner)||'–')}</td><td>${esc(w.stasiun||'–')}</td><td class="mono">${esc(w.id_pelanggan||'–')}</td><td>${esc(w.nama_pelanggan||'–')}</td><td>${w.tgl_daftar?fmtD(String(w.tgl_daftar).slice(0,10)):'–'}</td><td>${w.tanggal&&w.status_pengerjaan!=='Belum aktivasi'?fmtD(w.tanggal):'–'}</td><td style="white-space:nowrap">${pill(...stPel(w))}</td><td class="mono">${esc(w.no_telp||'–')}</td><td style="min-width:240px">${esc(w.alamat||'–')}</td></tr>`).join('')||'<tr><td colspan="11" class="empty">Belum ada data untuk periode ini. Klik Tarik data Metabase di kanan atas.</td></tr>'}
    </tbody></table></div></div>
    <details class="card"><summary style="cursor:pointer;font-weight:700">Rekap HC harian per ID (semua sumber, termasuk Sales) · ${nf(A.length)} baris</summary>
    <div class="tbl-wrap" style="margin-top:10px;max-height:420px"><table><thead><tr><th>Tanggal</th><th>ID akun / Nama IKR</th><th>Tim</th><th class="num">Jumlah</th><th>Sumber</th><th></th></tr></thead><tbody>
