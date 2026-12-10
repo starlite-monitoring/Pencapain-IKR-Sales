@@ -545,13 +545,6 @@ html[data-theme=dark] .ti-stats>div{background:var(--surface-2);border-color:var
 .ti-tbl .ti-r{padding:7px 12px;border-top:1px solid var(--line);grid-template-columns:minmax(0,1fr) auto;font-size:12px}
 .ti-tbl .ti-r>div{text-align:right}.ti-tbl .ti-r.tot{background:var(--accent-soft)}
 
-/* Sidebar biru Starlite */
-aside.side{background:linear-gradient(180deg,#0f5fcc 0%,#0b4cab 45%,#083d8f 100%)!important;--side-text:#e8f1ff;--side-muted:#a9c6ef}
-.app{background:linear-gradient(90deg,#083d8f 236px,transparent 236px)}
-aside.side a:hover{background:rgba(255,255,255,.12)!important}
-aside.side a.on{background:rgba(255,255,255,.2)!important;box-shadow:inset 3px 0 0 #fff!important;color:#fff}
-aside.side .foot button{background:rgba(255,255,255,.14)!important;color:#fff}
-html[data-theme=dark] aside.side{background:linear-gradient(180deg,#0a3f8a,#062a5e)!important}
 /* lama kerja */
 .lama{display:inline-block;font-size:11.5px;font-weight:600;color:#1a62c9;background:#eaf2fe;border-radius:999px;padding:1px 8px;margin-top:2px}
 html[data-theme=dark] .lama{background:rgba(26,98,201,.25);color:#9cc4ff}
@@ -582,7 +575,8 @@ html[data-theme=dark] .lama{background:rgba(26,98,201,.25);color:#9cc4ff}
   <a href="#input" data-v="input" data-g="input"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.4 3.4 0 0 1 0 6.8"/><path d="M18.2 14.8c1.7.8 2.8 2.6 3.3 5.2"/></svg><span class="lbl">Detail Pelanggan Aktivasi</span><span class="sl">Pelanggan</span><span id="nUnm"></span></a>
   <h6>SUPERADMIN</h6>
   <a href="#akses" data-v="akses" data-g="akses"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3"/><path d="M16.5 6.5 19 9"/><path d="M14.5 8.5 16.5 10.5"/></svg><span class="lbl">Akun Mitra</span><span class="sl">Akun</span></a>
-  <a href="#setting" data-v="setting" data-g="setting,admins"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Pengaturan</span><span class="sl">Atur</span></a>
+  <a href="#admins" data-v="admins" data-g="admins"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span class="lbl">Pengguna Admin</span><span class="sl">Admin</span></a>
+  <a href="#setting" data-v="setting" data-g="setting"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Pengaturan</span><span class="sl">Atur</span></a>
   <a href="javascript:void 0" class="m-out" id="mOut"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span class="sl">Keluar</span></a>
   <div class="foot">
     <div class="row"><span class="dot" id="connDot"></span><span id="connTxt">Menghubungkan…</span></div>
@@ -844,7 +838,7 @@ const s2=v=>v==null?'':String(v);
 const todayStr=()=>ymd(new Date());
 const rnd4=()=>Math.random().toString(36).slice(2,6).toUpperCase();
 const ADM_DOM='@admin.starlite.id';
-const sqlHint=e=>/mitra_admin_(buat|password|username)|could not find the function|schema cache/i.test(e.message||'')?new Error('Fitur akun admin belum aktif di database. Jalankan file supabase-admin-username.sql sekali di Supabase SQL Editor.'):e;
+const sqlHint=e=>/could not find the function|schema cache|function .* does not exist/i.test(e.message||'')?new Error('Fitur akun admin belum aktif di database. Jalankan file supabase-lengkap.sql sekali di Supabase SQL Editor, lalu muat ulang halaman (Ctrl+F5).'):e;
 async function fetchAll(t,order){let out=[],from=0;for(;;){const d=chk(await sb.from(t).select('*').order(order).range(from,from+999));out=out.concat(d);if(d.length<1000)break;from+=1000}return out}
 async function signMap(bucket,paths){paths=[...new Set(paths.filter(p=>p&&!/^https?:/.test(p)))];if(!paths.length)return{};const m={};
   for(let i=0;i<paths.length;i+=100){const r=await sb.storage.from(bucket).createSignedUrls(paths.slice(i,i+100),3600);if(!r.error)r.data.forEach(x=>{if(x.signedUrl)m[x.path]=x.signedUrl})}return m}
@@ -867,7 +861,7 @@ async function sbApi(action,b){
       const r=await sb.storage.from(BK.ktp).upload(path,blob,{contentType:'image/jpeg',upsert:false});if(r.error)throw new Error('Upload foto gagal: '+r.error.message);d[k]=path}
     for(const k of ['pkwt_file_1','pkwt_file_2','bpjs_file_1','bpjs_file_2']){if(!d[k]){d[k]='';continue}const blob=await (await fetch(d[k])).blob();const pdf=blob.type==='application/pdf';const path=`${dir}/${k}.${pdf?'pdf':'jpg'}`;
       const r=await sb.storage.from(BK.ktp).upload(path,blob,{contentType:pdf?'application/pdf':'image/jpeg',upsert:false});if(r.error)throw new Error('Upload dokumen gagal: '+r.error.message);d[k]=path}
-    if(!d.token){const r=await sb.rpc('mitra_daftar_umum',{p:d});if(r.error&&/mitra_daftar_umum|could not find the function|schema cache/i.test(r.error.message))throw new Error('Pendaftaran umum belum diaktifkan di database. Admin: jalankan file supabase-pendaftaran-umum.sql di Supabase.');return{ok:true,id:chk(r)}}
+    if(!d.token){const r=await sb.rpc('mitra_daftar_umum',{p:d});if(r.error&&/mitra_daftar_umum|could not find the function|schema cache/i.test(r.error.message))throw new Error('Pendaftaran umum belum diaktifkan di database. Admin: jalankan file supabase-lengkap.sql di Supabase.');return{ok:true,id:chk(r)}}
     return{ok:true,id:chk(await sb.rpc('mitra_daftar',{p:d}))}}
   case 'admin_data':{
     if(!chk(await sb.rpc('mitra_is_admin')))throw new Error('Akun ini belum terdaftar sebagai admin (tabel mitra_admin).');
@@ -1849,7 +1843,7 @@ function renderAkses(){
 function renderAdmins(){
   const L=S.admin.admins||[];const U=S.admin.adminU||{};const me=(S.me||'').toLowerCase();
   $('#adminsBody').innerHTML=`<div class="grid g2"><div class="card" style="padding:0"><div style="padding:16px 18px 10px"><h2>Admin terdaftar</h2><p class="sub" style="margin:0">Hanya akun ini yang bisa login ke dashboard monitoring</p></div>
-   <div class="tbl-wrap" style="border:0;border-top:1px solid var(--line);border-radius:0 0 12px 12px"><table><thead><tr><th>Username</th><th>Email login</th><th></th></tr></thead><tbody>${L.map(e=>`<tr><td>${U[e]?`<b class="mono">${esc(U[e])}</b>`:'<span class="sub2">belum ada</span>'}${e.toLowerCase()===me?' '+pill('Anda','info'):''}</td><td class="sub2">${esc(e)}</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-set="${esc(e)}">Ubah username / password</button> ${e.toLowerCase()===me?'':`<button class="btn sm bad" data-del="${esc(e)}">Hapus</button>`}</td></tr>`).join('')||'<tr><td class="empty" colspan="3">Belum ada.</td></tr>'}</tbody></table></div></div>
+   <div class="tbl-wrap" style="border:0;border-top:1px solid var(--line);border-radius:0 0 12px 12px"><table><thead><tr><th>Username</th><th>Email login</th><th></th></tr></thead><tbody>${L.map(e=>`<tr><td>${U[e]?`<b class="mono">${esc(U[e])}</b>`:'<span class="sub2">belum ada</span>'}${e.toLowerCase()===me?' '+pill('Anda','info'):''}</td><td class="sub2">${esc(e)}</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-set="${esc(e)}" title="Ubah username / password">Ubah</button> ${e.toLowerCase()===me?'':`<button class="btn sm bad" data-del="${esc(e)}">Hapus</button>`}</td></tr>`).join('')||'<tr><td class="empty" colspan="3">Belum ada.</td></tr>'}</tbody></table></div></div>
    <form class="card" id="fAdm" autocomplete="off"><h2>Tambah admin baru</h2><p class="sub">Akun langsung dibuat di database Supabase. Admin baru bisa langsung login memakai username &amp; password ini.</p>
     <label class="f">Username<input name="username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9._\\-]{3,30}" placeholder="contoh: ridho.vm" autocapitalize="off" spellcheck="false"></label>
     <label class="f">Password<input type="password" name="password" required minlength="6" placeholder="minimal 6 karakter" autocomplete="new-password"></label>
