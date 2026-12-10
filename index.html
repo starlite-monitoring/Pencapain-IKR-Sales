@@ -574,6 +574,27 @@ html[data-theme=dark] .lama{background:rgba(26,98,201,.25);color:#9cc4ff}
 .me-av{width:32px;height:32px;border-radius:50%;background:#2a9bf0;color:#fff;display:grid;place-items:center;font-weight:700;flex:none;font-size:14px}
 .me-tx{min-width:0;display:flex;flex-direction:column}.me-tx b{color:#fff;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .me-tx small{color:var(--side-muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.wo4{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+@media (max-width:1100px){.wo4{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media (max-width:700px){.wo4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.wo4c.c-blm{background:#fbe5d6;color:#5a2a06}
+.wo-rc{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.wo-rc>span{display:flex;flex-direction:column;font-size:12.5px;color:var(--text-2)}
+.wo-rc>span small{font-size:11px;color:var(--muted)}.wo-rc>span b{font-size:20px;color:var(--text)}
+.wo-rc>span.vs{color:var(--muted);font-weight:700}
+.wo-rc>span.ok,.wo-rc>span.bad{flex-direction:row;font-weight:700;border-radius:999px;padding:4px 12px;font-size:13px}
+.wo-rc>span.ok{background:#e3f4e8;color:#1f7a3f}.wo-rc>span.bad{background:#fdecd8;color:#a4520c}
+/* dashboard tanpa filter */
+#v-dash .dfilter .ctl{display:none!important}
+#dStat:empty{display:none}
+.pie-wrap{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.pie{width:190px;height:190px;border-radius:50%;position:relative;flex:none}
+.pie-c{position:absolute;inset:38px;border-radius:50%;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pie-c b{font-size:26px;font-weight:800}.pie-c small{font-size:11.5px;color:var(--muted)}
+.pie-lg{flex:1;min-width:260px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.pie-it{display:grid;grid-template-columns:12px 1fr auto auto;gap:10px;align-items:center;font:inherit;font-size:13px;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:9px 12px;cursor:pointer}
+.pie-it:hover{border-color:var(--brand)}.pie-it i{width:12px;height:12px;border-radius:3px}.pie-it small{color:var(--muted);min-width:38px;text-align:right}
 </style>
 </head>
 <body>
@@ -1190,8 +1211,8 @@ const KIC={list:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4
 async function dashWO(R,fm,dj){const el=$('#dWO');if(!el||!S.admin)return;
   const ms=[];for(let d=new Date(R.a.slice(0,7)+'-01T00:00');ymd(d).slice(0,7)<=R.b.slice(0,7);d.setMonth(d.getMonth()+1))ms.push(ymd(d).slice(0,7));
   const card=(k,v,d,st)=>`<div class="kpi wok" data-wst="${st}" title="Klik untuk lihat daftar WO"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
-  el.innerHTML=card('Total WO','…','memuat data WO…','');
-  try{for(const p of ms)if(!IWO.cache[p])IWO.cache[p]=await api('admin_wo',{pw:S.pw,periode:p})}catch(e){el.innerHTML='';return}
+  el.innerHTML=card('Total WO','…','memuat data WO…','');{const st=$('#dStat');if(st)st.innerHTML=''}
+  try{for(const p of ms)if(!IWO.cache[p])IWO.cache[p]=await api('admin_wo',{pw:S.pw,periode:p})}catch(e){el.innerHTML='';const st=$('#dStat');if(st)st.innerHTML='';return}
   if(!document.body.contains(el))return;
   const M=woTimMap(S.admin.tims),today=ymd(new Date());
   const W=[...new Map(ms.flatMap(p=>IWO.cache[p]||[]).map(w=>({...w,m:M[String(w.nama_ikr||'').trim().toUpperCase()]}))
@@ -1202,6 +1223,14 @@ async function dashWO(R,fm,dj){const el=$('#dWO');if(!el||!S.admin)return;
     +card('WO aktif hari ini',nf(hi.length),fmtD(today)+(today>=R.a&&today<=R.b?'':' · di luar periode'),'akt')
     +card('WO belum aktivasi',nf(blm.length),'menunggu jadwal pasang / penugasan IKR','blm');
   el.querySelectorAll('[data-wst]').forEach(c=>c.onclick=()=>{IWO.st=c.dataset.wst;IWO.mitra=fm||'';IWO.per=ms[ms.length-1];location.hash='#input'});
+  const st=$('#dStat');if(st){const ORD=[['Aktif','#1f9d55'],['Menunggu Jadwal Pasang','#e0a92e'],['Penugasan IKR','#2a78d6'],['Isolir','#ea7a1a'],['Batal Instalasi','#c42b2b'],['Dismantle','#64748b']];
+    const cnt={};W.forEach(w=>{const l=w.status_pelanggan?stPel(w)[0]:'Lainnya';cnt[l]=(cnt[l]||0)+1});
+    const L=[...ORD.map(([l,c])=>[l,c,cnt[l]||0]),...Object.keys(cnt).filter(k=>!ORD.some(o=>o[0]===k)).map(k=>[k,'#94a3b8',cnt[k]])].filter(x=>x[2]>0);
+    const tot=W.length;let acc=0;const seg=L.map(([l,c,n])=>{const a=acc/tot*360;acc+=n;return `${c} ${a}deg ${acc/tot*360}deg`}).join(',');
+    const grp={akt:'akt','Menunggu Jadwal Pasang':'blm','Penugasan IKR':'blm'};
+    st.innerHTML=tot?`<h2>Status pelanggan</h2><p class="sub">${esc(perLabel(ms[ms.length-1]))} · ${nf(tot)} WO · klik status untuk lihat daftarnya</p><div class="pie-wrap"><div class="pie" style="background:conic-gradient(${seg})"><div class="pie-c"><b>${nf(tot)}</b><small>Total WO</small></div></div>
+      <div class="pie-lg">${L.map(([l,c,n])=>`<button type="button" class="pie-it" data-pl="${l==='Aktif'?'akt':grp[l]||'lain'}"><i style="background:${c}"></i><span>${esc(l)}</span><b>${nf(n)}</b><small>${pct(n/tot)}</small></button>`).join('')}</div></div>`:'';
+    st.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{IWO.st=b.dataset.pl;IWO.mitra=fm||'';IWO.per=ms[ms.length-1];location.hash='#input'})}
   kpiIcons()}
 function kpiIcons(){$$('#dBody .kpi').forEach(el=>{if(el.querySelector('.ki'))return;const k=(el.querySelector('.k')?.textContent||'').toLowerCase();
   const [ic,col]=/total wo/.test(k)?['list','#475569']:/hari ini/.test(k)?['bolt','#d97706']:/sudah aktif/.test(k)?['check','#1f9d55']:/belum aktivasi/.test(k)?['clock','#c2410c']:/tim aktif/.test(k)?['users','#2a78d6']:/hc bulan/.test(k)?['trend','#159a8c']:/estimasi/.test(k)?['bill','#e07b16']:/dibayar/.test(k)?['cash','#1f9d55']
@@ -1212,6 +1241,8 @@ function kpiIcons(){$$('#dBody .kpi').forEach(el=>{if(el.querySelector('.ki'))re
    gaji pokok wilayah (Jabodetabek 3 jt · Jabar/Jateng/Jatim 2 jt, dari Pengaturan) x jumlah bulan periode
    capai target  -> dibayar penuh
    belum capai   -> prorata: gaji / target x jumlah aktivasi (tidak pernah melebihi gaji) */
+const tgtOf=(t,mo)=>{const c=cfg();return(+(t.jenis==='Sales'?c.target_sales:c.target_ikr)||0)*(mo||1)};
+const payOf=(t,hc)=>estPay(t,hc,tgtOf(t,1),1);
 function estPay(t,n,target,months){const c=cfg();const W=WIL.find(w=>w[0]===t.wilayah)||WIL[0];const G=(+c[W[1]]||0)*(months||1);
   if(!target)return G;return Math.round(G*Math.min(1,n/target))}
 /* Sudah dibayar: invoice berstatus Dibayar pada periode yang dipilih (porsi tim ini) */
@@ -1221,7 +1252,7 @@ function donePay(tid,R){if(!S.admin)return null;const a=R.a.slice(0,7),b=R.b.sli
     const sn=Array.isArray(rr)?rr.find(x=>x.tim_id===tid):null;const tot=Array.isArray(rr)?rr.reduce((s,x)=>s+(+x.total||0),0):0;
     sum+=sn&&tot?paidV(v)*(+sn.total||0)/tot:paidV(v)/((v.tim_ids||[]).length||1)});return Math.round(sum)}
 function renderDash(){
-  const P=S.pub;if(!P)return;const c=cfg();const dj=S.dj||'';
+  const P=S.pub;if(!P)return;{const fp=$('#fPer');if(fp&&fp.options.length)fp.selectedIndex=0;['#fMitra','#fSta','#fQ'].forEach(k=>{const e=$(k);if(e)e.value=''})}const c=cfg();const dj=S.dj||'';
   $$('#dJenis .chip').forEach(x=>x.classList.toggle('on',x.dataset.j===dj));
   const pv=$('#fPer').value||periods()[0][0],R=range(pv),RP=range(R.prev);
   const today=ymd(new Date());let same=false;if(today>=R.a&&today<=R.b){const el=Math.round((new Date(today+'T00:00')-new Date(R.a+'T00:00'))/864e5);const e=new Date(RP.a+'T00:00');e.setDate(e.getDate()+el);if(ymd(e)<RP.b){RP.b=ymd(e);same=true}}
@@ -1250,6 +1281,7 @@ function renderDash(){
   $('#dBody').innerHTML=`
   <div class="kpis k4">${H0.kpis}${JS.map(kp).join('')}</div>
   <div class="kpis k4" id="dWO"></div>
+  <div class="card" id="dStat" style="margin-bottom:16px"></div>
   ${H0.mitra}
   <div class="grid g-side" style="margin-bottom:16px">
     <div class="card"><h2>HC per hari</h2><p class="sub"><span class="lg j-ikr"><i></i>IKR · ${esc(LB.IKR)}</span> <span class="lg j-sls"><i></i>Sales · ${esc(LB.Sales)}</span></p><div class="chart-box"><canvas id="cTrend"></canvas></div></div>
@@ -1636,13 +1668,19 @@ function renderTagihan(){
     .map(([s,k,d])=>`<div data-gs="${s}" style="cursor:pointer" class="${gSt===s?'on':''}"><div class="k">${k}</div><div class="v">${of(s).length}</div><div class="st">${d}</div></div>`).join('');
   let pend='';if(per){const act=S.admin.tims.filter(t=>t.status==='Aktif'&&(!fm||t.mitra===fm)&&!invOfTeam(t.id,per));
     if(act.length){const g={};act.forEach(t=>(g[t.mitra]=g[t.mitra]||[]).push(aName(t)));pend=`<div class="note" style="margin-bottom:14px">ℹ ${act.length} tim aktif belum masuk invoice ${esc(perLabel(per))}: ${Object.entries(g).map(([m,n])=>`<b>${esc(m)}</b> (${n.map(esc).join(', ')})`).join(' · ')}</div>`}}
-  const rPer=per||pMonths()[0][0];const G={};S.admin.tims.filter(t=>['Aktif','Nonaktif'].includes(t.status)&&(!fm||t.mitra===fm)).forEach(t=>{const x=calcTeam(t,rPer);if(t.status!=='Aktif'&&!x.hc)return;
-    const g=G[t.mitra]=G[t.mitra]||{tim:0,ikr:0,sls:0,total:0};g.tim++;g[t.jenis==='Sales'?'sls':'ikr']+=x.hc;g.total+=x.total});
-  const rekap=`<div class="card" style="padding:0;margin-bottom:14px"><div style="padding:16px 18px 10px"><h2>Rekap WO per mitra · ${esc(perLabel(rPer))}</h2><p class="sub" style="margin:0">Dihitung otomatis dari HC tim. Nilai = capai target → budget penuh, belum → HC × tarif per WO (estimasi).</p></div>
+  const rPer=per||pMonths()[0][0];const G={},AK=[];S.admin.tims.filter(t=>['Aktif','Nonaktif'].includes(t.status)&&(!fm||t.mitra===fm)).forEach(t=>{const x=calcTeam(t,rPer);if(t.status!=='Aktif'&&!x.hc)return;
+    const g=G[t.mitra]=G[t.mitra]||{tim:0,ikr:0,sls:0,total:0};g.tim++;g[t.jenis==='Sales'?'sls':'ikr']+=x.hc;const pay=payOf(t,x.hc);g.total+=pay;AK.push({t,hc:x.hc,pay})});
+  const rekap=`<div class="card" style="padding:0;margin-bottom:14px"><div style="padding:16px 18px 10px"><h2>Rekap WO per mitra · ${esc(perLabel(rPer))}</h2><p class="sub" style="margin:0">Dihitung otomatis dari HC tim. Estimasi = gaji wilayah; capai target → penuh, belum → gaji ÷ target × aktivasi (tidak pernah di atas gaji).</p></div>
     <div class="tbl-wrap" style="border:0;border-top:1px solid var(--line)"><table><thead><tr><th>Mitra</th><th class="num">Tim</th><th class="num">HC IKR</th><th class="num">HC Sales</th><th class="num">Total HC</th><th class="num">Estimasi nilai</th></tr></thead><tbody>
     ${Object.entries(G).sort((a,b)=>b[1].total-a[1].total).map(([m,g])=>`<tr><td><b>${esc(m)}</b></td><td class="num">${nf(g.tim)}</td><td class="num">${nf(g.ikr)}</td><td class="num">${nf(g.sls)}</td><td class="num"><b>${nf(g.ikr+g.sls)}</b></td><td class="num"><b>${rp(g.total)}</b></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Belum ada tim aktif.</td></tr>'}
     </tbody></table></div></div>`;
-  $('#gBody').innerHTML=(S.admin.invErr?`<div class="alert">⚠ Tabel invoice belum ada di database. Jalankan ulang <b>supabase-schema.sql</b> di Supabase SQL Editor. (${esc(S.admin.invErr)})</div>`:'')+rekap+pend+
+  const cc=cfg(),AKf=AK.filter(r=>!q||[aName(r.t),r.t.nama_1,r.t.nama_2,r.t.id_akun_1,r.t.id_akun_2,r.t.mitra].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.t.mitra.localeCompare(b.t.mitra)||b.hc-a.hc);
+  const gajiW=t=>{const W=WIL.find(w=>w[0]===t.wilayah)||WIL[0];return[W[0],+cc[W[1]]||0]};
+  const rekapAk=`<div class="card" style="padding:0;margin-bottom:14px"><div style="padding:16px 18px 10px"><h2>Perhitungan gaji per akun Sales &amp; IKR · ${esc(perLabel(rPer))}</h2><p class="sub" style="margin:0">Gaji UMR per wilayah (Jabodetabek ${rp(+cc.gaji_jabo)} · Jabar/Jateng/Jatim ${rp(+cc.gaji_jabar)}) · target Sales ${nf(+cc.target_sales)} · IKR ${nf(+cc.target_ikr)} aktivasi/bulan. Capai target = gaji penuh; belum = gaji ÷ target × aktivasi.</p></div>
+    <div class="tbl-wrap" style="border:0;border-top:1px solid var(--line);max-height:560px"><table><thead><tr><th>No</th><th>Nama akun</th><th>ID akun</th><th>Mitra</th><th class="ctr">Kategori</th><th>Wilayah</th><th class="num">Gaji UMR</th><th class="num">Target</th><th class="num">Aktivasi</th><th class="num">Capaian</th><th class="num">Estimasi gaji</th></tr></thead><tbody>
+    ${AKf.map((r,i)=>{const [wn,gj]=gajiW(r.t),tg=tgtOf(r.t,1);return `<tr><td>${i+1}</td><td style="min-width:180px"><b>${esc(aName(r.t))}</b><div class="sub2">${esc(mems(r.t).map(k=>r.t['nama_'+k]).filter(Boolean).join(' & '))}</div></td><td class="mono">${esc(mems(r.t).map(k=>r.t['id_akun_'+k]).filter(Boolean).join(' · ')||'–')}</td><td>${esc(r.t.mitra)}</td><td class="ctr">${tag(r.t.jenis)}</td><td>${esc(wn)}</td><td class="num">${rp(gj)}</td><td class="num">${nf(tg)}</td><td class="num"><b>${nf(r.hc)}</b></td><td class="num">${tg?pct(Math.min(1,r.hc/tg)):'–'}${tg&&r.hc>=tg?'<div class="sub2" style="color:var(--good)">capai target</div>':''}</td><td class="num"><b>${rp(r.pay)}</b></td></tr>`}).join('')||'<tr><td colspan="11" class="empty">Belum ada akun aktif.</td></tr>'}
+    </tbody>${AKf.length?`<tfoot><tr><td colspan="8"><b>Total ${nf(AKf.length)} akun</b></td><td class="num"><b>${nf(AKf.reduce((s,r)=>s+r.hc,0))}</b></td><td></td><td class="num"><b>${rp(AKf.reduce((s,r)=>s+r.pay,0))}</b></td></tr></tfoot>`:''}</table></div></div>`;
+  $('#gBody').innerHTML=(S.admin.invErr?`<div class="alert">⚠ Tabel invoice belum ada di database. Jalankan ulang <b>supabase-schema.sql</b> di Supabase SQL Editor. (${esc(S.admin.invErr)})</div>`:'')+rekap+rekapAk+pend+
    `<div class="card" style="padding:0"><div class="tbl-wrap" style="border:0"><table><thead><tr><th>No. invoice</th><th>Mitra</th><th>Periode</th><th>Tim ditagih</th><th class="num">HC</th><th class="num">Nilai diajukan</th><th class="num">Hitungan sistem</th><th>Dokumen</th><th>Status</th><th>Diajukan</th><th></th></tr></thead><tbody>
    ${L.map(o=>{const ts=invTeams(o);const sys=invSys(o);const d=Math.round(+o.nilai-sys);const nd=[1,2,3].filter(i=>o['file_'+i]).length;
      return `<tr><td class="mono"><b>${esc(o.id)}</b></td><td style="min-width:160px"><b>${esc(o.mitra)}</b></td><td>${esc(perLabel(o.periode))}</td>
@@ -1717,14 +1755,14 @@ function renderHome(){
   const c=cfg(),T=S.admin.tims,per=ymd(new Date()).slice(0,7),prev=pMonths()[1][0];
   const aktif=T.filter(t=>t.status==='Aktif'),onb=T.filter(t=>['Daftar','Kontrak','Akun'].includes(t.status));
   const hcM=x=>S.admin.ach.filter(a=>a.tim_id&&a.tanggal.startsWith(x)).reduce((s,a)=>s+a.jumlah,0);
-  const calcs=aktif.map(t=>({t,x:calcTeam(t,per)}));const est=calcs.reduce((s,r)=>s+r.x.total,0);
+  const calcs=aktif.map(t=>({t,x:calcTeam(t,per)}));calcs.forEach(r=>r.pay=payOf(r.t,r.x.hc));const est=calcs.reduce((s,r)=>s+r.pay,0);
   const B=INV();const bPrev=B.filter(b=>b.periode===prev&&b.status!=='Ditolak');
   const paidPrev=bPrev.filter(b=>b.status==='Dibayar').reduce((s,b)=>s+paidV(b),0),openB=B.filter(b=>['Diajukan','Revisi','Dicek'].includes(b.status));
   const noId=aktif.filter(t=>!t.id_akun_1&&!t.id_akun_2);
   const unm=new Set(S.admin.ach.filter(a=>!a.tim_id).map(a=>a.id_akun)).size,needPay=B.filter(b=>b.status==='Dicek').length,noBill=aktif.filter(t=>!invOfTeam(t.id,prev)).length;
   const mit=[...new Set([...mitraList(),...T.map(t=>t.mitra)])].map(m=>{const L=T.filter(t=>t.mitra===m),A=L.filter(t=>t.status==='Aktif');const cs=calcs.filter(r=>r.t.mitra===m);
     const first=L.filter(t=>t.status!=='Ditolak').map(t=>String(t.tgl_aktif||'').slice(0,10)).filter(Boolean).sort()[0]||'';
-    return{m,L,cs,first,n:L.length,ikr:L.filter(t=>t.jenis==='IKR'&&!['Ditolak'].includes(t.status)).length,sls:L.filter(t=>t.jenis==='Sales'&&!['Ditolak'].includes(t.status)).length,a:A.length,onb:L.filter(t=>['Daftar','Kontrak','Akun'].includes(t.status)).length,hc:cs.reduce((s,r)=>s+r.x.hc,0),cap:cs.length?cs.reduce((s,r)=>s+r.x.pct,0)/cs.length:null,est:cs.reduce((s,r)=>s+r.x.total,0),
+    return{m,L,cs,first,n:L.length,ikr:L.filter(t=>t.jenis==='IKR'&&!['Ditolak'].includes(t.status)).length,sls:L.filter(t=>t.jenis==='Sales'&&!['Ditolak'].includes(t.status)).length,a:A.length,onb:L.filter(t=>['Daftar','Kontrak','Akun'].includes(t.status)).length,hc:cs.reduce((s,r)=>s+r.x.hc,0),cap:cs.length?cs.reduce((s,r)=>s+r.x.pct,0)/cs.length:null,est:cs.reduce((s,r)=>s+r.pay,0),
       paid:B.filter(b=>b.periode===prev&&b.status==='Dibayar'&&b.mitra===m).reduce((s,b)=>s+paidV(b),0)}});
   const todo=[[onb.filter(t=>t.status==='Daftar').length,'pendaftaran tim baru menunggu verifikasi','#tracking'],[onb.filter(t=>t.status!=='Daftar').length,'tim sedang diverifikasi (ID IKR & kata sandi)','#tracking'],[noId.length,'tim aktif belum punya IKR/Sales ID','#tracking'],
     [unm,'ID pencapaian belum terhubung ke tim','#input'],[B.filter(b=>b.status==='Diajukan').length,'invoice diajukan mitra menunggu dicek Finance','#tagihan'],[needPay,'invoice sudah dicek, menunggu pembayaran '+PAYER,'#tagihan'],[noBill,'tim aktif belum masuk invoice '+perLabel(prev),'#tagihan']].filter(x=>x[0]>0);
@@ -1748,7 +1786,7 @@ function renderHome(){
   return{extra,kpis:`
     <div class="kpi hero"><div class="k">Tim aktif</div><div class="v">${aktif.length}</div><div class="d">IKR ${aktif.filter(t=>t.jenis==='IKR').length} · Sales ${aktif.filter(t=>t.jenis==='Sales').length} · ${nPers(aktif)} personel${onb.length?' · '+onb.length+' proses daftar':''}</div></div>
     <div class="kpi"><div class="k">HC bulan ini</div><div class="v">${nf(hcM(per))}</div><div class="d">${nf(hcM(prev))} bulan lalu</div></div>
-    <div class="kpi"><div class="k">Estimasi tagihan bulan ini</div><div class="v">${rpS(est)}</div><div class="d">rumus Program Subsidi Tier 1</div></div>
+    <div class="kpi"><div class="k">Estimasi tagihan bulan ini</div><div class="v">${rpS(est)}</div><div class="d">gaji wilayah · prorata target</div></div>
     <div class="kpi"><div class="k">Dibayar ${esc(perLabel(prev))}</div><div class="v">${rpS(paidPrev)}</div><div class="d">${bPrev.filter(b=>b.status==='Dibayar').length}/${bPrev.length} invoice · ${openB.length} belum lunas</div></div>`,
    mitra:`<div class="card" style="padding:0;margin-bottom:22px"><div style="padding:16px 18px 10px"><h2>Ringkasan per mitra</h2></div>
      <div class="tbl-wrap" style="border:0;border-top:1px solid var(--line);border-radius:0 0 12px 12px"><table><thead><tr><th>Mitra</th><th class="ctr"><span class="jdot ikr"></span>Tim IKR</th><th class="ctr"><span class="jdot sls"></span>Tim Sales</th><th class="ctr" title="Tim yang sudah didaftarkan mitra tapi belum selesai verifikasi">Proses daftar</th><th class="ctr">Aktif</th><th title="Tanggal akun tim pertama mitra ini aktif dan sudah berapa lama">Akun pertama aktif</th><th class="ctr">HC bulan ini</th><th class="ctr">Capaian rata²</th><th class="rt">Estimasi</th><th class="rt">Dibayar bln lalu</th></tr></thead><tbody>
@@ -2302,6 +2340,18 @@ const woJen=w=>w.m?w.m.t.jenis:(w.ikr_asli||w.nama_ikr)&&!(w.sales_asli||w.nama_
 /* akt = sudah aktif · blm = belum aktivasi (menunggu jadwal / penugasan IKR) · lain = batal / isolir / dismantle */
 function woGrp(w){const l=stPel(w)[0];if(l==='Aktif')return'akt';if(l==='Menunggu Jadwal Pasang'||l==='Penugasan IKR'||w.status_pengerjaan==='Belum aktivasi')return'blm';return'lain'}
 const WOST={akt:'Sudah aktif',blm:'Belum aktivasi',lain:'Batal / Isolir / Dismantle'};
+/* HC Dashboard (tabel pencapaian) vs WO sudah aktif (status pelanggan saat ini), per tim */
+function woRecon(RU,dup){const per=IWO.per;const tims=S.admin.tims.filter(t=>!IWO.mitra||t.mitra===IWO.mitra);const ids=new Set(tims.map(t=>t.id));
+  const H={},W={},B={};S.admin.ach.forEach(a=>{if(a.tim_id&&ids.has(a.tim_id)&&String(a.tanggal).startsWith(per))H[a.tim_id]=(H[a.tim_id]||0)+(+a.jumlah||0)});
+  let noTim=0;RU.forEach(w=>{const g=woGrp(w);if(!w.m){if(g==='akt')noTim++;return}const k=w.m.t.id;if(g==='akt')W[k]=(W[k]||0)+1;if(g==='blm')B[k]=(B[k]||0)+1});
+  const hc=Object.values(H).reduce((a,b)=>a+b,0),ak=Object.values(W).reduce((a,b)=>a+b,0)+noTim;
+  const D=tims.filter(t=>(H[t.id]||0)!==(W[t.id]||0)).map(t=>({t,h:H[t.id]||0,w:W[t.id]||0,b:B[t.id]||0})).sort((a,b)=>Math.abs(b.h-b.w)-Math.abs(a.h-a.w));
+  const df=hc-ak;
+  return `<div class="wo-note"><div class="wo-rc"><span>HC di Dashboard <small>${esc(perLabel(per))}</small><b>${nf(hc)}</b></span><span class="vs">vs</span><span>WO sudah aktif <small>status pelanggan sekarang</small><b>${nf(ak)}</b></span><span class="${df?'bad':'ok'}">${df?'Selisih '+(df>0?'+':'')+nf(df):'✓ Sama'}</span></div>
+   <div class="sub2" style="margin-top:6px"><b>HC</b> = jumlah aktivasi yang direkap ke tabel pencapaian saat <b>Tarik data Metabase</b> (dasar pembayaran). <b>WO sudah aktif</b> = pelanggan yang statusnya <i>Aktif</i> di data WO sekarang.
+   Angka bisa beda bila: data belum ditarik ulang, pelanggan berubah status setelah direkap (isolir/batal), atau ID akun belum terhubung ke tim${noTim?` (<b>${nf(noTim)}</b> WO aktif belum terhubung ke tim)`:''}.${D.length?'':' Semua tim sudah cocok.'}${dup?` · ${nf(dup)} baris ganda dari Metabase sudah digabung.`:''}</div>
+   ${D.length?`<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">Lihat ${nf(D.length)} tim yang angkanya beda</summary><div class="tbl-wrap" style="margin-top:8px;max-height:320px"><table><thead><tr><th>Tim</th><th>Mitra</th><th class="num">HC Dashboard</th><th class="num">WO sudah aktif</th><th class="num">Belum aktivasi</th><th class="num">Selisih</th></tr></thead><tbody>
+   ${D.map(x=>`<tr><td><b>${esc(aName(x.t))}</b> ${tag(x.t.jenis)}</td><td>${esc(x.t.mitra)}</td><td class="num">${nf(x.h)}</td><td class="num">${nf(x.w)}</td><td class="num">${nf(x.b)}</td><td class="num"><b>${x.h-x.w>0?'+':''}${nf(x.h-x.w)}</b></td></tr>`).join('')}</tbody></table></div></details>`:''}</div>`}
 function drawWO(){
   const W=IWO.cache[IWO.per]||[];const M=woTimMap(S.admin.tims);const q=IWO.q.trim().toLowerCase();
   const R=W.map(w=>({...w,m:M[String(w.nama_ikr||'').trim().toUpperCase()]})).filter(w=>(!IWO.mitra||w.m&&w.m.t.mitra===IWO.mitra));
@@ -2319,9 +2369,10 @@ function drawWO(){
     <div class="wo4c c-all"><span>Total WO</span><b>${nf(RU.length)}</b><small>${esc(perLabel(IWO.per))} · ${IWO.mitra?esc(IWO.mitra):'semua mitra'}</small></div>
     <div class="wo4c c-sls"><span>Total WO Sales</span><b>${nf(nS)}</b><small>${RU.length?pct(nS/RU.length):'–'} dari total WO</small></div>
     <div class="wo4c c-ikr"><span>Total WO IKR</span><b>${nf(nI)}</b><small>${RU.length?pct(nI/RU.length):'–'} dari total WO</small></div>
-    <div class="wo4c c-akt" data-wst="akt" style="cursor:pointer" title="Klik untuk lihat WO yang sudah aktif"><span>Total WO aktif</span><b>${nf(nA)}</b><small>${nf(nT)} aktif hari ini · klik untuk lihat</small></div></div>
+    <div class="wo4c c-akt" data-wst="akt" style="cursor:pointer" title="Klik untuk lihat WO yang sudah aktif"><span>Total WO aktif</span><b>${nf(nA)}</b><small>${nf(nT)} aktif hari ini · klik untuk lihat</small></div>
+    <div class="wo4c c-blm" data-wst="blm" style="cursor:pointer" title="Klik untuk lihat WO yang belum aktivasi"><span>WO belum aktivasi</span><b>${nf(nB)}</b><small>menunggu jadwal / penugasan IKR</small></div></div>
    <div class="wo-seg">${[['','Semua WO',RU.length],['akt','Sudah aktif',nA],['blm','Belum aktivasi',nB],['lain','Batal / Isolir / Dismantle',RU.length-nA-nB]].map(([k,l,n])=>`<button type="button" data-wst="${k}" class="${IWO.st===k?'on':''}">${l} <b>${nf(n)}</b></button>`).join('')}</div>
-   <div class="wo-note"><b>${nf(hcU)}</b> WO dihitung HC — angka ini yang masuk ke <b>HC bulan ini</b> di Dashboard (${esc(perLabel(IWO.per))}).${RU.length>hcU?` Sisanya ${nf(RU.length-hcU)} WO belum/tidak dihitung (belum aktivasi, batal, di luar SLA, atau akun belum terhubung ke tim).`:''}${dup?` <span class="sub2">· ${nf(dup)} baris ganda dari Metabase sudah digabung.</span>`:''}</div>
+   ${woRecon(RU,dup)}
    <div class="card" style="padding:0;margin-bottom:16px"><div style="padding:16px 18px 10px"><h2>Detail Pelanggan${WOST[IWO.st]?' · '+WOST[IWO.st]:''}</h2><p class="sub" style="margin:0">${nf(P.length)} pelanggan${P.length>500?' · menampilkan 500 terbaru':''}</p></div>
    <div class="tbl-wrap" style="border:0;border-top:1px solid var(--line);max-height:620px;border-radius:0 0 12px 12px"><table><thead><tr><th>Nama Sales</th><th>Nama IKR</th><th>Nama Mitra</th><th>Stasiun</th><th>ID Pelanggan</th><th>Nama Pelanggan</th><th>Tanggal Daftar Pelanggan</th><th>Tanggal Aktivasi Pelanggan</th><th>Status Pelanggan</th><th>No Telepon Pelanggan</th><th>Alamat Pelanggan</th></tr></thead><tbody>
    ${P.slice(0,500).map(w=>`<tr><td>${esc(w.sales_asli||w.nama_sales||'–')}</td><td>${esc(w.ikr_asli||w.nama_ikr||'–')}</td><td>${esc(w.mitra_pelanggan||(w.m?w.m.t.mitra:w.partner)||'–')}</td><td>${esc(w.stasiun||'–')}</td><td class="mono">${esc(w.id_pelanggan||'–')}</td><td>${esc(w.nama_pelanggan||'–')}</td><td>${w.tgl_daftar?fmtD(String(w.tgl_daftar).slice(0,10)):'–'}</td><td>${w.tanggal&&w.status_pengerjaan!=='Belum aktivasi'?fmtD(w.tanggal):'–'}</td><td style="white-space:nowrap">${pill(...stPel(w))}</td><td class="mono">${esc(w.no_telp||'–')}</td><td style="min-width:240px">${esc(w.alamat||'–')}</td></tr>`).join('')||'<tr><td colspan="11" class="empty">Belum ada data untuk periode ini. Klik Tarik data Metabase di kanan atas.</td></tr>'}
