@@ -561,6 +561,19 @@ html[data-theme=dark] .lama{background:rgba(26,98,201,.25);color:#9cc4ff}
 .pic-wa{margin-left:auto;background:#25d366;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px}
 
 .wo-note{margin:-4px 0 16px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:13px;color:var(--text-2)}
+
+/* kartu WO di dashboard & Detail Pelanggan */
+#dWO:empty{display:none}
+#dWO .kpi.wok{cursor:pointer}#dWO .kpi.wok:hover{border-color:var(--brand)!important}
+.wo-seg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.wo-seg button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--text-2);border-radius:999px;padding:6px 14px;cursor:pointer}
+.wo-seg button b{margin-left:4px;color:var(--text)}
+.wo-seg button.on{background:#0b2447;border-color:#0b2447;color:#fff}.wo-seg button.on b{color:#fff}
+/* akun yang sedang login */
+.me-box{display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:8px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.me-av{width:32px;height:32px;border-radius:50%;background:#2a9bf0;color:#fff;display:grid;place-items:center;font-weight:700;flex:none;font-size:14px}
+.me-tx{min-width:0;display:flex;flex-direction:column}.me-tx b{color:#fff;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me-tx small{color:var(--side-muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -573,12 +586,13 @@ html[data-theme=dark] .lama{background:rgba(26,98,201,.25);color:#9cc4ff}
   <a href="#tracking" data-v="tracking" data-g="tracking,daftar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="18" rx="2"/><path d="M9 3.5h6v3H9z"/><path d="M9 12l2 2 4-4"/><path d="M9 17.5h6"/></svg><span class="lbl">Pendaftaran Mitra</span><span class="sl">Daftar</span><span id="nPipe"></span></a>
   <a href="#tagihan" data-v="tagihan" data-g="tagihan,hitung"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/></svg><span class="lbl">Finance · Penagihan</span><span class="sl">Finance</span><span id="nInv"></span></a>
   <a href="#input" data-v="input" data-g="input"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.4 3.4 0 0 1 0 6.8"/><path d="M18.2 14.8c1.7.8 2.8 2.6 3.3 5.2"/></svg><span class="lbl">Detail Pelanggan Aktivasi</span><span class="sl">Pelanggan</span><span id="nUnm"></span></a>
-  <h6>SUPERADMIN</h6>
-  <a href="#akses" data-v="akses" data-g="akses"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3"/><path d="M16.5 6.5 19 9"/><path d="M14.5 8.5 16.5 10.5"/></svg><span class="lbl">Akun Mitra</span><span class="sl">Akun</span></a>
-  <a href="#admins" data-v="admins" data-g="admins"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span class="lbl">Pengguna Admin</span><span class="sl">Admin</span></a>
-  <a href="#setting" data-v="setting" data-g="setting"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Pengaturan</span><span class="sl">Atur</span></a>
+  <h6 class="sa">SUPERADMIN</h6>
+  <a class="sa" href="#akses" data-v="akses" data-g="akses"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3"/><path d="M16.5 6.5 19 9"/><path d="M14.5 8.5 16.5 10.5"/></svg><span class="lbl">Akun Mitra</span><span class="sl">Akun</span></a>
+  <a class="sa" href="#admins" data-v="admins" data-g="admins"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg><span class="lbl">Pengguna Admin</span><span class="sl">Admin</span></a>
+  <a class="sa" href="#setting" data-v="setting" data-g="setting"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Pengaturan</span><span class="sl">Atur</span></a>
   <a href="javascript:void 0" class="m-out" id="mOut"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span class="sl">Keluar</span></a>
   <div class="foot">
+    <div class="me-box hidden" id="meBox"><span class="me-av" id="meAv">A</span><span class="me-tx"><b id="meName">admin</b><small id="meRole">Admin</small></span></div>
     <div class="row"><span class="dot" id="connDot"></span><span id="connTxt">Menghubungkan…</span></div>
     <button id="btnLogout">⎋ Keluar</button>
   </div>
@@ -1003,7 +1017,7 @@ function derive(){
 }
 async function loadAdmin(){
   if(!S.pw)return false;
-  try{S.admin=await api('admin_data',{pw:S.pw});S.loadedAt=Date.now();(S.admin.tims||[]).forEach(t=>t.mitra=String(t.mitra||'').toUpperCase());(S.admin.akses||[]).forEach(a=>a.mitra=String(a.mitra||'').toUpperCase());S.me=S.admin.me||'';derive();setConn(DEMO?'demo':'ok',DEMO?'Belum terhubung database':'Terhubung');sideBadges();fillLists();setTimeout(fillUsernames,1500);return true}
+  try{S.admin=await api('admin_data',{pw:S.pw});S.loadedAt=Date.now();(S.admin.tims||[]).forEach(t=>t.mitra=String(t.mitra||'').toUpperCase());(S.admin.akses||[]).forEach(a=>a.mitra=String(a.mitra||'').toUpperCase());S.me=S.admin.me||'';showMe();derive();setConn(DEMO?'demo':'ok',DEMO?'Belum terhubung database':'Terhubung');sideBadges();fillLists();setTimeout(fillUsernames,1500);return true}
   catch(e){toast(e.message);logout(true);return false}
 }
 async function refreshAll(){if(await loadAdmin())renderView()}
@@ -1019,7 +1033,7 @@ setInterval(async()=>{
   const cnt=A=>({d:(A.tims||[]).filter(t=>t.status==='Daftar').length,i:(A.invoices||[]).filter(x=>x.status==='Diajukan').length,n:(A.tims||[]).length+(A.invoices||[]).length});
   const before=cnt(S.admin);
   try{const d=await api('admin_data',{pw:S.pw});(d.tims||[]).forEach(t=>t.mitra=String(t.mitra||'').toUpperCase());(d.akses||[]).forEach(a=>a.mitra=String(a.mitra||'').toUpperCase());
-    if($('#modalRoot').innerHTML.trim())return;S.admin=d;S.loadedAt=Date.now();S.me=d.me||S.me;derive();sideBadges();fillLists();renderView();
+    if($('#modalRoot').innerHTML.trim())return;S.admin=d;S.loadedAt=Date.now();S.me=d.me||S.me;showMe();derive();sideBadges();fillLists();renderView();
     const after=cnt(d);const msg=[];if(after.d>before.d)msg.push((after.d-before.d)+' pendaftaran tim baru');if(after.i>before.i)msg.push((after.i-before.i)+' invoice baru dari mitra');if(msg.length)toast('🔔 Masuk: '+msg.join(' · '))}
   catch(e){console.warn('auto-sinkron gagal',e.message)}
 },60000);
@@ -1046,9 +1060,16 @@ const isPhone=()=>Math.min(screen.width||9999,screen.height||9999)<820;
 const vpMode=()=>{try{return localStorage.getItem('stl_vp')||'desk'}catch(e){return 'desk'}};
 function setVP(admin){const m=$('#vpMeta');if(!m)return;const want=admin&&isPhone()&&vpMode()==='desk'?VP_DESK:'width=device-width, initial-scale=1';if(m.content!==want)m.content=want;
   const b=$('#vpBtn');if(b){b.classList.toggle('hidden',!(admin&&isPhone()));b.textContent=vpMode()==='desk'?'📱':'🖥';b.title=vpMode()==='desk'?'Ganti ke tampilan HP':'Ganti ke tampilan desktop'}}
+/* Menu SUPERADMIN (Akun Mitra, Pengguna Admin, Pengaturan) hanya untuk akun ini */
+const SUPERADMIN=['dimas.setiyanto@weave.co.id'];const SA_VIEWS=['akses','admins','setting'];
+const isSuper=()=>SUPERADMIN.includes(String(S.me||'').toLowerCase())||(DEMO&&!S.noSuper);
+function showMe(){const me=String(S.me||'');const u=(S.admin?.adminU||{})[me]||'';const box=$('#meBox');if(!box)return;
+  box.classList.toggle('hidden',!S.admin);const nm=u||me.split('@')[0]||'admin';
+  $('#meAv').textContent=nm.slice(0,1).toUpperCase();$('#meName').textContent=nm;$('#meRole').textContent=(isSuper()?'Superadmin':'Admin')+(me&&u?' · '+me:'');box.title='Login sebagai '+(me||nm);
+  $$('.side .sa').forEach(x=>x.classList.toggle('hidden',!isSuper()))}
 function route(){
   $('#vtabs').classList.add('hidden');setTimeout(()=>setVP(!document.body.classList.contains('portalmode')&&!document.body.classList.contains('formmode')),0);
-  let v=location.hash.slice(1);if(v==='pipeline')v='tracking';if(v==='ikr'||v==='sales'||v==='perf'){if(v!=='perf')S.dj=v==='ikr'?'IKR':'Sales';v='home'}
+  let v=location.hash.slice(1);if(v==='pipeline')v='tracking';if(SA_VIEWS.includes(v)&&S.admin&&!isSuper()){location.replace('#home');v='home'}if(v==='ikr'||v==='sales'||v==='perf'){if(v!=='perf')S.dj=v==='ikr'?'IKR':'Sales';v='home'}
   if(v==='panduan'){S.view='portal';$('#modalRoot').innerHTML='';document.body.classList.add('formmode','portalmode');$$('.view').forEach(x=>x.classList.toggle('hidden',x.id!=='v-panduan'));renderPanduan();window.scrollTo(0,0);return}
   // Portal mitra dengan login: #mitra (username & password dari admin)
   const mm=v.match(/^mitra(\/daftar)?$/);
@@ -1159,15 +1180,31 @@ function regInbox(inTrk){if(!S.admin)return '';
     ${!inTrk&&L.length>8?`<tr><td colspan="8" class="sub2" style="text-align:center"><a href="#tracking">+ ${L.length-8} pendaftaran lain di Tracking →</a></td></tr>`:''}
     </tbody></table></div>`:''}</div>`}
 /* Ikon untuk kartu ringkasan dashboard */
-const KIC={users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.4 3.4 0 0 1 0 6.8"/><path d="M18.2 14.8c1.7.8 2.8 2.6 3.3 5.2"/>',
+const KIC={list:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.4 3.4 0 0 1 0 6.8"/><path d="M18.2 14.8c1.7.8 2.8 2.6 3.3 5.2"/>',
   trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
   bill:'<path d="M6 2.5h12v19l-3-2-3 2-3-2-3 2z"/><path d="M9 7.5h6M9 11.5h6M9 15.5h3"/>',
   cash:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/>',
   tool:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3.5 17.5l3 3 5.8-5.8a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/>',
   wifi:'<path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5 12.4a10 10 0 0 1 14 0"/><path d="M8.5 15.9a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r=".8" fill="currentColor"/>',
   target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'};
+async function dashWO(R,fm,dj){const el=$('#dWO');if(!el||!S.admin)return;
+  const ms=[];for(let d=new Date(R.a.slice(0,7)+'-01T00:00');ymd(d).slice(0,7)<=R.b.slice(0,7);d.setMonth(d.getMonth()+1))ms.push(ymd(d).slice(0,7));
+  const card=(k,v,d,st)=>`<div class="kpi wok" data-wst="${st}" title="Klik untuk lihat daftar WO"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+  el.innerHTML=card('Total WO','…','memuat data WO…','');
+  try{for(const p of ms)if(!IWO.cache[p])IWO.cache[p]=await api('admin_wo',{pw:S.pw,periode:p})}catch(e){el.innerHTML='';return}
+  if(!document.body.contains(el))return;
+  const M=woTimMap(S.admin.tims),today=ymd(new Date());
+  const W=[...new Map(ms.flatMap(p=>IWO.cache[p]||[]).map(w=>({...w,m:M[String(w.nama_ikr||'').trim().toUpperCase()]}))
+    .filter(w=>(!w.tanggal||w.tanggal>=R.a&&w.tanggal<=R.b)&&(!fm||w.m&&w.m.t.mitra===fm)&&(!dj||woJen(w)===dj)).map(w=>[woKey(w),w])).values()];
+  const akt=W.filter(w=>woGrp(w)==='akt'),blm=W.filter(w=>woGrp(w)==='blm'),hi=akt.filter(w=>w.tanggal===today);
+  el.innerHTML=card('Total WO',nf(W.length),`${fmtD(R.a)} – ${fmtD(R.b)} · ${nf(W.length-akt.length-blm.length)} batal/isolir`,'')
+    +card('WO sudah aktif',nf(akt.length),`${W.length?pct(akt.length/W.length):'–'} dari total WO`,'akt')
+    +card('WO aktif hari ini',nf(hi.length),fmtD(today)+(today>=R.a&&today<=R.b?'':' · di luar periode'),'akt')
+    +card('WO belum aktivasi',nf(blm.length),'menunggu jadwal pasang / penugasan IKR','blm');
+  el.querySelectorAll('[data-wst]').forEach(c=>c.onclick=()=>{IWO.st=c.dataset.wst;IWO.mitra=fm||'';IWO.per=ms[ms.length-1];location.hash='#input'});
+  kpiIcons()}
 function kpiIcons(){$$('#dBody .kpi').forEach(el=>{if(el.querySelector('.ki'))return;const k=(el.querySelector('.k')?.textContent||'').toLowerCase();
-  const [ic,col]=/tim aktif/.test(k)?['users','#2a78d6']:/hc bulan/.test(k)?['trend','#159a8c']:/estimasi/.test(k)?['bill','#e07b16']:/dibayar/.test(k)?['cash','#1f9d55']
+  const [ic,col]=/total wo/.test(k)?['list','#475569']:/hari ini/.test(k)?['bolt','#d97706']:/sudah aktif/.test(k)?['check','#1f9d55']:/belum aktivasi/.test(k)?['clock','#c2410c']:/tim aktif/.test(k)?['users','#2a78d6']:/hc bulan/.test(k)?['trend','#159a8c']:/estimasi/.test(k)?['bill','#e07b16']:/dibayar/.test(k)?['cash','#1f9d55']
     :/capaian/.test(k)?['target',/sales/.test(k)?'#2a78d6':'#1f9d55']:/sales/.test(k)?['wifi','#2a78d6']:/ikr/.test(k)?['tool','#1f9d55']:['trend','#2a78d6'];
   const sp=document.createElement('span');sp.className='ki';sp.style.color=col;
   sp.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${KIC[ic]}</svg>`;el.prepend(sp)})}
@@ -1212,6 +1249,7 @@ function renderDash(){
   const jc=t=>t.jenis==='Sales'?'j-sls':'j-ikr';
   $('#dBody').innerHTML=`
   <div class="kpis k4">${H0.kpis}${JS.map(kp).join('')}</div>
+  <div class="kpis k4" id="dWO"></div>
   ${H0.mitra}
   <div class="grid g-side" style="margin-bottom:16px">
     <div class="card"><h2>HC per hari</h2><p class="sub"><span class="lg j-ikr"><i></i>IKR · ${esc(LB.IKR)}</span> <span class="lg j-sls"><i></i>Sales · ${esc(LB.Sales)}</span></p><div class="chart-box"><canvas id="cTrend"></canvas></div></div>
@@ -1246,7 +1284,7 @@ function renderDash(){
    chart('cMitraDay',{type:'bar',data:{labels:days.map(d=>+d.slice(8)+(R.months>1?'/'+(+d.slice(5,7)):'')),datasets:dsM},options:om})}
   $$('#dBody th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;S.sort={k,d:S.sort.k===k?-S.sort.d:(k==='rank'||k==='tim'||k==='mitra'||k==='jenis'||k==='sta'?1:-1)};renderView()});
   $$('#dBody [data-mf]').forEach(a=>a.onclick=()=>{setTimeout(()=>{$('#pMitra').value=a.dataset.mf;renderPipe()},50)});
-  kpiIcons();
+  kpiIcons();dashWO(R,fm,dj);
   $$('#dBody [data-mx]').forEach(b=>b.onclick=()=>mitDetail(b));
   $$('#dBody [data-lj]').forEach(el=>el.onclick=()=>{S.dj=el.dataset.lj;renderView()});
   $$('#dBody [data-tim]').forEach(el=>el.onclick=()=>{const r=rows.find(r=>r.t.id===el.dataset.tim);openTeam(el.dataset.tim,R,r.label,r.target,r)});
@@ -2226,10 +2264,11 @@ async function renderInput(){
   $('#iBody').innerHTML=`<div class="card" style="margin-bottom:16px"><div class="ctl" style="flex-wrap:wrap;gap:10px;align-items:flex-end">
      <label class="f">Periode<select id="woPer">${months.map(([v,l],i)=>`<option value="${v}" ${v===per?'selected':''}>${l}${i===0?' (berjalan)':''}</option>`).join('')}</select></label>
      <label class="f">Mitra<select id="woMit"><option value="">Semua mitra</option>${ml.map(m=>`<option ${m===IWO.mitra?'selected':''}>${esc(m)}</option>`).join('')}</select></label>
+     <label class="f">Status WO<select id="woSt"><option value="">Semua WO</option>${Object.entries(WOST).map(([k,l])=>`<option value="${k}" ${IWO.st===k?'selected':''}>${l}</option>`).join('')}</select></label>
      <input id="woQ" placeholder="Cari ID WO / IKR / sales / pelanggan" value="${esc(IWO.q)}" style="width:260px"></div></div>
    <div id="woBody"><div class="loading">Memuat detail WO…</div></div>`;
   $('#woPer').onchange=e=>{IWO.per=e.target.value;renderInput()};$('#woMit').onchange=e=>{IWO.mitra=e.target.value;drawWO()};
-  IWO.st='';
+  if(!WOST[IWO.st])IWO.st='';$('#woSt').onchange=e=>{IWO.st=e.target.value;drawWO()};
   $('#woQ').oninput=e=>{IWO.q=e.target.value;drawWO()};
   woTools();
   $('#woPull').onclick=async e=>{const bt=e.currentTarget;bt.disabled=true;
@@ -2258,10 +2297,15 @@ async function woDownload(kind){const P=IWO.rows||[];if(!P.length){toast('Belum 
 function stPel(w){const s=String(w.status_pelanggan||'').trim().toLowerCase();
   if(s==='waiting-for-installation')return w.ikr_asli?['Penugasan IKR','warn']:['Menunggu Jadwal Pasang','warn'];
   const m={active:['Aktif','good'],'canceled-instalation':['Batal Instalasi','bad'],suspend:['Isolir','warn'],dismantle:['Dismantle','mute']};return m[s]||[w.status_pelanggan||'–','mute']}
+const woKey=w=>String(w.id_wo).startsWith('CUST-')?'c'+w.id_pelanggan:w.id_wo;
+const woJen=w=>w.m?w.m.t.jenis:(w.ikr_asli||w.nama_ikr)&&!(w.sales_asli||w.nama_sales)?'IKR':(w.sales_asli||w.nama_sales)?'Sales':'';
+/* akt = sudah aktif · blm = belum aktivasi (menunggu jadwal / penugasan IKR) · lain = batal / isolir / dismantle */
+function woGrp(w){const l=stPel(w)[0];if(l==='Aktif')return'akt';if(l==='Menunggu Jadwal Pasang'||l==='Penugasan IKR'||w.status_pengerjaan==='Belum aktivasi')return'blm';return'lain'}
+const WOST={akt:'Sudah aktif',blm:'Belum aktivasi',lain:'Batal / Isolir / Dismantle'};
 function drawWO(){
   const W=IWO.cache[IWO.per]||[];const M=woTimMap(S.admin.tims);const q=IWO.q.trim().toLowerCase();
   const R=W.map(w=>({...w,m:M[String(w.nama_ikr||'').trim().toUpperCase()]})).filter(w=>(!IWO.mitra||w.m&&w.m.t.mitra===IWO.mitra));
-  const L=R.filter(w=>IWO.st==='hc'?w.dihitung:IWO.st==='no'?!w.dihitung:IWO.st==='sla'?/exceed/i.test(w.status_sla):IWO.st==='un'?!w.m:true)
+  const L=R.filter(w=>WOST[IWO.st]?woGrp(w)===IWO.st:IWO.st==='hc'?w.dihitung:IWO.st==='no'?!w.dihitung:IWO.st==='sla'?/exceed/i.test(w.status_sla):IWO.st==='un'?!w.m:true)
     .filter(w=>!q||[w.id_wo,w.nama_ikr,w.nama_sales,w.id_pelanggan,w.nama_pelanggan,w.stasiun,w.m?aName(w.m.t):''].join(' ').toLowerCase().includes(q))
     .sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal))||String(a.nama_ikr).localeCompare(String(b.nama_ikr)));
   const P=[...new Map(L.map(w=>[String(w.id_wo).startsWith('CUST-')?'c'+w.id_pelanggan:w.id_wo,w])).values()];IWO.rows=P;
@@ -2270,14 +2314,15 @@ function drawWO(){
   const A=S.admin.ach;const recent=A.slice().sort((a,b)=>b.tanggal.localeCompare(a.tanggal)).slice(0,300);const nm=id=>{const t=S.admin.tims.find(x=>x.id===id);return t?aName(t):''};
   const jOf=w=>w.m?w.m.t.jenis:(w.ikr_asli||w.nama_ikr)&&!(w.sales_asli||w.nama_sales)?'IKR':(w.sales_asli||w.nama_sales)?'Sales':'';
   const RU=[...new Map(R.map(w=>[String(w.id_wo).startsWith('CUST-')?'c'+w.id_pelanggan:w.id_wo,w])).values()];const dup=R.length-RU.length,hcU=RU.filter(w=>w.dihitung).length;
-  const nS=RU.filter(w=>jOf(w)==='Sales').length,nI=RU.filter(w=>jOf(w)==='IKR').length,nA=RU.filter(w=>stPel(w)[0]==='Aktif').length;
+  const nS=RU.filter(w=>jOf(w)==='Sales').length,nI=RU.filter(w=>jOf(w)==='IKR').length,nA=RU.filter(w=>woGrp(w)==='akt').length,nB=RU.filter(w=>woGrp(w)==='blm').length,nT=RU.filter(w=>woGrp(w)==='akt'&&w.tanggal===ymd(new Date())).length;
   $('#woBody').innerHTML=`<div class="wo4">
     <div class="wo4c c-all"><span>Total WO</span><b>${nf(RU.length)}</b><small>${esc(perLabel(IWO.per))} · ${IWO.mitra?esc(IWO.mitra):'semua mitra'}</small></div>
     <div class="wo4c c-sls"><span>Total WO Sales</span><b>${nf(nS)}</b><small>${RU.length?pct(nS/RU.length):'–'} dari total WO</small></div>
     <div class="wo4c c-ikr"><span>Total WO IKR</span><b>${nf(nI)}</b><small>${RU.length?pct(nI/RU.length):'–'} dari total WO</small></div>
-    <div class="wo4c c-akt"><span>Total WO aktif</span><b>${nf(nA)}</b><small>pelanggan berstatus aktif</small></div></div>
+    <div class="wo4c c-akt" data-wst="akt" style="cursor:pointer" title="Klik untuk lihat WO yang sudah aktif"><span>Total WO aktif</span><b>${nf(nA)}</b><small>${nf(nT)} aktif hari ini · klik untuk lihat</small></div></div>
+   <div class="wo-seg">${[['','Semua WO',RU.length],['akt','Sudah aktif',nA],['blm','Belum aktivasi',nB],['lain','Batal / Isolir / Dismantle',RU.length-nA-nB]].map(([k,l,n])=>`<button type="button" data-wst="${k}" class="${IWO.st===k?'on':''}">${l} <b>${nf(n)}</b></button>`).join('')}</div>
    <div class="wo-note"><b>${nf(hcU)}</b> WO dihitung HC — angka ini yang masuk ke <b>HC bulan ini</b> di Dashboard (${esc(perLabel(IWO.per))}).${RU.length>hcU?` Sisanya ${nf(RU.length-hcU)} WO belum/tidak dihitung (belum aktivasi, batal, di luar SLA, atau akun belum terhubung ke tim).`:''}${dup?` <span class="sub2">· ${nf(dup)} baris ganda dari Metabase sudah digabung.</span>`:''}</div>
-   <div class="card" style="padding:0;margin-bottom:16px"><div style="padding:16px 18px 10px"><h2>Detail Pelanggan</h2><p class="sub" style="margin:0">${nf(P.length)} pelanggan${P.length>500?' · menampilkan 500 terbaru':''}</p></div>
+   <div class="card" style="padding:0;margin-bottom:16px"><div style="padding:16px 18px 10px"><h2>Detail Pelanggan${WOST[IWO.st]?' · '+WOST[IWO.st]:''}</h2><p class="sub" style="margin:0">${nf(P.length)} pelanggan${P.length>500?' · menampilkan 500 terbaru':''}</p></div>
    <div class="tbl-wrap" style="border:0;border-top:1px solid var(--line);max-height:620px;border-radius:0 0 12px 12px"><table><thead><tr><th>Nama Sales</th><th>Nama IKR</th><th>Nama Mitra</th><th>Stasiun</th><th>ID Pelanggan</th><th>Nama Pelanggan</th><th>Tanggal Daftar Pelanggan</th><th>Tanggal Aktivasi Pelanggan</th><th>Status Pelanggan</th><th>No Telepon Pelanggan</th><th>Alamat Pelanggan</th></tr></thead><tbody>
    ${P.slice(0,500).map(w=>`<tr><td>${esc(w.sales_asli||w.nama_sales||'–')}</td><td>${esc(w.ikr_asli||w.nama_ikr||'–')}</td><td>${esc(w.mitra_pelanggan||(w.m?w.m.t.mitra:w.partner)||'–')}</td><td>${esc(w.stasiun||'–')}</td><td class="mono">${esc(w.id_pelanggan||'–')}</td><td>${esc(w.nama_pelanggan||'–')}</td><td>${w.tgl_daftar?fmtD(String(w.tgl_daftar).slice(0,10)):'–'}</td><td>${w.tanggal&&w.status_pengerjaan!=='Belum aktivasi'?fmtD(w.tanggal):'–'}</td><td style="white-space:nowrap">${pill(...stPel(w))}</td><td class="mono">${esc(w.no_telp||'–')}</td><td style="min-width:240px">${esc(w.alamat||'–')}</td></tr>`).join('')||'<tr><td colspan="11" class="empty">Belum ada data untuk periode ini. Klik Tarik data Metabase di kanan atas.</td></tr>'}
    </tbody></table></div></div>
@@ -2285,6 +2330,7 @@ function drawWO(){
    <div class="tbl-wrap" style="margin-top:10px;max-height:420px"><table><thead><tr><th>Tanggal</th><th>ID akun / Nama IKR</th><th>Tim</th><th class="num">Jumlah</th><th>Sumber</th><th></th></tr></thead><tbody>
    ${recent.map(a=>`<tr><td>${fmtD(a.tanggal)}</td><td class="mono">${esc(a.id_akun)}</td><td>${a.tim_id?esc(nm(a.tim_id)):pill('belum terhubung','warn')}</td><td class="num">${nf(a.jumlah)}</td><td class="sub2">${esc(a.sumber)}</td><td>${a.sumber==='wo'?'':`<button class="btn sm" data-del="${esc(a.tanggal+'|'+a.id_akun+'|'+a.sumber)}">Hapus</button>`}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Belum ada data.</td></tr>'}
    </tbody></table></div></details>`;
+  $$('#woBody [data-wst]').forEach(b=>b.onclick=()=>{IWO.st=b.dataset.wst;const sel=$('#woSt');if(sel)sel.value=IWO.st;drawWO()});
   $$('#woBody [data-del]').forEach(b=>b.onclick=async()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Yakin?';return}b.disabled=true;try{await api('admin_ach_delete',{pw:S.pw,keys:[b.dataset.del]});toast('Dihapus');await refreshAll()}catch(e){toast(e.message,true)}});
 }
 function renderInputOld(){
