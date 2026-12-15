@@ -620,13 +620,104 @@ html[data-theme=dark] .wo-gap{background:rgba(234,122,26,.12);border-color:rgba(
 
 input.locked{pointer-events:none;background:var(--surface-2)}
 .psf .chip b{margin-left:4px}
+/* ===== Revisi UI: corporate, minimalis, konsisten ===== */
+:root{--r:10px}
+.card{border-radius:var(--r);padding:18px 20px}
+.card h2{font-size:15px;font-weight:700;letter-spacing:0}
+.card .sub{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.card:not(.perf-ikr):not(.perf-sls)>h2::before,.sec-h h2::before{display:none!important}
+.sec-h h2{font-size:15px;font-weight:700}
+.btn{border-radius:8px}
+
+/* sidebar: logo + nama program */
+.sbrand{display:flex;align-items:center;gap:11px;padding:6px 8px 16px;margin:0 2px 6px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sbrand img.s{height:34px;width:auto;flex:none}
+.sb-tx{color:var(--side-text);font-size:11px;font-weight:700;letter-spacing:.06em;line-height:1.25}
+.sb-tx small{display:block;color:#fff;font-size:13px;font-weight:700;letter-spacing:.02em;margin-top:2px}
+.side h6{margin:16px 10px 6px}
+
+/* baris atas: tab halaman (kiri) + akun (kanan) */
+.topbar{display:flex;align-items:center;gap:12px;min-height:34px;margin:0 0 18px}
+.topbar .vtabs{margin:0}
+.acct{margin-left:auto;display:flex;align-items:center;gap:10px;flex:none}
+.acct .me-box{background:none;border:0;padding:0;margin:0;gap:8px;border-radius:0}
+.acct .me-av{width:26px;height:26px;font-size:12px;background:var(--side)}
+.acct .me-tx{line-height:1.15}
+.acct .me-tx b{color:var(--text);font-size:12.5px;font-weight:700;max-width:180px}
+.acct .me-tx small{color:var(--muted);font-size:11px}
+.acct-out{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12px;font-weight:600;color:var(--text-2);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:4px 9px;cursor:pointer;line-height:1.2}
+.acct-out:hover{color:var(--bad);border-color:var(--bad)}
+.acct-out svg{width:14px;height:14px}
+.acct .me-box:not(.hidden)+.acct-out{margin-left:2px}
+body.portalmode .acct,body.formmode .acct{display:none}
+body.portalmode .topbar:has(.vtabs.hidden),body.formmode .topbar:has(.vtabs.hidden){display:none}
+
+/* kartu statistik: label - angka - keterangan */
+#dBody .kpis{gap:16px;margin-bottom:16px}
+#dBody .kpi{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;padding:16px 18px;min-height:110px;border-radius:var(--r)}
+#dBody .kpi .ki{display:none}
+#dBody .kpi .k{order:1;font-size:13px;font-weight:600;color:var(--text-2);margin:0}
+#dBody .kpi .v{order:2;font-size:28px;font-weight:700;line-height:1.15;letter-spacing:-.01em;color:var(--text)}
+#dBody .kpi .d{order:3;font-size:12px;color:var(--muted);opacity:1;margin-top:auto;padding-top:4px}
+#dWO{margin-bottom:22px!important}
+
+/* tabel Ringkasan per mitra */
+.msum{border:0!important;border-top:1px solid var(--line)!important;border-radius:0 0 var(--r) var(--r)!important;max-height:min(72vh,680px)}
+.mtbl{font-size:13.5px}
+.mtbl th{text-transform:none!important;font-size:12px!important;letter-spacing:0!important;font-weight:700;color:var(--text-2)!important;padding:11px 14px;background:var(--surface-2)!important;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2;white-space:nowrap}
+.mtbl td{padding:10px 14px;border-bottom:1px solid color-mix(in srgb,var(--line) 75%,transparent)}
+.mtbl tbody tr:hover>td{background:color-mix(in srgb,var(--accent) 4%,var(--surface))}
+.mtbl td.mname{min-width:230px}
+.mtbl a.mlink{color:var(--text);font-weight:600;text-decoration:none}
+.mtbl a.mlink:hover{color:var(--accent);text-decoration:underline}
+.mtbl td.num{text-align:right!important}
+.mtbl .mcell{padding:3px 6px;margin-right:-6px;font-weight:600}
+.mtbl .mcell.z{font-weight:400}
+.mtbl .lama{display:inline;background:none!important;color:var(--muted)!important;padding:0;margin:0 0 0 6px;font-weight:500;font-size:12px}
+.mtbl td.capc .mcell{margin:0 0 0 -6px}
+.mtbl .cap-bar{gap:10px}
+.mtbl .cap-bar i{width:96px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--text) 8%,transparent)}
+.mtbl .cap-bar i b{border-radius:4px}
+.mtbl .cap-bar em{font-style:normal;min-width:38px;text-align:left;font-weight:700}
+
+/* grafik */
+.dash-g1{grid-template-columns:minmax(0,5fr) minmax(0,7fr);margin-bottom:16px}
+.dash-g1:has(#dStat:empty){grid-template-columns:1fr}
+.dcard{margin-bottom:16px}
+#dStat .pie-wrap{gap:24px;flex-wrap:nowrap}
+#dStat .pie{width:168px;height:168px}
+#dStat .pie-c{inset:32px}
+#dStat .pie-lg{min-width:0;max-width:none;flex:1}
+#dStat .pie-it{padding:7px 12px!important;grid-template-columns:12px minmax(0,1fr) 48px 44px!important;border-radius:8px}
+#dStat .pie-it span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg{font-weight:600;color:var(--text-2)}
+.clg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 16px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.clg-it{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;font:inherit;font-size:12.5px;color:var(--text);background:none;border:0;padding:4px 2px;text-align:left;cursor:pointer;border-radius:6px}
+.clg-it:hover{background:var(--surface-2)}
+.clg-it i{width:12px;height:12px;border-radius:3px}
+.clg-it span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clg-it b{font-variant-numeric:tabular-nums;color:var(--text-2)}
+.clg-it.off{opacity:.4}.clg-it.off span{text-decoration:line-through}
+
+@media (max-width:1100px){.dash-g1{grid-template-columns:1fr}}
+@media (max-width:900px){
+  .side .sbrand{display:none!important}
+  .topbar{margin-bottom:12px}
+  .acct{display:none}
+  .topbar:has(.vtabs.hidden){display:none}
+  #dBody .kpis{gap:10px}
+  #dBody .kpi{min-height:0;padding:12px 14px}
+  #dBody .kpi .v{font-size:22px}
+  #dStat .pie-wrap{flex-wrap:wrap}
+  .clg{grid-template-columns:1fr 1fr}
+}
+@media (max-width:520px){.clg{grid-template-columns:1fr}#dStat .pie{margin:0 auto}}
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="side">
-  <div class="brandcard"><div class="row1"><img class="s" data-logo="star" alt=""><span class="bsep"></span><img class="w" data-logo="weavew" alt="weave"></div><div class="row2"><img class="t" data-logo="textw" alt="STARLITE"></div></div>
-  <div class="prog-name" id="progName">MONITORING IKR &amp; SALES<small>SUBSIDI PROJECT STARLITE</small></div>
+  <div class="sbrand"><img class="s" data-logo="star" alt="Starlite"><div class="sb-tx" id="progName">PROGRAM SUBSIDI<small>SALES &amp; IKR STARLITE</small></div></div>
   <h6>MENU</h6>
   <a href="#home" data-v="home" data-g="home"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="lbl">Dashboard</span><span class="sl">Dashboard</span></a>
   <a href="#tracking" data-v="tracking" data-g="tracking,daftar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="18" rx="2"/><path d="M9 3.5h6v3H9z"/><path d="M9 12l2 2 4-4"/><path d="M9 17.5h6"/></svg><span class="lbl">Pendaftaran Mitra</span><span class="sl">Daftar</span><span id="nPipe"></span></a>
@@ -638,10 +729,8 @@ input.locked{pointer-events:none;background:var(--surface-2)}
   <a class="sa" href="#setting" data-v="setting" data-g="setting"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lbl">Pengaturan</span><span class="sl">Atur</span></a>
   <a href="javascript:void 0" class="m-out" id="mOut"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span class="sl">Keluar</span></a>
   <div class="foot">
-    <div class="me-box hidden" id="meBox"><span class="me-av" id="meAv">A</span><span class="me-tx"><b id="meName">admin</b><small id="meRole">Admin</small></span></div>
     <div class="row"><span class="dot" id="connDot"></span><span id="connTxt">Menghubungkan…</span></div>
     <div class="row pull-row"><span id="pullTxt"></span></div>
-    <button id="btnLogout">⎋ Keluar</button>
   </div>
 </aside>
 <main>
@@ -651,7 +740,13 @@ input.locked{pointer-events:none;background:var(--surface-2)}
       <a href="#" class="dsw" data-dsw="portal">👁 Mitra (portal)</a>
     </div></div>
 
-  <nav class="vtabs hidden" id="vtabs"></nav>
+  <div class="topbar">
+    <nav class="vtabs hidden" id="vtabs"></nav>
+    <div class="acct">
+      <div class="me-box hidden" id="meBox"><span class="me-av" id="meAv">A</span><span class="me-tx"><b id="meName">admin</b><small id="meRole">Admin</small></span></div>
+      <button type="button" id="btnLogout" class="acct-out" title="Keluar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span>Keluar</span></button>
+    </div>
+  </div>
 
   <!-- ============ DASHBOARD UTAMA ============ -->
   <section id="v-home" class="view hidden"><div id="homeBody"></div></section>
@@ -1206,9 +1301,10 @@ function range(v){const[t,x]=v.split(':');
 /* ================== charts ================== */
 const charts={};const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 function chart(id,conf){if(typeof Chart==='undefined')return;charts[id]?.destroy();const el=document.getElementById(id);if(el)charts[id]=new Chart(el,conf)}
-function opts(h){const g=css('--line'),tx=css('--text-2'),fam='Plus Jakarta Sans';
-  const val={beginAtZero:true,grid:{color:g},border:{display:false},ticks:{color:tx,precision:0,font:{size:11,family:fam}}};
-  const cat={grid:{display:false},border:{color:g},ticks:{color:tx,font:{size:11,family:fam},autoSkip:true,maxRotation:0}};
+const CFONT='Calibri, Carlito, "Segoe UI", Arial, sans-serif';
+function opts(h){const g=css('--line'),tx=css('--text-2'),fam=CFONT;
+  const val={beginAtZero:true,grid:{color:g},border:{display:false},ticks:{color:tx,precision:0,font:{size:12,family:fam}}};
+  const cat={grid:{display:false},border:{color:g},ticks:{color:tx,font:{size:12,family:fam},autoSkip:true,maxRotation:0}};
   return{responsive:true,maintainAspectRatio:false,animation:false,indexAxis:h?'y':'x',plugins:{legend:{display:false},tooltip:{intersect:!!h,mode:h?'nearest':'index',padding:10}},scales:h?{x:val,y:cat}:{x:cat,y:val}}}
 function lineChart(id,R,daily,label){
   const days=[];const end=new Date(Math.min(new Date(R.b+'T00:00'),new Date()));for(let d=new Date(R.a+'T00:00');d<=end;d.setDate(d.getDate()+1))days.push(ymd(d));
@@ -1221,7 +1317,7 @@ function lineChart(id,R,daily,label){
 function fillMitraReg(){const dl=$('#dlMitraReg');if(dl)dl.innerHTML=mitraAll().map(m=>`<option value="${esc(m)}">`).join('')}
 function fillLists(){
   const P=S.pub||{tims:[]};const c=cfg();
-  $('#progName').innerHTML='MONITORING IKR &amp; SALES<small>SUBSIDI PROJECT STARLITE</small>';
+  $('#progName').innerHTML='PROGRAM SUBSIDI<small>SALES &amp; IKR STARLITE</small>';
   if(!$('#fPer').options.length)$('#fPer').innerHTML=periods().map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
   const sel=(el,arr,all)=>{const cur=el.value;el.innerHTML=`<option value="">${all}</option>`+arr.map(x=>`<option>${esc(x)}</option>`).join('');if(arr.includes(cur))el.value=cur};
   const src=S.admin?S.admin.tims:[];
@@ -1330,12 +1426,12 @@ function renderDash(){
   <div class="kpis k4">${H0.kpis}</div>
   <div class="kpis k4" id="dWO"></div>
   ${H0.mitra}
-  <div class="card" id="dStat" style="margin-bottom:16px"></div>
-  <div class="grid g-side" style="margin-bottom:16px">
-    <div class="card"><h2>HC per hari</h2><p class="sub"><span class="lg j-ikr"><i></i>IKR · ${esc(LB.IKR)}</span> <span class="lg j-sls"><i></i>Sales · ${esc(LB.Sales)}</span></p><div class="chart-box"><canvas id="cTrend"></canvas></div></div>
-    <div class="card"><h2>Jumlah aktivasi per mitra</h2><p class="sub">Total dalam periode</p><div class="chart-box"><canvas id="cMitra"></canvas></div></div>
+  <div class="grid dash-g1">
+    <div class="card" id="dStat"></div>
+    <div class="card"><h2>HC per hari</h2><p class="sub"><span class="lg j-ikr"><i></i>IKR · ${esc(LB.IKR)}</span> <span class="lg j-sls"><i></i>Sales · ${esc(LB.Sales)}</span></p><div class="chart-box" style="height:260px"><canvas id="cTrend"></canvas></div></div>
   </div>
-  <div class="card" style="margin-bottom:16px"><h2>Aktivasi harian per mitra</h2><p class="sub" id="cMDsub">Jumlah per hari, ditumpuk per mitra</p><div class="chart-box" style="height:320px"><canvas id="cMitraDay"></canvas></div></div>
+  <div class="card dcard"><h2>Jumlah aktivasi per mitra</h2><p class="sub">Total dalam periode · <span class="lg j-ikr"><i></i>IKR</span> <span class="lg j-sls"><i></i>Sales</span></p><div class="chart-box" id="cMitraBox"><canvas id="cMitra"></canvas></div></div>
+  <div class="card dcard"><h2>Aktivasi harian per mitra</h2><p class="sub" id="cMDsub">Jumlah per hari, ditumpuk per mitra</p><div class="chart-box" style="height:300px"><canvas id="cMitraDay"></canvas></div><div class="clg" id="cMDlg"></div></div>
   <div class="sec-h"><h2>Peringkat tim ${dj?dj:'IKR & Sales'} Mitra</h2><div class="chips lbj">${[['','Semua'],['IKR','IKR'],['Sales','Sales']].map(([v,l])=>`<span class="chip ${v==='IKR'?'j-ikr':v==='Sales'?'j-sls':''} ${dj===v?'on':''}" data-lj="${v}">${l}</span>`).join('')}</div></div>
   ${show.length?'':'<div class="card empty" style="margin-bottom:16px">Tidak ada tim yang cocok.</div>'}
   ${tbl.length?`<div class="card rank1" style="margin-bottom:16px;padding:0"><div class="tbl-wrap" style="border:0;border-radius:12px"><table><thead><tr>${[['rank','No'],['tim','Nama tim'],['mitra','Mitra'],['sta','Stasiun'],['aktif','Aktif sejak · lama kerja'],['jenis','Kategori tim','ctr'],['n','Jumlah aktivasi','num'],['est','Estimasi payment','num'],['paid','Done payment','num']].map(h=>`<th class="${h[2]||''}" data-k="${h[0]}" style="cursor:pointer">${esc(h[1])}${s.k===h[0]?(s.d<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>
@@ -1351,17 +1447,20 @@ function renderDash(){
   const o=opts(false);o.plugins.tooltip.callbacks={title:i=>fmtD(days[i[0].dataIndex])};
   chart('cTrend',{type:'line',data:{labels:days.map(d=>+d.slice(8)+(R.months>1?'/'+(+d.slice(5,7)):'')),datasets:ds},options:o});
   const bym={};rows.forEach(r=>{const k=r.t.mitra;bym[k]=bym[k]||{IKR:0,Sales:0};bym[k][r.t.jenis]+=r.n});const mk=Object.keys(bym).sort((a,b)=>(bym[b].IKR+bym[b].Sales)-(bym[a].IKR+bym[a].Sales));
-  const ob=opts(true);ob.scales.x.stacked=true;ob.scales.y.stacked=true;
+  const ob=opts(true);ob.scales.x.stacked=true;ob.scales.y.stacked=true;ob.scales.y.ticks.autoSkip=false;ob.scales.y.ticks.font={size:12,family:CFONT};
+  {const bx=$('#cMitraBox');if(bx)bx.style.height=Math.max(180,mk.length*30+48)+'px'}
   chart('cMitra',{type:'bar',data:{labels:mk.map(k=>k+' · '+nf(bym[k].IKR+bym[k].Sales)),datasets:JS.map(J=>({label:J,data:mk.map(k=>bym[k][J]),backgroundColor:J==='IKR'?CI:CS,borderColor:css('--surface'),borderWidth:{right:2},borderRadius:3,maxBarThickness:26}))},options:ob});
   {const tm={};tims.forEach(t=>tm[t.id]=t.mitra);const md={};S.pub.ach.forEach(([tid,d,n])=>{const m=tm[tid];if(!m||d<R.a||d>R.b)return;(md[m]=md[m]||{})[d]=(md[m][d]||0)+n});
    const PAL=['#2a78d6','#159a8c','#d08a1e','#3d9a4f','#b4573a','#7b5cc4','#c2477e','#4f8fa8','#8a8f2e','#6b7a8f'];
    const ord=mk.filter(k=>md[k]);const top=ord.slice(0,9),rest=ord.slice(9);const tot=ord.reduce((a,k)=>a+Object.values(md[k]).reduce((x,y)=>x+y,0),0);
    const dsM=top.map((k,i)=>({label:k,data:days.map(d=>md[k][d]||0),backgroundColor:PAL[i%PAL.length],borderRadius:2,maxBarThickness:28,stack:'m'}));
    if(rest.length)dsM.push({label:'Lainnya ('+rest.length+')',data:days.map(d=>rest.reduce((a,k)=>a+(md[k][d]||0),0)),backgroundColor:PAL[9],borderRadius:2,maxBarThickness:28,stack:'m'});
-   const om=opts(false);om.scales.x.stacked=true;om.scales.y.stacked=true;om.plugins.legend={display:true,position:'bottom',labels:{color:css('--text-2'),boxWidth:12,font:{size:11}}};
+   const om=opts(false);om.scales.x.stacked=true;om.scales.y.stacked=true;om.plugins.legend={display:false};
    om.plugins.tooltip.callbacks={title:i=>fmtD(days[i[0].dataIndex]),footer:i=>'Total: '+nf(i.reduce((a,x)=>a+x.parsed.y,0))};om.plugins.tooltip.filter=x=>x.parsed.y>0;
    $('#cMDsub').textContent=`Jumlah per hari, ditumpuk per mitra · total ${nf(tot)} dalam periode`;
-   chart('cMitraDay',{type:'bar',data:{labels:days.map(d=>+d.slice(8)+(R.months>1?'/'+(+d.slice(5,7)):'')),datasets:dsM},options:om})}
+   chart('cMitraDay',{type:'bar',data:{labels:days.map(d=>+d.slice(8)+(R.months>1?'/'+(+d.slice(5,7)):'')),datasets:dsM},options:om});
+   {const lg=$('#cMDlg');if(lg){lg.innerHTML=dsM.map((x,i)=>`<button type="button" class="clg-it" data-ci="${i}" title="${esc(x.label)}"><i style="background:${x.backgroundColor}"></i><span>${esc(x.label)}</span><b>${nf(x.data.reduce((a,b)=>a+b,0))}</b></button>`).join('');
+     lg.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{const c=charts.cMitraDay;if(!c)return;const i=+b.dataset.ci;const v=c.isDatasetVisible(i);c.setDatasetVisibility(i,!v);c.update();b.classList.toggle('off',v)})}}}
   $$('#dBody th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;S.sort={k,d:S.sort.k===k?-S.sort.d:(k==='rank'||k==='tim'||k==='mitra'||k==='jenis'||k==='sta'?1:-1)};renderView()});
   $$('#dBody [data-mf]').forEach(a=>a.onclick=()=>{setTimeout(()=>{$('#pMitra').value=a.dataset.mf;renderPipe()},50)});
   kpiIcons();dashWO(R,fm,dj);
@@ -1837,9 +1936,9 @@ function renderHome(){
     <div class="kpi"><div class="k">Estimasi tagihan bulan ini</div><div class="v">${rpS(est)}</div><div class="d">gaji wilayah · prorata target</div></div>
     <div class="kpi"><div class="k">Dibayar ${esc(perLabel(prev))}</div><div class="v">${rpS(paidPrev)}</div><div class="d">${bPrev.filter(b=>b.status==='Dibayar').length}/${bPrev.length} invoice · ${openB.length} belum lunas</div></div>`,
    mitra:`<div class="card" style="padding:0;margin-bottom:22px"><div style="padding:16px 18px 10px"><h2>Ringkasan per mitra</h2></div>
-     <div class="tbl-wrap" style="border:0;border-top:1px solid var(--line);border-radius:0 0 12px 12px"><table><thead><tr><th>Mitra</th><th class="ctr"><span class="jdot ikr"></span>Tim IKR</th><th class="ctr"><span class="jdot sls"></span>Tim Sales</th><th class="ctr" title="Tim yang sudah didaftarkan mitra tapi belum selesai verifikasi">Proses daftar</th><th class="ctr">Aktif</th><th title="Tanggal akun tim pertama mitra ini aktif dan sudah berapa lama">Akun pertama aktif</th><th class="ctr">HC bulan ini</th><th class="ctr">Capaian rata²</th><th class="rt">Estimasi</th><th class="rt">Dibayar bln lalu</th></tr></thead><tbody>
-     ${mit.map((x,k)=>{const cell=(key,v,txt)=>`<td class="ctr"><button type="button" class="mcell ${v?'':'z'}" data-mx="${k}" data-key="${key}" ${v?'':'disabled'}>${txt}</button></td>`;
-       return `<tr data-mrow="${k}"><td style="min-width:170px"><a href="#tracking" data-mf="${esc(x.m)}"><b>${esc(x.m)}</b></a></td>${cell('ikr',x.ikr,x.ikr)}${cell('sls',x.sls,x.sls)}${cell('onb',x.onb,x.onb||'–')}${cell('a',x.a,x.a)}<td style="white-space:nowrap">${x.first?`${fmtD(x.first)}<div class="lama">${esc(lama(x.first))}</div>`:'<span class="sub2">–</span>'}</td>${cell('hc',x.hc,nf(x.hc))}<td class="ctr"><button type="button" class="mcell ${x.cap!=null?'':'z'}" data-mx="${k}" data-key="cap" ${x.cap!=null?'':'disabled'}><span class="cap-bar" style="--kc2:${x.cap>=.8?'#3d9a4f':x.cap>=.4?'#d08a1e':'#c4553a'}"><i><b style="width:${Math.min(100,(x.cap||0)*100)}%"></b></i>${pct(x.cap)}</span></button></td><td class="rt">${rp(x.est)}</td><td class="rt">${rp(x.paid)}</td></tr>`}).join('')}
+     <div class="tbl-wrap msum"><table class="mtbl"><thead><tr><th>Mitra</th><th class="num"><span class="jdot ikr"></span>Tim IKR</th><th class="num"><span class="jdot sls"></span>Tim Sales</th><th class="num" title="Tim yang sudah didaftarkan mitra tapi belum selesai verifikasi">Proses daftar</th><th class="num">Tim aktif</th><th title="Tanggal akun tim pertama mitra ini aktif dan sudah berapa lama">Akun pertama aktif</th><th class="num">HC bulan ini</th><th>Capaian rata-rata</th><th class="num">Estimasi tagihan</th><th class="num">Dibayar bulan lalu</th></tr></thead><tbody>
+     ${mit.map((x,k)=>{const cell=(key,v,txt)=>`<td class="num"><button type="button" class="mcell ${v?'':'z'}" data-mx="${k}" data-key="${key}" ${v?'':'disabled'}>${txt}</button></td>`;
+       return `<tr data-mrow="${k}"><td class="mname"><a class="mlink" href="#tracking" data-mf="${esc(x.m)}">${esc(x.m)}</a></td>${cell('ikr',x.ikr,x.ikr)}${cell('sls',x.sls,x.sls)}${cell('onb',x.onb,x.onb||'–')}${cell('a',x.a,x.a)}<td style="white-space:nowrap">${x.first?`${fmtD(x.first)}<span class="lama">${esc(lama(x.first))}</span>`:'<span class="sub2">–</span>'}</td>${cell('hc',x.hc,nf(x.hc))}<td class="capc"><button type="button" class="mcell ${x.cap!=null?'':'z'}" data-mx="${k}" data-key="cap" ${x.cap!=null?'':'disabled'}><span class="cap-bar" style="--kc2:${x.cap>=.8?'#2f8a4a':x.cap>=.4?'#c7861d':'#c4553a'}"><i><b style="width:${Math.min(100,(x.cap||0)*100)}%"></b></i><em>${pct(x.cap)}</em></span></button></td><td class="num">${rp(x.est)}</td><td class="num">${rp(x.paid)}</td></tr>`}).join('')}
      </tbody></table></div></div>`};
 }
 
