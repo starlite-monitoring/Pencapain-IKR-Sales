@@ -1062,7 +1062,7 @@ async function sbApi(action,b){
       chk(r)}return{ok:true,warn}}
   case 'admin_wo':{const a=b.periode+'-01',e=ymd(new Date(+b.periode.slice(0,4),+b.periode.slice(5),0));let out=[],from=0;
     try{let A=[],f=0;for(;;){const r=await sb.from('mitra_wo_api').select('*').gte('tanggal',a).lte('tanggal',e).order('tanggal',{ascending:false}).range(f,f+999);if(r.error)throw r.error;A=A.concat(r.data||[]);if((r.data||[]).length<1000)break;f+=1000}
-      if(A.length)return A.map(w=>{const o={};for(const k in w)o[k]=w[k]==null?'':s2(w[k]);return{...o,sumber:'api',status_pengerjaan:/^waiting/.test(o.status_pelanggan)?'Belum aktivasi':''}})}catch(e){console.warn('mitra_wo_api',e.message||e)}
+      if(A.length)return A.map(w=>{const o={};for(const k in w)o[k]=w[k]==null?'':s2(w[k]);return{...o,nama_ikr:o.tim_id?'TIM:'+o.tim_id:o.nama_ikr,akun_tim:o.nama_ikr,sumber:'api',status_pengerjaan:/^waiting/.test(o.status_pelanggan)?'Belum aktivasi':''}})}catch(e){console.warn('mitra_wo_api',e.message||e)}
     for(;;){const d=chk(await sb.from('mitra_wo').select('*').gte('tanggal',a).lte('tanggal',e).order('tanggal',{ascending:false}).range(from,from+999));out=out.concat(d);if(d.length<1000)break;from+=1000}
     return out.map(w=>({...w,tanggal:s2(w.tanggal),durasi:w.durasi==null?null:+w.durasi}))}
   case 'admin_wo_tarik':{let off=0,akun=0,pel=0,fn='mitra_wo_api_tarik';
@@ -2480,7 +2480,7 @@ async function parseWO(file){await loadXLSX();const wb=XLSX.read(await file.arra
     const base=o.selesai||o.tgl_kunjungan||o.tgl_terbit;o.tanggal=base?ymd(new Date(base)):null;o.dihitung=!!o.tanggal&&woCount(o,c);seen.set(id,o)});
   return [...seen.values()]}
 function woTimMap(tims){const m={},T=tims.filter(t=>t.status!=='Ditolak'),add=(k,t,i)=>{k=String(k||'').trim().toUpperCase();if(k&&!m[k])m[k]={t,i}};
-  T.forEach(t=>{add(t.id_akun_1,t,1);add(t.id_akun_2,t,2);add(t.username_akun_1,t,1);add(t.email_1,t,1);add(t.email_2,t,2)});
+  T.forEach(t=>{add('TIM:'+t.id,t,1);add(t.id_akun_1,t,1);add(t.id_akun_2,t,2);add(t.username_akun_1,t,1);add(t.email_1,t,1);add(t.email_2,t,2)});
   T.forEach(t=>{add(t.nama_1,t,1);add(t.nama_2,t,2)});return m}
 const IWO={per:'',mitra:'',st:'',q:'',cache:{}};
 async function renderInput(){
@@ -2550,7 +2550,7 @@ function drawWO(){
   const W=IWO.cache[IWO.per]||[];const M=woTimMap(S.admin.tims);const q=IWO.q.trim().toLowerCase();
   const R=W.map(w=>({...w,m:M[String(w.nama_ikr||'').trim().toUpperCase()]||null})).filter(w=>w.m&&(!IWO.mitra||w.m.t.mitra===IWO.mitra));
   const L=R.filter(w=>WOST[IWO.st]?woGrp(w)===IWO.st:IWO.st==='hc'?w.dihitung:IWO.st==='no'?!w.dihitung:IWO.st==='sla'?/exceed/i.test(w.status_sla):IWO.st==='un'?!w.m:true)
-    .filter(w=>!q||[w.id_wo,w.nama_ikr,w.nama_sales,w.sales_asli,w.ikr_asli,w.akun_sales,w.akun_ikr,w.id_pelanggan,w.nama_pelanggan,w.stasiun,w.mitra_pelanggan,w.partner,w.no_telp,w.m?aName(w.m.t):'',w.m?w.m.t.nama_1:'',w.m?w.m.t.nama_2:'',w.m?w.m.t.mitra:''].join(' ').toLowerCase().includes(q))
+    .filter(w=>!q||[w.id_wo,w.nama_ikr,w.nama_sales,w.sales_asli,w.ikr_asli,w.akun_sales,w.akun_ikr,w.akun_tim,w.id_pelanggan,w.nama_pelanggan,w.stasiun,w.mitra_pelanggan,w.partner,w.no_telp,w.m?aName(w.m.t):'',w.m?w.m.t.nama_1:'',w.m?w.m.t.nama_2:'',w.m?w.m.t.mitra:''].join(' ').toLowerCase().includes(q))
     .sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal))||String(a.nama_ikr).localeCompare(String(b.nama_ikr)));
   const P=[...new Map(L.map(w=>[String(w.id_wo).startsWith('CUST-')?'c'+w.id_pelanggan:w.id_wo,w])).values()];IWO.rows=P;
   const hc=R.filter(w=>w.dihitung).length,no=R.length-hc,sla=R.filter(w=>/exceed/i.test(w.status_sla)).length,un=new Set(R.filter(w=>!w.m).map(w=>w.nama_ikr)).size;
@@ -2572,12 +2572,12 @@ function drawWO(){
    ${P.slice(0,3000).map(w=>`<tr><td>${esc(w.sales_asli||w.nama_sales||'–')}</td><td>${esc(w.ikr_asli||(w.sumber==='api'?'':w.nama_ikr)||'–')}</td><td>${esc(w.mitra_pelanggan||(w.m?w.m.t.mitra:w.partner)||'–')}</td><td>${esc(w.stasiun||'–')}</td><td class="mono">${esc(w.id_pelanggan||'–')}</td><td>${esc(w.nama_pelanggan||'–')}</td><td>${w.tgl_daftar?fmtD(String(w.tgl_daftar).slice(0,10)):'–'}</td><td>${w.sumber==='api'?(w.tgl_aktif?fmtD(w.tgl_aktif):'–'):w.tanggal&&w.status_pengerjaan!=='Belum aktivasi'?fmtD(w.tanggal):'–'}</td><td style="white-space:nowrap">${pill(...stPel(w))}</td><td class="mono">${esc(w.no_telp||'–')}</td><td style="min-width:240px">${esc(w.alamat||'–')}</td></tr>`).join('')||`<tr><td colspan="11" class="empty">${RU.length?'Tidak ada pelanggan yang cocok dengan pencarian / filter ini.':'Belum ada data untuk periode ini. Klik Tarik data terbaru di kanan atas.'}</td></tr>`}
    </tbody></table></div></div>
    ${(()=>{const act=S.admin.tims.filter(t=>t.status==='Aktif'&&(!IWO.mitra||t.mitra===IWO.mitra));const cnt={},ak={};RU.forEach(w=>{if(!w.m)return;const id=w.m.t.id;cnt[id]=(cnt[id]||0)+1;if(woGrp(w)==='akt')ak[id]=(ak[id]||0)+1});
-     const L=act.map(t=>({t,ids:[...new Set([t.id_akun_1,t.id_akun_2,t.username_akun_1,t.email_1,t.email_2].map(v=>String(v||'').trim()).filter(Boolean))].join(' / '),n:cnt[t.id]||0,a:ak[t.id]||0})).sort((a,b)=>(!a.ids)-(!b.ids)||(a.n>0)-(b.n>0)||a.t.mitra.localeCompare(b.t.mitra));
-     const noId=L.filter(x=>!x.ids).length,zero=L.filter(x=>x.ids&&!x.n).length;
-     return `<details class="card" style="margin-bottom:16px"><summary style="cursor:pointer;font-weight:700">Cek akun tim di dashboard · ${nf(L.length)} tim aktif${noId?` · <span style="color:var(--bad)">${noId} tanpa ID / email</span>`:''}${zero?` · <span style="color:var(--warn)">${zero} belum ada pelanggan ${esc(perLabel(IWO.per))}</span>`:''}</summary>
-      <p class="sub2" style="margin:8px 0">Semua tim yang terdaftar (kecuali Ditolak) ditarik otomatis berdasarkan ID akun, email, atau nama akun di bawah ini. Jika jumlahnya 0 padahal di aplikasi ada pelanggan, periksa penulisan ID akun / email tim (mis. <span class="mono">SLC0011</span>).</p>
+     const L=act.map(t=>({t,nm:t.nama_1,ids:[...new Set([t.id_akun_1,t.id_akun_2,t.username_akun_1,t.email_1,t.email_2].map(v=>String(v||'').trim()).filter(Boolean))].join(' / '),n:cnt[t.id]||0,a:ak[t.id]||0})).sort((a,b)=>(!a.ids&&!a.nm)-(!b.ids&&!b.nm)||(a.n>0)-(b.n>0)||a.t.mitra.localeCompare(b.t.mitra));
+     const noId=L.filter(x=>!x.ids&&!x.t.nama_1).length,zero=L.filter(x=>!x.n).length;
+     return `<details class="card" style="margin-bottom:16px"><summary style="cursor:pointer;font-weight:700">Cek akun tim di dashboard · ${nf(L.length)} tim aktif${noId?` · <span style="color:var(--bad)">${noId} tanpa ID / nama</span>`:''}${zero?` · <span style="color:var(--warn)">${zero} belum ada pelanggan ${esc(perLabel(IWO.per))}</span>`:''}</summary>
+      <p class="sub2" style="margin:8px 0">Semua tim yang terdaftar (kecuali Ditolak) ditarik otomatis. Pelanggan dicocokkan lewat <b>nama</b> sales/IKR dulu (jadi 2 orang yang memakai 1 ID tetap terpisah), lalu lewat ID akun / email. Jika jumlahnya 0 padahal di aplikasi ada pelanggan, periksa penulisan ID akun / email tim (mis. <span class="mono">SLC0011</span>).</p>
       <div class="tbl-wrap" style="max-height:420px"><table><thead><tr><th>Tim</th><th>Mitra</th><th>ID akun / email</th><th class="num">Pelanggan</th><th class="num">Sudah aktif</th></tr></thead><tbody>
-      ${L.map(x=>`<tr><td><b>${esc(aName(x.t))}</b> ${tag(x.t.jenis)}<div class="sub2">${esc(names(x.t))}</div></td><td>${esc(x.t.mitra)}</td><td class="mono">${x.ids?esc(x.ids):pill('belum ada ID / email','bad')}</td><td class="num">${x.ids&&!x.n?pill('0','warn'):nf(x.n)}</td><td class="num">${nf(x.a)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Belum ada tim aktif.</td></tr>'}
+      ${L.map(x=>`<tr><td><b>${esc(aName(x.t))}</b> ${tag(x.t.jenis)}<div class="sub2">${esc(names(x.t))}</div></td><td>${esc(x.t.mitra)}</td><td class="mono">${x.ids?esc(x.ids):x.t.nama_1?'<span class="sub2">dicocokkan lewat nama</span>':pill('belum ada ID / nama','bad')}</td><td class="num">${!x.n?pill('0','warn'):nf(x.n)}</td><td class="num">${nf(x.a)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Belum ada tim aktif.</td></tr>'}
       </tbody></table></div></details>`})()}
    <details class="card"><summary style="cursor:pointer;font-weight:700">Rekap HC harian per ID (semua sumber, termasuk Sales) · ${nf(A.length)} baris</summary>
    <div class="tbl-wrap" style="margin-top:10px;max-height:420px"><table><thead><tr><th>Tanggal</th><th>ID akun / Nama IKR</th><th>Tim</th><th class="num">Jumlah</th><th>Sumber</th><th></th></tr></thead><tbody>
