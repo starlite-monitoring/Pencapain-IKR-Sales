@@ -712,6 +712,21 @@ body.portalmode .topbar:has(.vtabs.hidden),body.formmode .topbar:has(.vtabs.hidd
   .clg{grid-template-columns:1fr 1fr}
 }
 @media (max-width:520px){.clg{grid-template-columns:1fr}#dStat .pie{margin:0 auto}}
+/* Ringkasan tracking IKR & Sales */
+.psum{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:16px 0}
+.psum:empty{display:none}
+.ps-c{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px}
+.ps-h{display:flex;align-items:center;gap:2px;font-weight:700;font-size:14px;margin-bottom:10px}.ps-h .sub2{margin-left:auto;font-weight:500}
+.ps-n{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px}
+.ps-n>div{border-left:1px solid var(--line);padding-left:12px}.ps-n>div:first-child{border-left:0;padding-left:0}
+.ps-n b{display:block;font-size:24px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.ps-n b.g{color:var(--good)}.ps-n b.w{color:var(--warn)}.ps-n b.r{color:var(--bad)}.ps-n b.m{color:var(--muted)}
+.ps-n small{font-size:12px;color:var(--text-2)}
+.trk-h .stats{align-items:center;gap:14px}
+.trk-h .stats .sj{display:inline-flex;align-items:center;white-space:nowrap}.trk-h .stats .sj b{margin-left:4px}
+.trk-h .stats .ssep{width:1px;height:16px;background:var(--line-2)}
+.trk-h .stats .st-a b{color:var(--good)}.trk-h .stats .rej b{color:var(--bad)}
+@media (max-width:900px){.trk-h .stats .ssep{display:none}.psum{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -890,6 +905,7 @@ body.portalmode .topbar:has(.vtabs.hidden),body.formmode .topbar:has(.vtabs.hidd
       </div>
     </div>
     <div class="flowbar" id="flowbar"></div>
+    <div class="psum" id="pSum"></div>
     <div id="pAlert"></div>
     <div id="pInbox"></div>
     <div style="display:flex;justify-content:flex-end;margin:-4px 0 10px"><label style="display:flex;gap:7px;align-items:center;font-size:12.5px;color:var(--text-2);cursor:pointer"><input type="checkbox" id="pArsip"> Tampilkan tim nonaktif</label></div>
@@ -1697,6 +1713,10 @@ function renderPipe(){
   const fb=$('#flowbar');fb.className='flowbar c3';
   fb.innerHTML=[['1 · Mitra submit',by('Daftar').length,'pendaftaran tim masuk · menunggu admin'],['2 · Verifikasi',by('Verifikasi').length,'cek data · isi ID IKR, kata sandi & rename'],['3 · Selesai',by('Aktif').length,'akun aktif · tim mulai bekerja']]
     .map(x=>`<div><div class="k">${x[0]}</div><div class="v">${x[1]}</div><div class="st">${x[2]}</div></div>`).join('');
+  {const PROC=['Daftar','Kontrak','Akun'];const box=(j,lbl,cl)=>{const A=T.filter(t=>t.jenis===j);const n=k=>A.filter(t=>k===PROC?PROC.includes(t.status):t.status===k).length;const na=n('Nonaktif');
+      return `<div class="ps-c"><div class="ps-h"><span class="jdot ${cl}"></span>${lbl}<span class="sub2">${A.length} tim terdaftar</span></div><div class="ps-n">
+        <div><b class="g">${n('Aktif')}</b><small>Aktif</small></div><div><b class="w">${n(PROC)}</b><small>Proses daftar</small></div><div><b class="r">${n('Ditolak')}</b><small>Ditolak</small></div><div><b class="m">${na}</b><small>Nonaktif</small></div></div></div>`};
+    $('#pSum').innerHTML=(pJ!=='Sales'?box('IKR','Tim IKR','ikr'):'')+(pJ!=='IKR'?box('Sales','Tim Sales','sls'):'')}
   $('#pAlert').innerHTML=noId.length?`<div class="alert">⚠ ${noId.length} tim aktif belum punya IKR/Sales ID — pencapaiannya belum terhitung: ${noId.map(t=>esc(aName(t))).join(', ')}</div>`:'';
   $('#pInbox').innerHTML=regInbox(true);$$('#pInbox [data-regv]').forEach(b=>b.onclick=()=>openEdit(b.dataset.regv));
   const isProc=t=>['Daftar','Kontrak','Akun'].includes(t.status);
@@ -1715,13 +1735,14 @@ function renderPipe(){
     const L=T.filter(t=>t.mitra===m);const vis=L.filter(t=>arsip||t.status!=='Nonaktif')
       .sort((a,b)=>TSTEPS.indexOf(pStage(a))-TSTEPS.indexOf(pStage(b))||aName(a).localeCompare(aName(b)));
     if((q||pJ)&&!vis.length)return'';
-    const akt=L.filter(t=>t.status==='Aktif').length,proc=L.filter(t=>['Daftar','Kontrak','Akun'].includes(t.status)).length;
+    const akt=L.filter(t=>t.status==='Aktif').length,proc=L.filter(t=>['Daftar','Kontrak','Akun'].includes(t.status)).length,rej=L.filter(t=>t.status==='Ditolak').length;
+    const aI=L.filter(t=>t.status==='Aktif'&&t.jenis==='IKR').length,aS=L.filter(t=>t.status==='Aktif'&&t.jenis==='Sales').length;
     const nI=vis.filter(t=>t.jenis==='IKR').length,nS=vis.filter(t=>t.jenis==='Sales').length;
     const open=auto||TRK_OPEN.has(m);
     const sub=(j,lbl)=>{const A=vis.filter(t=>t.jenis===j);if(!A.length)return'';const k=m+'|'+j;const so=!TRK_SUBX.has(k);
       return `<div class="trk-sub ${so?'open':''}"><button type="button" class="trk-sh" data-sub="${esc(k)}"><span class="car">▸</span><span class="jdot ${j==='Sales'?'sls':'ikr'}"></span><b>${lbl}</b><span class="sub2">${A.length} tim · ${A.filter(t=>['Daftar','Kontrak','Akun'].includes(t.status)).length} perlu diproses${A.some(t=>t.status==='Ditolak')?' · <span style="color:var(--bad)">'+A.filter(t=>t.status==='Ditolak').length+' ditolak</span>':''}</span></button>${so?A.map(row).join(''):''}</div>`};
     return `<div class="trk-g ${open?'open':''} ${vis.length?'':'noteam'}"><${vis.length?'button type="button" data-grp="'+esc(m)+'"':'div'} class="trk-h"><span class="car">${vis.length?'▸':''}</span><div class="ini">${esc(ini(m))}</div><div class="tt"><b>${esc(m)}</b><div class="sub2">${vis.length?`<span class="jdot ikr"></span>IKR ${nI} · <span class="jdot sls"></span>Sales ${nS} · ${nPers(vis)} personel`:'Belum ada tim terdaftar'}</div></div>
-      <div class="stats"><span class="${proc?'hot':''}"><b>${proc}</b> perlu diproses</span><span><b>${akt}</b> selesai</span></div></${vis.length?'button':'div'}>
+      <div class="stats"><span class="sj"><span class="jdot ikr"></span>IKR aktif <b>${aI}</b></span><span class="sj"><span class="jdot sls"></span>Sales aktif <b>${aS}</b></span><span class="ssep"></span><span class="st-a"><b>${akt}</b> aktif</span><span class="${proc?'hot':''}"><b>${proc}</b> proses</span><span class="${rej?'rej':''}"><b>${rej}</b> ditolak</span></div></${vis.length?'button':'div'}>
       ${open&&vis.length?sub('IKR','Tim IKR')+sub('Sales','Tim Sales'):''}</div>`}).join('')||'<div class="card empty">Tidak ada tim yang cocok.</div>');
   $$('#trk [data-grp]').forEach(b=>b.onclick=()=>{const m=b.dataset.grp;TRK_OPEN.has(m)?TRK_OPEN.delete(m):TRK_OPEN.add(m);renderPipe()});
   $$('#trk [data-sub]').forEach(b=>b.onclick=()=>{const k=b.dataset.sub;TRK_SUBX.has(k)?TRK_SUBX.delete(k):TRK_SUBX.add(k);renderPipe()});
