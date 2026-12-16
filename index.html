@@ -727,6 +727,49 @@ body.portalmode .topbar:has(.vtabs.hidden),body.formmode .topbar:has(.vtabs.hidd
 .trk-h .stats .ssep{width:1px;height:16px;background:var(--line-2)}
 .trk-h .stats .st-a b{color:var(--good)}.trk-h .stats .rej b{color:var(--bad)}
 @media (max-width:900px){.trk-h .stats .ssep{display:none}.psum{grid-template-columns:1fr}}
+
+/* Detail Pelanggan: kotak ringkasan putih */
+.wo4c{background:var(--surface)!important;color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:0 1px 3px rgba(16,24,40,.06);transition:border-color .15s,box-shadow .15s}
+.wo4c span{color:var(--text-2)}.wo4c small{color:var(--muted);opacity:1}
+.wo4c.c-all b{color:var(--text)}.wo4c.c-sls b{color:var(--c-sls)}.wo4c.c-ikr b{color:var(--c-ikr)}.wo4c.c-akt b{color:var(--good)}.wo4c.c-blm b{color:#c2410c}
+html[data-theme=dark] .wo4c.c-blm b{color:#f59e5b}html[data-theme=dark] .wo4c.c-akt b{color:#5fd08a}
+.wo4c[data-wst]:hover{border-color:var(--line-2)!important}
+.wo4c.on{border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent-soft)}
+.wo-flt .rp-btn,.wo-flt input,.wo-flt select{height:40px;box-sizing:border-box}
+/* Tombol & popup rentang tanggal */
+.rp-btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:13.5px;font-weight:600;color:var(--text);background:var(--surface);border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;min-width:210px;cursor:pointer;text-align:left}
+.rp-btn span{flex:1}.rp-btn svg{color:var(--text-2);flex:none}.rp-btn:hover{border-color:var(--accent)}
+.rp-pop{position:absolute;z-index:200;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px rgba(15,23,42,.18);padding:16px;width:600px;max-width:calc(100vw - 16px)}
+.rp-in{display:flex;align-items:center;gap:10px}.rp-in input{flex:1;padding:9px 12px;border-radius:10px}.rp-in span{font-size:13px;color:var(--text-2)}
+.rp-q{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
+.rp-q button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--surface-2);color:var(--text-2);border-radius:999px;padding:5px 12px;cursor:pointer}
+.rp-q button:hover{border-color:var(--line-2);color:var(--text)}.rp-q button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.rp-cal{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:26px;padding-top:4px}
+.rp-nav{position:absolute;top:2px;left:0;width:30px;height:30px;border:0;background:none;color:var(--text);font-size:22px;line-height:1;border-radius:8px;cursor:pointer}.rp-nav.r{left:auto;right:0}.rp-nav:hover{background:var(--surface-2)}
+.rp-t{text-align:center;font-weight:700;font-size:14px;height:30px;line-height:30px;margin-bottom:6px}
+.rp-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px 0;text-align:center}
+.rp-g i{font-style:normal;font-size:11.5px;color:var(--muted);padding:4px 0}
+.rp-g button{font:inherit;font-size:13px;height:34px;border:1px solid transparent;background:none;color:var(--text);border-radius:8px;cursor:pointer}
+.rp-g button:hover{background:var(--surface-2)}
+.rp-g button.td{border-color:var(--accent)}
+.rp-g button.in{background:var(--accent-soft);border-radius:0}
+.rp-g button.s,.rp-g button.e{background:var(--accent);color:#fff;font-weight:700}
+.rp-f{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.rp-all{font:inherit;font-size:13px;border:0;background:none;color:var(--text-2);cursor:pointer;padding:6px 4px}.rp-all:hover{color:var(--accent)}
+@media (max-width:640px){.rp-cal{grid-template-columns:1fr}.rp-cal .rp-m:not(:last-of-type){display:none}.rp-btn{min-width:0;width:100%}}
+/* Halaman login: kartu rapi di tengah */
+.auth-side{background:#f5f7fb}
+.auth-form{max-width:380px;background:#fff;border:1px solid #e3e8f0;border-radius:16px;padding:36px 34px 28px;box-shadow:0 12px 32px rgba(15,23,42,.07);text-align:center}
+.auth-mark img{height:58px;margin:0 auto 22px}
+.auth-form h2{text-align:center}.auth-sub{text-align:center;margin-bottom:26px}
+.auth-f{text-align:left;margin-bottom:16px}
+.auth-f input{border:1px solid #dbe1ea;border-radius:8px;padding:10px 12px;background:#fff}
+.auth-f input:focus{border-color:#0d47a8;box-shadow:0 0 0 3px rgba(13,71,168,.12)}
+.auth-btn{margin-top:6px;padding:12px 16px}
+.auth-alt{margin-top:16px}
+html[data-theme=dark] .auth-side{background:#0b1220}html[data-theme=dark] .auth-form{background:#111827;border-color:#1f2a3c;box-shadow:none}
+html[data-theme=dark] .auth-f input{background:#0f172a;border-color:#334155}
+@media (max-width:860px){.auth-form{padding:28px 22px 22px}}
 </style>
 </head>
 <body>
@@ -1021,7 +1064,10 @@ async function sbApi(action,b){
   case 'portal':{const r=await sb.rpc('mitra_portal',{p_token:b.token});if(r.error)throw new Error(/tidak valid|nonaktif/i.test(r.error.message)?r.error.message:'Link tidak valid atau sudah dinonaktifkan');
     const d=r.data||{};d.tims=(d.tims||[]).map(t=>{const o={};for(const k in t)o[k]=s2(t[k]);return o});
     try{const u=await sb.rpc('mitra_portal_username',{p_token:b.token});if(!u.error&&Array.isArray(u.data)){const m={};u.data.forEach(x=>m[String(x.id)]=s2(x.username));d.tims.forEach(t=>{if(!String(t.username_akun_1||'').trim()&&m[t.id])t.username_akun_1=m[t.id]})}}catch(e){}d.ach=(d.ach||[]).map(a=>({tanggal:s2(a.tanggal),id_akun:s2(a.id_akun),jumlah:+a.jumlah||0}));
-    d.invoices=(d.invoices||[]).map(x=>({...x,periode:s2(x.periode),tgl_ajukan:s2(x.tgl_ajukan),tgl_bayar:s2(x.tgl_bayar),catatan_finance:s2(x.catatan_finance),catatan:s2(x.catatan),nilai:+x.nilai||0,jumlah:+x.jumlah||0,nilai_bayar:x.nilai_bayar==null?null:+x.nilai_bayar,tim_ids:Array.isArray(x.tim_ids)?x.tim_ids.map(String):[]}));const cf={};Object.entries(d.config||{}).forEach(([k,v])=>cf[k]=s2(v));d.config=cf;return d}
+    d.invoices=(d.invoices||[]).map(x=>({...x,periode:s2(x.periode),tgl_ajukan:s2(x.tgl_ajukan),tgl_bayar:s2(x.tgl_bayar),catatan_finance:s2(x.catatan_finance),catatan:s2(x.catatan),nilai:+x.nilai||0,jumlah:+x.jumlah||0,nilai_bayar:x.nilai_bayar==null?null:+x.nilai_bayar,tim_ids:Array.isArray(x.tim_ids)?x.tim_ids.map(String):[]}));const cf={};Object.entries(d.config||{}).forEach(([k,v])=>cf[k]=s2(v));d.config=cf;
+    try{const n=new Date(),a0=ymd(new Date(n.getFullYear(),n.getMonth()-1,1)),b0=ymd(new Date(n.getFullYear(),n.getMonth()+1,0));const w=await sb.rpc('mitra_portal_wo_api',{p_token:b.token,p_dari:a0,p_sampai:b0});
+      if(!w.error&&Array.isArray(w.data)&&w.data.length){const rows=w.data.map(apiRow),ms=new Set(rows.map(r=>String(r.tanggal).slice(0,7)).filter(Boolean));d.ach=d.ach.filter(a=>!ms.has(a.tanggal.slice(0,7))).concat(achFromApi(rows,d.tims));d.woApi={};rows.forEach(r=>{const m=String(r.tanggal).slice(0,7);(d.woApi[m]=d.woApi[m]||[]).push(r)});d.woApiMs=[...ms]}}catch(e){console.warn('mitra_portal_wo_api',e)}
+    return d}
   case 'portal_invoice':{
     const dir='inv/'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+rnd4());const p={id:b.id||'',periode:b.periode,tim_ids:b.tim_ids||[],jumlah:b.jumlah,nilai:b.nilai,rincian:b.rincian||null,catatan:b.catatan||''};
     for(const i of [1,2,3]){const f=b.files[i];if(!f)continue;const blob=await (await fetch(f.data)).blob();if(blob.size>10*1024*1024)throw new Error('File maksimal 10 MB');
@@ -1062,7 +1108,7 @@ async function sbApi(action,b){
       chk(r)}return{ok:true,warn}}
   case 'admin_wo':{const a=b.periode+'-01',e=ymd(new Date(+b.periode.slice(0,4),+b.periode.slice(5),0));let out=[],from=0;
     try{let A=[],f=0;for(;;){const r=await sb.from('mitra_wo_api').select('*').gte('tanggal',a).lte('tanggal',e).order('tanggal',{ascending:false}).range(f,f+999);if(r.error)throw r.error;A=A.concat(r.data||[]);if((r.data||[]).length<1000)break;f+=1000}
-      if(A.length)return A.map(w=>{const o={};for(const k in w)o[k]=w[k]==null?'':s2(w[k]);return{...o,nama_ikr:o.tim_id?'TIM:'+o.tim_id:o.nama_ikr,akun_tim:o.nama_ikr,sumber:'api',status_pengerjaan:/^waiting/.test(o.status_pelanggan)?'Belum aktivasi':''}})}catch(e){console.warn('mitra_wo_api',e.message||e)}
+      if(A.length)return A.map(apiRow)}catch(e){console.warn('mitra_wo_api',e.message||e)}
     for(;;){const d=chk(await sb.from('mitra_wo').select('*').gte('tanggal',a).lte('tanggal',e).order('tanggal',{ascending:false}).range(from,from+999));out=out.concat(d);if(d.length<1000)break;from+=1000}
     return out.map(w=>({...w,tanggal:s2(w.tanggal),durasi:w.durasi==null?null:+w.durasi}))}
   case 'admin_wo_tarik':{let off=0,akun=0,pel=0,fn='mitra_wo_api_tarik';
@@ -1075,7 +1121,9 @@ async function sbApi(action,b){
   case 'mitra_login':{const r=await sb.rpc('mitra_login',{p_username:b.username,p_password:b.password});if(r.error)throw new Error(r.error.message);if(!r.data||!r.data.ok)throw new Error((r.data&&r.data.msg)||'Login gagal');return{token:r.data.token}}
   case 'reg_history':{const r=await sb.rpc('mitra_riwayat',{p_id:b.id});if(r.error)throw new Error(/function|does not exist|schema cache/i.test(r.error.message)?'fungsi mitra_riwayat belum dibuat di database':r.error.message);return (r.data||[]).map(t=>{const o={};for(const k in t)o[k]=s2(t[k]);return o})}
   case 'admin_mitra_login':{chk(await sb.rpc('mitra_set_login',{p_mitra:b.mitra,p_username:b.username,p_password:b.password||''}));return{ok:true}}
-  case 'portal_wo':{const r=await sb.rpc('mitra_portal_wo',{p_token:b.token,p_periode:b.periode});if(r.error)throw new Error(r.error.message);return (r.data||[]).map(w=>({...w,tanggal:s2(w.tanggal),durasi:w.durasi==null?null:+w.durasi}))}
+  case 'portal_wo':{if(PORTAL&&PORTAL.woApiMs&&PORTAL.woApiMs.includes(b.periode))return PORTAL.woApi[b.periode]||[];
+    try{const e=ymd(new Date(+b.periode.slice(0,4),+b.periode.slice(5),0));const w=await sb.rpc('mitra_portal_wo_api',{p_token:b.token,p_dari:b.periode+'-01',p_sampai:e});if(!w.error&&Array.isArray(w.data)&&w.data.length)return w.data.map(apiRow)}catch(x){}
+    const r=await sb.rpc('mitra_portal_wo',{p_token:b.token,p_periode:b.periode});if(r.error)throw new Error(r.error.message);return (r.data||[]).map(w=>({...w,tanggal:s2(w.tanggal),durasi:w.durasi==null?null:+w.durasi}))}
   case 'admin_ach_add':{
     const have=new Set(S.admin.ach.map(a=>a.tanggal+'|'+a.id_akun.toUpperCase()+'|'+a.sumber));const map=new Map();
     b.rows.forEach(([d,id,j])=>{const r={tanggal:d,id_akun:String(id).trim().toUpperCase(),jumlah:+j,sumber:b.sumber};map.set(r.tanggal+'|'+r.id_akun+'|'+r.sumber,r)});
@@ -1134,13 +1182,22 @@ const mitraAll=()=>[...new Set([...mitraList(),...String(cfg().mitra_semua||'').
 const WIL=[['Jawa Barat','gaji_jabar','maks_jabar'],['Jawa Tengah','gaji_jateng','maks_jateng'],['Jawa Timur','gaji_jatim','maks_jatim'],['Jabodetabek','gaji_jabo','maks_jabo']];
 const wilOf=t=>(WIL.find(w=>w[0]===t.wilayah)||WIL[0])[0];
 function workdays(a,b,hk){let n=0;for(let d=new Date(a+'T00:00');ymd(d)<=b;d.setDate(d.getDate()+1)){const w=d.getDay();if(w===0||(hk===5&&w===6))continue;n++}return n}
+const upk=v=>String(v||'').trim().toUpperCase();
+function achMem(a,t){if(a.tim_id){if(String(a.tim_id)!==String(t.id))return 0;const k=upk(a.id_akun);return k&&k===upk(t.id_akun_2)&&k!==upk(t.id_akun_1)?2:1}
+  const k=upk(a.id_akun);if(!k)return 0;return k===upk(t.id_akun_1)?1:k===upk(t.id_akun_2)?2:0}
+/* Baris pelanggan dari API (mitra_wo_api) → format dashboard */
+function apiRow(w){const o={};for(const k in w)o[k]=w[k]==null?'':s2(w[k]);return{...o,nama_ikr:o.tim_id?'TIM:'+o.tim_id:o.nama_ikr,akun_tim:o.nama_ikr,sumber:'api',status_pengerjaan:/^waiting/.test(o.status_pelanggan)?'Belum aktivasi':''}}
+/* HC per tim per hari dari pelanggan berstatus aktif (sama dengan dashboard super admin) */
+function achFromApi(rows,tims){const ok=new Set(tims.filter(t=>t.status!=='Ditolak').map(t=>String(t.id)));const T={};tims.forEach(t=>T[t.id]=t);const g=new Map(),seen=new Set();
+  rows.forEach(w=>{if(!ok.has(String(w.tim_id))||seen.has(w.id_wo)||String(w.status_pelanggan).trim().toLowerCase()!=='active')return;seen.add(w.id_wo);const d=String(w.tanggal).slice(0,10);if(!d)return;
+    const k=w.tim_id+'|'+d;const o=g.get(k)||{tanggal:d,id_akun:T[w.tim_id].id_akun_1||T[w.tim_id].id_akun_2||'',jumlah:0,sumber:'wo',tim_id:String(w.tim_id)};o.jumlah++;g.set(k,o)});return[...g.values()]}
 function calcPure(t,per,ach,c){
   const a=per+'-01',bEnd=ymd(new Date(+per.slice(0,4),+per.slice(5),0)),hk=+c.hari_kerja===5?5:6;
   let s=a,e=bEnd;if(t.pkwt_mulai&&t.pkwt_mulai>s)s=t.pkwt_mulai;if(t.pkwt_selesai&&t.pkwt_selesai<e)e=t.pkwt_selesai;
   const wdTot=workdays(a,bEnd,hk),wd=s<=e?workdays(s,e,hk):0,f=wdTot?wd/wdTot:0;
   const W=WIL.find(w=>w[0]===t.wilayah)||WIL[0];const G=+c[W[1]]||0,M=+c[W[2]]||0,sales=t.jenis==='Sales';
-  const hcOf=id=>{const k=String(id||'').trim().toUpperCase();return k?ach.reduce((x,r)=>String(r.id_akun).trim().toUpperCase()===k&&r.tanggal.startsWith(per)?x+(+r.jumlah||0):x,0):0};
-  const ppl=mems(t).map(i=>({i,nama:t['nama_'+i],id:t['id_akun_'+i],hc:hcOf(t['id_akun_'+i])}));
+  const hcOf=i=>ach.reduce((x,r)=>r.tanggal.startsWith(per)&&achMem(r,t)===i?x+(+r.jumlah||0):x,0);
+  const ppl=mems(t).map(i=>({i,nama:t['nama_'+i],id:t['id_akun_'+i],hc:hcOf(i)}));
   const hc=ppl.reduce((s,x)=>s+x.hc,0),n=ppl.length||1;
   /* Aturan bayar PER TIM per bulan:
      - capai/lebih dari target  → dibayar penuh sesuai budget wilayah (Jabo & Jabar 3 jt, Jatim & Jateng 2 jt)
@@ -1382,7 +1439,7 @@ async function dashWO(R,fm,dj){const el=$('#dWO');if(!el||!S.admin)return;
     +card('WO sudah aktif',nf(akt.length),`${W.length?pct(akt.length/W.length):'–'} dari total WO`,'akt')
     +card('WO aktif hari ini',nf(hi.length),fmtD(today)+(today>=R.a&&today<=R.b?'':' · di luar periode'),'akt')
     +card('WO belum aktivasi',nf(blm.length),'menunggu pembayaran / jadwal pasang / IKR','blm');
-  el.querySelectorAll('[data-wst]').forEach(c=>c.onclick=()=>{IWO.st=c.dataset.wst;IWO.mitra=fm||'';IWO.per=ms[ms.length-1];location.hash='#input'});
+  el.querySelectorAll('[data-wst]').forEach(c=>c.onclick=()=>{IWO.st=c.dataset.wst;IWO.mitra=fm||'';IWO.per=ms[ms.length-1];IWO.all=false;IWO.rper='';location.hash='#input'});
   const st=$('#dStat');if(st){const ORD=[['Aktif','#1f9d55'],['Menunggu Jadwal Pasang','#e0a92e'],['Penugasan IKR','#2a78d6'],['Menunggu Pembayaran','#8b5cf6'],['Isolir','#ea7a1a'],['Batal Instalasi','#c42b2b'],['Dismantle','#64748b']];
     const cnt={};W.forEach(w=>{let l=w.status_pelanggan?stPel(w)[0]:'Lainnya';if(l==='Aktif'&&!w.m)l='Aktif · akun belum terhubung';cnt[l]=(cnt[l]||0)+1});
     const L=[...ORD.map(([l,c])=>[l,c,cnt[l]||0]),...Object.keys(cnt).filter(k=>!ORD.some(o=>o[0]===k)).map(k=>[k,'#94a3b8',cnt[k]])].filter(x=>x[2]>0);
@@ -1390,7 +1447,7 @@ async function dashWO(R,fm,dj){const el=$('#dWO');if(!el||!S.admin)return;
     const grp={akt:'akt','Menunggu Jadwal Pasang':'blm','Penugasan IKR':'blm','Menunggu Pembayaran':'blm'};
     st.innerHTML=tot?`<h2>Status pelanggan</h2><p class="sub">${esc(perLabel(ms[ms.length-1]))}</p><div class="pie-wrap"><div class="pie" style="background:conic-gradient(${seg})"><div class="pie-c"><b>${nf(tot)}</b><small>Total WO</small></div></div>
       <div class="pie-lg">${L.map(([l,c,n])=>`<button type="button" class="pie-it" data-pl="${l==='Aktif'?'akt':grp[l]||'lain'}"><i style="background:${c}"></i><span>${esc(l)}</span><b>${nf(n)}</b><small>${pct(n/tot)}</small></button>`).join('')}</div></div>`:'';
-    st.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{IWO.st=b.dataset.pl;IWO.mitra=fm||'';IWO.per=ms[ms.length-1];location.hash='#input'})}
+    st.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{IWO.st=b.dataset.pl;IWO.mitra=fm||'';IWO.per=ms[ms.length-1];IWO.all=false;IWO.rper='';location.hash='#input'})}
   kpiIcons()}
 function kpiIcons(){$$('#dBody .kpi').forEach(el=>{if(el.querySelector('.ki'))return;const k=(el.querySelector('.k')?.textContent||'').toLowerCase();
   const [ic,col]=/total wo/.test(k)?['list','#475569']:/hari ini/.test(k)?['bolt','#d97706']:/sudah aktif/.test(k)?['check','#1f9d55']:/belum aktivasi/.test(k)?['clock','#c2410c']:/tim aktif/.test(k)?['users','#2a78d6']:/hc bulan/.test(k)?['trend','#159a8c']:/estimasi/.test(k)?['bill','#e07b16']:/dibayar/.test(k)?['cash','#1f9d55']
@@ -1656,7 +1713,7 @@ function stepper(t,st){const idx=TSTEPS.indexOf(st);
     const dd=(idx<0||i<=idx)?stepDate(t,s):'';const det=dd||(i===idx?stageDetail(t,st):'');
     return `<div class="s ${cls}"><i>${i<idx||fin?'✓':i+1}</i>${TLBL[s]}${det?`<span class="dt">${esc(det)}</span>`:''}</div>`}).join('')}</div>`}
 const actOf=t=>{const ids=new Set([t.id_akun_1,t.id_akun_2].filter(Boolean).map(x=>x.toUpperCase()));const per=ymd(new Date()).slice(0,7);let all=0,m=0;
-  (S.admin?.ach||[]).forEach(a=>{if(a.tim_id===t.id||ids.has(String(a.id_akun||'').toUpperCase())){all+=a.jumlah;if(a.tanggal.startsWith(per))m+=a.jumlah}});return{all,m}};
+  (S.admin?.ach||[]).forEach(a=>{if(achMem(a,t)){all+=a.jumlah;if(a.tanggal.startsWith(per))m+=a.jumlah}});return{all,m}};
 const accMini=t=>{const a=actOf(t);const lb=t.jenis==='Sales'?(cfg().label_sales||'Aktivasi'):(cfg().label_ikr||'Home Connect');
   return `<div class="accm"><span>👤 Username</span><div><b class="mono" title="${esc(t.username_akun_1||t.email_1||'')}">${esc(t.username_akun_1||t.email_1||'–')}</b></div>
   <span>🔑 Kata sandi</span><div>${t.pass_akun_1?`<b class="mono pwv" data-pw="${esc(t.pass_akun_1)}">••••••</b> <button type="button" class="btn sm pwt">lihat</button>`:'<b style="color:var(--warn)">belum diisi</b>'}</div>
@@ -2136,11 +2193,11 @@ function endPortalReg(){PREG=null;$('#pregBar').classList.add('hidden');{const s
 let PSYNC=false;
 async function portalSync(force){
   if(PSYNC||!PORTAL||!PORTAL.token||document.hidden||!document.body.classList.contains('portalmode')||PREG)return;
-  if(!$('#ptPer')||$('#modalRoot').innerHTML.trim())return;const ae=document.activeElement;if(!force&&ae&&/INPUT|TEXTAREA/.test(ae.tagName))return;
+  if((!MITRA_HANYA_AKUN&&!$('#ptPer'))||$('#modalRoot').innerHTML.trim())return;const ae=document.activeElement;if(!force&&ae&&/INPUT|TEXTAREA/.test(ae.tagName))return;
   PSYNC=true;try{const P0=PORTAL;const d=await api('portal',{token:P0.token});if(PORTAL!==P0||$('#modalRoot').innerHTML.trim())return;
     const st=P=>Object.fromEntries((P.tims||[]).map(t=>[t.id,t.status+'|'+t.id_akun_1+'|'+t.id_akun_2+'|'+(t.pass_akun_1||'')+'|'+(t.pass_akun_2||'')]));const iv=P=>Object.fromEntries((P.invoices||[]).map(i=>[i.id,i.status]));
     const a0=st(P0),i0=iv(P0),s0=Object.fromEntries((P0.tims||[]).map(t=>[t.id,t.status]));d.token=P0.token;d.base=P0.base;d.mitra=String(d.mitra||'').toUpperCase();
-    const y=window.scrollY;PORTAL=d;PWO.cache={};renderPortal($('#ptPer')?.value);window.scrollTo(0,y);
+    const sig=P=>JSON.stringify([P.tims,P.ach,P.invoices]);if(sig(d)===sig(P0))return;const y=window.scrollY;PORTAL=d;PWO.cache={};renderPortal($('#ptPer')?.value);window.scrollTo(0,y);
     const msg=[];(d.tims||[]).forEach(t=>{if(t.status==='Aktif'&&s0[t.id]&&s0[t.id]!=='Aktif')msg.push('Akun '+aName(t)+' sudah aktif — ID & kata sandi tersedia');else if(a0[t.id]&&a0[t.id]!==st(d)[t.id]&&t.status==='Aktif')msg.push('Data akun '+aName(t)+' diperbarui admin')});
     (d.invoices||[]).forEach(i=>{if(i0[i.id]&&i0[i.id]!==i.status)msg.push('Invoice '+i.id+' → '+(ILBL[i.status]||i.status))});if(msg.length)toast('🔔 '+msg.join(' · '))}
   catch(e){console.warn('auto-refresh portal gagal',e.message)}finally{PSYNC=false}
@@ -2186,7 +2243,7 @@ function openInvoiceUpload(invId){
 let PSF='';
 function renderPortalAkun(){
   const P=PORTAL;const ord={Daftar:0,Kontrak:1,Akun:2,Aktif:3,Ditolak:4};const c=Object.assign({},CFG0,P.config||{});
-  const per=ymd(new Date()).slice(0,7);const actN=t=>{const ids=new Set([t.id_akun_1,t.id_akun_2].filter(Boolean).map(v=>String(v).trim().toUpperCase()));return (P.ach||[]).reduce((s,a)=>ids.has(String(a.id_akun).trim().toUpperCase())&&String(a.tanggal).startsWith(per)?s+(+a.jumlah||0):s,0)};
+  const per=ymd(new Date()).slice(0,7);const actN=t=>(P.ach||[]).reduce((s,a)=>achMem(a,t)&&String(a.tanggal).startsWith(per)?s+(+a.jumlah||0):s,0);
   const L=(P.tims||[]).filter(t=>t.status in ord).sort((a,b)=>ord[a.status]-ord[b.status]||String(b.created_at||'').localeCompare(String(a.created_at||'')));
   const LF=L.filter(t=>!PSF||(PSF==='Proses'?!['Aktif','Ditolak'].includes(t.status):t.status===PSF));
   const d=v=>fmtD(String(v).slice(0,10));
@@ -2215,7 +2272,7 @@ function renderPortal(per){
   const act=T.filter(t=>['Aktif','Nonaktif'].includes(t.status));
   const rows=act.map(t=>({t,x:calcPure(t,per,ach,c),b:invOfTeam(t.id,per,IV)})).filter(r=>r.t.status==='Aktif'||r.x.hc>0||r.b).sort((a,b)=>b.x.hc-a.x.hc);
   const lbl=j=>j==='Sales'?c.label_sales:c.label_ikr;
-  const daily={};const ids=new Set(act.flatMap(t=>[t.id_akun_1,t.id_akun_2]).filter(Boolean).map(v=>v.toUpperCase()));ach.forEach(a=>{if(ids.has(String(a.id_akun).toUpperCase())&&a.tanggal.startsWith(per))daily[a.tanggal]=(daily[a.tanggal]||0)+(+a.jumlah||0)});
+  const daily={};const ids=new Set(act.flatMap(t=>[t.id_akun_1,t.id_akun_2]).filter(Boolean).map(v=>v.toUpperCase()));ach.forEach(a=>{if(act.some(t=>achMem(a,t))&&a.tanggal.startsWith(per))daily[a.tanggal]=(daily[a.tanggal]||0)+(+a.jumlah||0)});
   const paidL=IV.filter(b=>b.status==='Dibayar');const paidAll=paidL.reduce((s,b)=>s+paidV(b),0);
   const hc=rows.reduce((s,r)=>s+r.x.hc,0),est=rows.reduce((s,r)=>s+r.x.total,0),cap=rows.length?rows.reduce((s,r)=>s+r.x.pct,0)/rows.length:null;
   const tn=id=>{const t=T.find(x=>x.id===id);return t?aName(t):'–'};
@@ -2277,29 +2334,31 @@ function renderPortalWO(per,act){
   if(PWO.tim&&!act.some(t=>t.id===PWO.tim))PWO.tim='';
   const key=P.token+'|'+per;const W=PWO.cache[key];
   if(!W){$('#pWo').innerHTML='<div class="loading">Memuat detail WO…</div>';api('portal_wo',{token:P.token,periode:per}).then(r=>{PWO.cache[key]=r;if(($('#ptPer')?.value||per)===per)renderPortalWO(per,act)}).catch(e=>{PWO.cache[key]=[];$('#pWo').innerHTML=`<div class="empty">${esc(e.message)}</div>`});return}
-  const A=(P.ach||[]).filter(a=>a.tanggal.startsWith(per)&&who[String(a.id_akun).trim().toUpperCase()]).map(a=>({...a,w:who[String(a.id_akun).trim().toUpperCase()]})).filter(a=>(!PWO.tim||a.w.t.id===PWO.tim)&&(!PWO.j||a.w.t.jenis===PWO.j));
+  const A=(P.ach||[]).filter(a=>a.tanggal.startsWith(per)).map(a=>{const t=act.find(x=>achMem(a,x));if(!t)return null;const i=achMem(a,t);return{...a,w:{t,nama:t['nama_'+i]||t.nama_1,i}}}).filter(Boolean).filter(a=>(!PWO.tim||a.w.t.id===PWO.tim)&&(!PWO.j||a.w.t.jenis===PWO.j));
   const per1={};A.forEach(a=>{const k=a.w.t.id+'|'+a.w.i;per1[k]=per1[k]||{w:a.w,n:0,d:new Set()};per1[k].n+=+a.jumlah||0;per1[k].d.add(a.tanggal)});
   const tot=A.reduce((s,a)=>s+(+a.jumlah||0),0);
   const R=W.map(w=>({...w,m:M[String(w.nama_ikr||'').trim().toUpperCase()]||null})).filter(w=>(!PWO.tim||(w.m&&w.m.t.id===PWO.tim))&&(!PWO.j||(w.m&&w.m.t.jenis===PWO.j)));
-  const q=PWO.q.trim().toLowerCase();const L=R.filter(w=>!q||[w.id_pelanggan,w.nama_pelanggan,w.id_wo].join(' ').toLowerCase().includes(q));
+  const isApi=W.some(w=>w.sumber==='api');const q=PWO.q.trim().toLowerCase();const L=R.filter(w=>!q||[w.id_pelanggan,w.nama_pelanggan,w.id_wo,w.sales_asli,w.ikr_asli,w.no_telp].join(' ').toLowerCase().includes(q)).sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal)));
   const npel=new Set(R.filter(w=>w.dihitung).map(w=>w.id_pelanggan||w.nama_pelanggan)).size;
   const hc=R.filter(w=>w.dihitung).length,sla=R.filter(w=>/exceed/i.test(w.status_sla)).length;
   const actJ=act.filter(t=>!PWO.j||t.jenis===PWO.j);
   $('#pWo').innerHTML=`<div style="padding:14px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-    <input id="pWoQ" placeholder="🔍 Cari ID pelanggan / nama pelanggan" value="${esc(PWO.q)}" style="flex:1;min-width:240px">
+    <input id="pWoQ" placeholder="🔍 Cari pelanggan / ID / nama sales / IKR" value="${esc(PWO.q)}" style="flex:1;min-width:240px">
     <select id="pWoJ" title="Filter IKR / Sales"><option value="">IKR &amp; Sales</option><option value="IKR" ${PWO.j==='IKR'?'selected':''}>IKR</option><option value="Sales" ${PWO.j==='Sales'?'selected':''}>Sales</option></select>
     <select id="pWoTim" title="Filter nama tim"><option value="">Semua tim</option>${actJ.map(t=>`<option value="${esc(t.id)}" ${PWO.tim===t.id?'selected':''}>${esc(aName(t))}</option>`).join('')}</select></div>
    ${Object.keys(per1).length?`<div class="wo-sum">${Object.values(per1).sort((a,b)=>b.n-a.n).map(x=>`<div class="wo-p ${x.w.t.jenis==='Sales'?'j-sls':'j-ikr'}"><b>${nf(x.n)}</b><span>${esc(x.w.nama)}</span><small>${esc(aName(x.w.t))} · ${x.d.size} hari</small></div>`).join('')}</div>`:''}
-   <div class="tbl-wrap" style="border:0;border-top:1px solid var(--line);max-height:480px;border-radius:0 0 12px 12px"><table><thead><tr><th>Tanggal</th><th>Nama pelanggan</th><th>ID pelanggan</th><th>Status pelanggan</th><th>Teknisi · tim</th><th>Nama Sales</th><th>ID WO · pelanggan</th><th>Status WO</th><th>SLA</th><th class="num">Durasi</th><th>HC</th></tr></thead><tbody>
+   ${isApi?`<div class="tbl-wrap" style="border:0;border-top:1px solid var(--line);max-height:520px;border-radius:0 0 12px 12px"><table><thead><tr><th>Nama Sales</th><th>Nama IKR</th><th>Tim</th><th>Stasiun</th><th>ID Pelanggan</th><th>Nama Pelanggan</th><th>Tanggal Daftar</th><th>Tanggal Aktivasi</th><th>Status Pelanggan</th><th>No Telepon</th><th>Alamat</th></tr></thead><tbody>
+   ${L.slice(0,400).map(w=>`<tr><td>${esc(w.sales_asli||'–')}</td><td>${esc(w.ikr_asli||'–')}</td><td>${w.m?`<b>${esc(aName(w.m.t))}</b> ${tag(w.m.t.jenis)}`:'–'}</td><td>${esc(w.stasiun||'–')}</td><td class="mono">${esc(w.id_pelanggan||'–')}</td><td>${esc(w.nama_pelanggan||'–')}</td><td>${w.tgl_daftar?fmtD(String(w.tgl_daftar).slice(0,10)):'–'}</td><td>${w.tgl_aktif?fmtD(String(w.tgl_aktif).slice(0,10)):'–'}</td><td style="white-space:nowrap">${pill(...stPel(w))}</td><td class="mono">${esc(w.no_telp||'–')}</td><td style="min-width:220px">${esc(w.alamat||'–')}</td></tr>`).join('')||`<tr><td colspan="11" class="empty">${q?'Tidak ada pelanggan yang cocok dengan "'+esc(PWO.q)+'".':'Belum ada pelanggan pada periode ini.'}</td></tr>`}
+   </tbody></table></div>`:`<div class="tbl-wrap" style="border:0;border-top:1px solid var(--line);max-height:480px;border-radius:0 0 12px 12px"><table><thead><tr><th>Tanggal</th><th>Nama pelanggan</th><th>ID pelanggan</th><th>Status pelanggan</th><th>Teknisi · tim</th><th>Nama Sales</th><th>ID WO · pelanggan</th><th>Status WO</th><th>SLA</th><th class="num">Durasi</th><th>HC</th></tr></thead><tbody>
    ${L.slice(0,400).map(w=>`<tr class="${w.m&&w.m.t.jenis==='Sales'?'j-sls':'j-ikr'}"><td>${fmtD(w.tanggal)}</td><td><b>${esc(w.nama_pelanggan||'–')}</b></td><td class="mono">${esc(w.id_pelanggan||'–')}</td>
      <td>${w.status_pelanggan?pill(w.status_pelanggan,/batal|cancel|gagal/i.test(w.status_pelanggan)?'bad':'good'):'–'}</td><td>${esc(w.nama_ikr)}<div class="sub2">${w.m?esc(aName(w.m.t)):'–'}</div></td>
      <td>${w.nama_sales?`<span style="color:var(--c-sls);font-weight:600">${esc(w.nama_sales)}</span>`:'<span class="sub2">–</span>'}</td><td><span class="mono" style="font-size:12px">${esc(w.id_wo)}</span><div class="sub2">${esc(w.nama_pelanggan||'–')}</div></td><td>${esc(w.status_category)}<div class="sub2">${esc(w.alasan_batal||w.status_pengerjaan)}</div></td>
      <td>${w.status_sla?pill(w.status_sla,/exceed/i.test(w.status_sla)?'bad':'good'):'–'}</td><td class="num">${w.durasi==null?'–':nf(w.durasi)+' mnt'}</td><td>${w.dihitung?pill('✓ HC','good'):pill('tidak','mute')}</td></tr>`).join('')||`<tr><td colspan="11" class="empty">${q?'Tidak ada pelanggan yang cocok dengan "'+esc(PWO.q)+'".':A.length?'Detail per WO belum tersedia untuk periode ini — rekap HC per teknisi tampil di atas.':'Belum ada WO pada periode ini.'}</td></tr>`}
-   </tbody></table></div>${L.length>400?`<div class="sub2" style="padding:8px 18px">Menampilkan 400 dari ${nf(L.length)} WO — persempit dengan pencarian ID pelanggan atau filter tim.</div>`:''}`;
+   </tbody></table></div>`}${L.length>400?`<div class="sub2" style="padding:8px 18px">Menampilkan 400 dari ${nf(L.length)} WO — persempit dengan pencarian ID pelanggan atau filter tim.</div>`:''}`;
   $('#pWoTim').onchange=e=>{PWO.tim=e.target.value;renderPortalWO(per,act)};
   $('#pWoQ').oninput=e=>{PWO.q=e.target.value;const pos=e.target.selectionStart;renderPortalWO(per,act);const n=$('#pWoQ');n.focus();n.setSelectionRange(pos,pos)};
   $('#pWoJ').onchange=e=>{PWO.j=e.target.value;if(PWO.tim&&!act.some(t=>t.id===PWO.tim&&(!PWO.j||t.jenis===PWO.j)))PWO.tim='';renderPortalWO(per,act)};
-  const _csv=()=>{const rows=L.length?[['Tanggal','ID WO','Mitra','Tim','Nama IKR','Nama Sales','Kategori','Status Category','Status Pengerjaan','Alasan Pembatalan','Status SLA','Durasi (menit)','ID Pelanggan','Nama Pelanggan','Status Pelanggan','Dihitung HC']].concat(L.map(w=>[w.tanggal,w.id_wo,P.mitra,w.m?aName(w.m.t):'',w.nama_ikr,w.nama_sales||'',w.kategori,w.status_category,w.status_pengerjaan,w.alasan_batal,w.status_sla,w.durasi??'',w.id_pelanggan,w.nama_pelanggan,w.status_pelanggan,w.dihitung?'Ya':'Tidak']))
+  const _csv=()=>{const rows=isApi&&L.length?[['Nama Sales','Nama IKR','Tim','Stasiun','ID Pelanggan','Nama Pelanggan','Tanggal Daftar','Tanggal Aktivasi','Status Pelanggan','No Telepon','Alamat']].concat(L.map(w=>[w.sales_asli,w.ikr_asli,w.m?aName(w.m.t):'',w.stasiun,w.id_pelanggan,w.nama_pelanggan,String(w.tgl_daftar).slice(0,10),String(w.tgl_aktif).slice(0,10),stPel(w)[0],w.no_telp,w.alamat])):L.length?[['Tanggal','ID WO','Mitra','Tim','Nama IKR','Nama Sales','Kategori','Status Category','Status Pengerjaan','Alasan Pembatalan','Status SLA','Durasi (menit)','ID Pelanggan','Nama Pelanggan','Status Pelanggan','Dihitung HC']].concat(L.map(w=>[w.tanggal,w.id_wo,P.mitra,w.m?aName(w.m.t):'',w.nama_ikr,w.nama_sales||'',w.kategori,w.status_category,w.status_pengerjaan,w.alasan_batal,w.status_sla,w.durasi??'',w.id_pelanggan,w.nama_pelanggan,w.status_pelanggan,w.dihitung?'Ya':'Tidak']))
       :[['Tanggal','Mitra','Tim','Jenis','Nama','ID akun','Jumlah WO']].concat(A.map(a=>[a.tanggal,P.mitra,aName(a.w.t),a.w.t.jenis,a.w.nama,a.id_akun,a.jumlah]));
     const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const u=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));
     const el=document.createElement('a');el.href=u;el.download=`detail-wo-${P.mitra.replace(/\W+/g,'-')}-${per}.csv`;document.body.appendChild(el);el.click();el.remove()};
@@ -2483,26 +2542,72 @@ function woTimMap(tims){const m={},T=tims.filter(t=>t.status!=='Ditolak'),add=(k
   T.forEach(t=>{add('TIM:'+t.id,t,1);add(t.id_akun_1,t,1);add(t.id_akun_2,t,2);add(t.username_akun_1,t,1);add(t.email_1,t,1);add(t.email_2,t,2)});
   T.forEach(t=>{add(t.nama_1,t,1);add(t.nama_2,t,2)});return m}
 const IWO={per:'',mitra:'',st:'',q:'',cache:{}};
+/* Rentang tanggal Detail Pelanggan: IWO.d1..IWO.d2 ('' = semua tanggal) */
+const lastDay=per=>ymd(new Date(+per.slice(0,4),+per.slice(5),0));
+function woMonths(){const all=pMonths().map(x=>x[0]);if(!IWO.d1)return all;const a=IWO.d1.slice(0,7),b=IWO.d2.slice(0,7);return all.filter(p=>p>=a&&p<=b)}
+function rpLabel(d1,d2){if(!d1)return'Semua tanggal';const f=d=>{const x=new Date(d+'T00:00');return x.getDate()+' '+BULAN[x.getMonth()].slice(0,3)+' '+x.getFullYear()};
+  const t=ymd(new Date());if(d1===d2)return d1===t?'Hari ini · '+f(d1):f(d1);
+  if(d1===d2.slice(0,8)+'01'&&d2===lastDay(d2.slice(0,7)))return BULAN[+d2.slice(5,7)-1]+' '+d2.slice(0,4);return f(d1)+' – '+f(d2)}
+const woMitOk=t=>!IWO.mitra||String(t.mitra||'').toLowerCase().includes(IWO.mitra.trim().toLowerCase());
+let WOTOK=0;
 async function renderInput(){
-  const months=pMonths();if(!IWO.per)IWO.per=months[0][0];const per=IWO.per;
-  const ml=[...new Set(S.admin.tims.map(t=>t.mitra))].sort();
-  $('#iBody').innerHTML=`<div class="card" style="margin-bottom:16px"><div class="ctl" style="flex-wrap:wrap;gap:10px;align-items:flex-end">
-     <label class="f">Periode<select id="woPer">${months.map(([v,l],i)=>`<option value="${v}" ${v===per?'selected':''}>${l}${i===0?' (berjalan)':''}</option>`).join('')}</select></label>
-     <label class="f">Mitra<select id="woMit"><option value="">Semua mitra</option>${ml.map(m=>`<option ${m===IWO.mitra?'selected':''}>${esc(m)}</option>`).join('')}</select></label>
+  const months=pMonths();if(!IWO.per)IWO.per=months[0][0];
+  if(!IWO.all&&IWO.rper!==IWO.per){IWO.d1=IWO.per+'-01';IWO.d2=lastDay(IWO.per);IWO.rper=IWO.per}
+  const ml=[...new Set(S.admin.tims.map(t=>t.mitra).filter(Boolean))].sort();
+  $('#iBody').innerHTML=`<div class="card wo-flt" style="margin-bottom:16px"><div class="ctl" style="flex-wrap:wrap;gap:10px;align-items:flex-end">
+     <label class="f">Tanggal<button type="button" id="woDate" class="rp-btn"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span>${esc(rpLabel(IWO.d1,IWO.d2))}</span><svg class="cv" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></button></label>
+     <label class="f">Mitra<input type="search" id="woMit" list="woMitL" placeholder="Semua mitra · ketik nama" value="${esc(IWO.mitra)}" autocomplete="off" style="width:240px"><datalist id="woMitL">${ml.map(m=>`<option value="${esc(m)}">`).join('')}</datalist></label>
      <label class="f">Status WO<select id="woSt"><option value="">Semua WO</option>${Object.entries(WOST).map(([k,l])=>`<option value="${k}" ${IWO.st===k?'selected':''}>${l}</option>`).join('')}</select></label>
-     <input id="woQ" placeholder="Cari ID WO / IKR / sales / pelanggan" value="${esc(IWO.q)}" style="width:260px"></div></div>
+     <label class="f">Cari<input type="search" id="woQ" placeholder="Nama sales / IKR / pelanggan / ID" value="${esc(IWO.q)}" style="width:280px"></label></div></div>
    <div id="woBody"><div class="loading">Memuat detail WO…</div></div>`;
-  $('#woPer').onchange=e=>{IWO.per=e.target.value;renderInput()};$('#woMit').onchange=e=>{IWO.mitra=e.target.value;drawWO()};
+  $('#woDate').onclick=e=>rangePick(e.currentTarget,IWO.d1,IWO.d2,(a,b)=>{IWO.all=!a;IWO.d1=a;IWO.d2=b;const t=ymd(new Date()).slice(0,7);let pr=(b||t).slice(0,7);if(pr>t)pr=t;IWO.per=pr;IWO.rper=pr;renderInput()});
+  $('#woMit').oninput=e=>{IWO.mitra=e.target.value;drawWO()};
   if(!WOST[IWO.st])IWO.st='';$('#woSt').onchange=e=>{IWO.st=e.target.value;drawWO()};
   $('#woQ').oninput=e=>{IWO.q=e.target.value;drawWO()};
   woTools();
-  $('#woPull').onclick=async e=>{if(!DEMO){const bt=e.currentTarget;bt.disabled=true;await autoPull(true,IWO.per);bt.disabled=false;return}const bt=e.currentTarget;bt.disabled=true;
+  $('#woPull').onclick=async e=>{if(!DEMO){const bt=e.currentTarget;bt.disabled=true;await autoPull(true,IWO.all?undefined:woMonths());bt.disabled=false;return}const bt=e.currentTarget;bt.disabled=true;
     try{if(DEMO)throw new Error('Tarik database tidak tersedia di mode demo');toast('Menarik data dari database…');
       const r=await api('admin_wo_tarik',{pw:S.pw,periode:IWO.per});IWO.cache={};
       toast(r.akun?`${nf(r.pelanggan)} data aktivasi ditarik · ${nf(r.akun)} ID akun aktif`:'Belum ada ID akun pada tim berstatus Aktif',!r.akun);
       await refreshAll()}catch(err){toast(err.message,true)}finally{bt.disabled=false}};
-  try{if(!IWO.cache[per])IWO.cache[per]=await api('admin_wo',{pw:S.pw,periode:per});if(IWO.per===per)drawWO()}catch(e){$('#woBody').innerHTML=`<div class="card empty">${esc(e.message)}</div>`}
+  const tok=++WOTOK;
+  try{await Promise.all(woMonths().filter(p=>!IWO.cache[p]).map(async p=>{IWO.cache[p]=await api('admin_wo',{pw:S.pw,periode:p})}));if(tok===WOTOK)drawWO()}
+  catch(e){$('#woBody').innerHTML=`<div class="card empty">${esc(e.message)}</div>`}
 }
+/* Pemilih rentang tanggal (2 bulan, pilihan cepat, Terapkan) */
+function rangePick(btn,d1,d2,onApply){
+  const ex=document.querySelector('.rp-pop');if(ex){ex.remove();if(ex._btn===btn)return}
+  const pop=document.createElement('div');pop.className='rp-pop';pop._btn=btn;document.body.appendChild(pop);
+  const today=ymd(new Date());let a=d1||'',b=d2||'';
+  const view=new Date((b||a||today).slice(0,7)+'-01T00:00');view.setMonth(view.getMonth()-1);
+  const DOW=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+  const mon=(y,m)=>{const n=new Date(y,m+1,0).getDate(),f=new Date(y,m,1).getDay();let h=`<div class="rp-m"><div class="rp-t">${BULAN[m]} ${y}</div><div class="rp-g">${DOW.map(x=>`<i>${x}</i>`).join('')}`;
+    for(let i=0;i<f;i++)h+='<span></span>';
+    for(let d=1;d<=n;d++){const x=ymd(new Date(y,m,d));const c=[x===today?'td':'',x===a?'s':'',x===(b||a)?'e':'',a&&b&&x>a&&x<b?'in':''].filter(Boolean).join(' ');h+=`<button type="button" data-d="${x}" class="${c}">${d}</button>`}
+    return h+'</div></div>'};
+  const set=(x,y)=>{a=x;b=y;if(a&&b&&b<a)[a,b]=[b,a];if(a){view.setTime(new Date((b||a).slice(0,7)+'-01T00:00'));view.setMonth(view.getMonth()-1)}draw()};
+  const q=k=>{const t=new Date(),d=x=>ymd(x);if(k==='td')return[d(t),d(t)];
+    if(k==='7'||k==='30'){const s=new Date(t);s.setDate(s.getDate()-(+k-1));return[d(s),d(t)]}
+    if(k==='bi'){const p=d(t).slice(0,7);return[p+'-01',lastDay(p)]}
+    const l=new Date(t.getFullYear(),t.getMonth()-1,1),p=d(l).slice(0,7);return[p+'-01',lastDay(p)]};
+  const draw=()=>{const y=view.getFullYear(),m=view.getMonth(),v2=new Date(y,m+1,1);
+    pop.innerHTML=`<div class="rp-in"><input type="date" id="rpA" value="${a}"><span>s.d.</span><input type="date" id="rpB" value="${b}"></div>
+     <div class="rp-q">${[['td','Hari ini'],['7','7 hari'],['30','30 hari'],['bi','Bulan ini'],['bl','Bulan lalu']].map(([k,l])=>{const [x,z]=q(k);return`<button type="button" data-q="${k}" class="${a===x&&b===z?'on':''}">${l}</button>`}).join('')}</div>
+     <div class="rp-cal"><button type="button" class="rp-nav" data-nav="-1" aria-label="Bulan sebelumnya">‹</button>${mon(y,m)}${mon(v2.getFullYear(),v2.getMonth())}<button type="button" class="rp-nav r" data-nav="1" aria-label="Bulan berikutnya">›</button></div>
+     <div class="rp-f"><button type="button" class="rp-all" data-all>Semua tanggal</button><span style="flex:1"></span><button type="button" class="btn sm" data-x>Hapus</button><button type="button" class="btn sm pri" data-ok>Terapkan</button></div>`;
+    pop.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{const v=x.dataset.d;if(!a||b){a=v;b=''}else if(v<a){b=a;a=v}else b=v;draw()});
+    pop.querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>set(...q(x.dataset.q)));
+    pop.querySelectorAll('[data-nav]').forEach(x=>x.onclick=()=>{view.setMonth(view.getMonth()+ +x.dataset.nav);draw()});
+    pop.querySelector('#rpA').onchange=e=>set(e.target.value,b||e.target.value);pop.querySelector('#rpB').onchange=e=>set(a||e.target.value,e.target.value);
+    pop.querySelector('[data-all]').onclick=()=>{close();onApply('','')};
+    pop.querySelector('[data-x]').onclick=()=>{a='';b='';draw()};
+    pop.querySelector('[data-ok]').onclick=()=>{close();if(!a)onApply('','');else onApply(a,b||a)};
+    place()};
+  const place=()=>{const r=btn.getBoundingClientRect(),w=pop.offsetWidth;let l=r.left+scrollX;l=Math.max(8,Math.min(l,scrollX+document.documentElement.clientWidth-w-8));pop.style.left=l+'px';pop.style.top=(r.bottom+scrollY+6)+'px'};
+  const out=e=>{if(!pop.contains(e.target)&&!btn.contains(e.target))close()},esc_=e=>{if(e.key==='Escape')close()};
+  const close=()=>{pop.remove();document.removeEventListener('mousedown',out);document.removeEventListener('keydown',esc_);removeEventListener('resize',place)};
+  setTimeout(()=>{document.addEventListener('mousedown',out);document.addEventListener('keydown',esc_);addEventListener('resize',place)});
+  draw()}
 /* Menu Download & pasang tombol di header halaman */
 function woTools(){const b=$('#woDl'),m=$('#woDlMenu');if(!b||b.dataset.ok)return;b.dataset.ok=1;
   b.onclick=e=>{e.stopPropagation();m.classList.toggle('hidden')};document.addEventListener('click',()=>m.classList.add('hidden'));
@@ -2512,7 +2617,7 @@ async function woDownload(kind){const P=IWO.rows||[];if(!P.length){toast('Belum 
   const H=['Nama Sales','Nama IKR','Nama Mitra','Stasiun','ID Pelanggan','Nama Pelanggan','Tanggal Daftar','Tanggal Aktivasi','Status Pelanggan','No Telepon','Alamat'];
   const rows=P.map(w=>[w.sales_asli||w.nama_sales||'',w.ikr_asli||w.nama_ikr||'',w.mitra_pelanggan||(w.m?w.m.t.mitra:w.partner)||'',w.stasiun||'',w.id_pelanggan||'',w.nama_pelanggan||'',
     w.tgl_daftar?String(w.tgl_daftar).slice(0,10):'',w.tanggal&&w.status_pengerjaan!=='Belum aktivasi'?w.tanggal:'',stPel(w)[0],w.no_telp||'',w.alamat||'']);
-  const fn=`Detail-Pelanggan-${IWO.per}${IWO.mitra?'-'+IWO.mitra.replace(/\s+/g,'_'):''}`;
+  const fn=`Detail-Pelanggan-${IWO.d1?IWO.d1+(IWO.d2!==IWO.d1?'_sd_'+IWO.d2:''):'semua-tanggal'}${IWO.mitra.trim()?'-'+IWO.mitra.trim().replace(/\s+/g,'_'):''}`;
   const save=(blob,ext)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn+'.'+ext;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};
   if(kind==='xlsx'&&window.XLSX){const ws=XLSX.utils.aoa_to_sheet([H,...rows]);ws['!cols']=H.map((h,i)=>({wch:i===10?48:i===5?28:18}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Detail Pelanggan');
     save(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'xlsx')}
@@ -2541,14 +2646,15 @@ function woRecon(RU){const per=IWO.per;const tims=S.admin.tims.filter(t=>!IWO.mi
 let PULLING=false;
 async function autoPull(force,per){if(DEMO||!S.admin||PULLING)return;const key='stl_wo_pull',now=Date.now();let last=0;try{last=+localStorage.getItem(key)||0}catch(e){}
   if(!force&&now-last<10*60e3){pullNote(last);return}
-  PULLING=true;pullNote(0,true);const cur=ymd(new Date()).slice(0,7);const ps=per?[per]:[cur];if(!per&&new Date().getDate()<=3){const d=new Date();d.setDate(0);ps.push(ymd(d).slice(0,7))}
+  PULLING=true;pullNote(0,true);const cur=ymd(new Date()).slice(0,7);const ps=per?(Array.isArray(per)?per.slice():[per]):[cur];if(Array.isArray(per)&&!ps.length)ps.push(cur);if(!per&&new Date().getDate()<=3){const d=new Date();d.setDate(0);ps.push(ymd(d).slice(0,7))}
   try{for(const p of ps)await api('admin_wo_tarik',{pw:S.pw,periode:p});try{localStorage.setItem(key,String(Date.now()))}catch(e){}IWO.cache={};await refreshAll();if(force)toast('Data pelanggan diperbarui')}
   catch(e){console.warn('Tarik otomatis gagal',e);if(force)toast(e.message,true)}finally{PULLING=false;let l=0;try{l=+localStorage.getItem(key)||0}catch(e){}pullNote(l)}}
 function pullNote(t,busy){const el=$('#pullTxt');if(!el)return;el.textContent=busy?'Memperbarui data pelanggan…':t?'Data pelanggan '+new Date(t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):''}
 setInterval(()=>autoPull(false),60e3);
 function drawWO(){
-  const W=IWO.cache[IWO.per]||[];const M=woTimMap(S.admin.tims);const q=IWO.q.trim().toLowerCase();
-  const R=W.map(w=>({...w,m:M[String(w.nama_ikr||'').trim().toUpperCase()]||null})).filter(w=>w.m&&(!IWO.mitra||w.m.t.mitra===IWO.mitra));
+  const W=woMonths().flatMap(p=>IWO.cache[p]||[]);const M=woTimMap(S.admin.tims);const q=IWO.q.trim().toLowerCase();
+  const inR=w=>{if(!IWO.d1)return true;const d=String(w.tanggal||'').slice(0,10);return d>=IWO.d1&&d<=IWO.d2};
+  const R=W.map(w=>({...w,m:M[String(w.nama_ikr||'').trim().toUpperCase()]||null})).filter(w=>w.m&&woMitOk(w.m.t)&&inR(w));
   const L=R.filter(w=>WOST[IWO.st]?woGrp(w)===IWO.st:IWO.st==='hc'?w.dihitung:IWO.st==='no'?!w.dihitung:IWO.st==='sla'?/exceed/i.test(w.status_sla):IWO.st==='un'?!w.m:true)
     .filter(w=>!q||[w.id_wo,w.nama_ikr,w.nama_sales,w.sales_asli,w.ikr_asli,w.akun_sales,w.akun_ikr,w.akun_tim,w.id_pelanggan,w.nama_pelanggan,w.stasiun,w.mitra_pelanggan,w.partner,w.no_telp,w.m?aName(w.m.t):'',w.m?w.m.t.nama_1:'',w.m?w.m.t.nama_2:'',w.m?w.m.t.mitra:''].join(' ').toLowerCase().includes(q))
     .sort((a,b)=>String(b.tanggal).localeCompare(String(a.tanggal))||String(a.nama_ikr).localeCompare(String(b.nama_ikr)));
@@ -2558,23 +2664,22 @@ function drawWO(){
   const A=S.admin.ach;const recent=A.slice().sort((a,b)=>b.tanggal.localeCompare(a.tanggal)).slice(0,300);const nm=id=>{const t=S.admin.tims.find(x=>x.id===id);return t?aName(t):''};
   const jOf=w=>w.m?w.m.t.jenis:(w.ikr_asli||w.nama_ikr)&&!(w.sales_asli||w.nama_sales)?'IKR':(w.sales_asli||w.nama_sales)?'Sales':'';
   const RU=[...new Map(R.map(w=>[String(w.id_wo).startsWith('CUST-')?'c'+w.id_pelanggan:w.id_wo,w])).values()];const dup=R.length-RU.length,hcU=RU.filter(w=>w.dihitung).length;
-  const nS=RU.filter(w=>jOf(w)==='Sales').length,nI=RU.filter(w=>jOf(w)==='IKR').length,nA=RU.filter(w=>woGrp(w)==='akt').length,nB=RU.filter(w=>woGrp(w)==='blm').length,nT=RU.filter(w=>woGrp(w)==='akt'&&w.tanggal===ymd(new Date())).length;
+  const K=P,nS=K.filter(w=>jOf(w)==='Sales').length,nI=K.filter(w=>jOf(w)==='IKR').length,nA=K.filter(w=>woGrp(w)==='akt').length,nB=K.filter(w=>woGrp(w)==='blm').length,nT=K.filter(w=>woGrp(w)==='akt'&&String(w.tanggal).slice(0,10)===ymd(new Date())).length;
   $('#woBody').innerHTML=`<div class="wo4">
-    <div class="wo4c c-all"><span>Total WO</span><b>${nf(RU.length)}</b><small>${esc(perLabel(IWO.per))} · ${IWO.mitra?esc(IWO.mitra):'semua mitra'}</small></div>
-    <div class="wo4c c-sls"><span>Total WO Sales</span><b>${nf(nS)}</b><small>${RU.length?pct(nS/RU.length):'–'} dari total WO</small></div>
-    <div class="wo4c c-ikr"><span>Total WO IKR</span><b>${nf(nI)}</b><small>${RU.length?pct(nI/RU.length):'–'} dari total WO</small></div>
-    <div class="wo4c c-akt" data-wst="akt" style="cursor:pointer" title="Klik untuk lihat WO yang sudah aktif"><span>Total WO aktif</span><b>${nf(nA)}</b><small>${nf(nT)} aktif hari ini</small></div>
-    <div class="wo4c c-blm" data-wst="blm" style="cursor:pointer" title="Klik untuk lihat WO yang belum aktivasi"><span>WO belum aktivasi</span><b>${nf(nB)}</b><small>menunggu pembayaran / jadwal / IKR</small></div></div>
-   <div class="wo-seg">${[['','Semua WO',RU.length],['akt','Sudah aktif',nA],['blm','Belum aktivasi',nB],['lain','Lainnya',RU.length-nA-nB]].map(([k,l,n])=>`<button type="button" data-wst="${k}" class="${IWO.st===k?'on':''}">${l} <b>${nf(n)}</b></button>`).join('')}</div>
+    <div class="wo4c c-all"><span>Total WO</span><b>${nf(K.length)}</b><small>${esc(rpLabel(IWO.d1,IWO.d2))} · ${IWO.mitra.trim()?esc(IWO.mitra.trim()):'semua mitra'}</small></div>
+    <div class="wo4c c-sls"><span>Total WO Sales</span><b>${nf(nS)}</b><small>${K.length?pct(nS/K.length):'–'} dari total WO</small></div>
+    <div class="wo4c c-ikr"><span>Total WO IKR</span><b>${nf(nI)}</b><small>${K.length?pct(nI/K.length):'–'} dari total WO</small></div>
+    <div class="wo4c c-akt${IWO.st==='akt'?' on':''}" data-wst="akt" style="cursor:pointer" title="Klik untuk lihat WO yang sudah aktif"><span>Total WO aktif</span><b>${nf(nA)}</b><small>${nf(nT)} aktif hari ini</small></div>
+    <div class="wo4c c-blm${IWO.st==='blm'?' on':''}" data-wst="blm" style="cursor:pointer" title="Klik untuk lihat WO yang belum aktivasi"><span>WO belum aktivasi</span><b>${nf(nB)}</b><small>menunggu pembayaran / jadwal / IKR</small></div></div>
 
    <div class="card" style="padding:0;margin-bottom:16px"><div style="padding:16px 18px 10px"><h2>Detail Pelanggan${WOST[IWO.st]?' · '+WOST[IWO.st]:''}</h2><p class="sub" style="margin:0">${nf(P.length)} pelanggan${P.length>3000?' · menampilkan 3.000 terbaru':''}</p></div>
    <div class="tbl-wrap" style="border:0;border-top:1px solid var(--line);max-height:620px;border-radius:0 0 12px 12px"><table><thead><tr><th>Nama Sales</th><th>Nama IKR</th><th>Nama Mitra</th><th>Stasiun</th><th>ID Pelanggan</th><th>Nama Pelanggan</th><th>Tanggal Daftar Pelanggan</th><th>Tanggal Aktivasi Pelanggan</th><th>Status Pelanggan</th><th>No Telepon Pelanggan</th><th>Alamat Pelanggan</th></tr></thead><tbody>
    ${P.slice(0,3000).map(w=>`<tr><td>${esc(w.sales_asli||w.nama_sales||'–')}</td><td>${esc(w.ikr_asli||(w.sumber==='api'?'':w.nama_ikr)||'–')}</td><td>${esc(w.mitra_pelanggan||(w.m?w.m.t.mitra:w.partner)||'–')}</td><td>${esc(w.stasiun||'–')}</td><td class="mono">${esc(w.id_pelanggan||'–')}</td><td>${esc(w.nama_pelanggan||'–')}</td><td>${w.tgl_daftar?fmtD(String(w.tgl_daftar).slice(0,10)):'–'}</td><td>${w.sumber==='api'?(w.tgl_aktif?fmtD(w.tgl_aktif):'–'):w.tanggal&&w.status_pengerjaan!=='Belum aktivasi'?fmtD(w.tanggal):'–'}</td><td style="white-space:nowrap">${pill(...stPel(w))}</td><td class="mono">${esc(w.no_telp||'–')}</td><td style="min-width:240px">${esc(w.alamat||'–')}</td></tr>`).join('')||`<tr><td colspan="11" class="empty">${RU.length?'Tidak ada pelanggan yang cocok dengan pencarian / filter ini.':'Belum ada data untuk periode ini. Klik Tarik data terbaru di kanan atas.'}</td></tr>`}
    </tbody></table></div></div>
-   ${(()=>{const act=S.admin.tims.filter(t=>t.status==='Aktif'&&(!IWO.mitra||t.mitra===IWO.mitra));const cnt={},ak={};RU.forEach(w=>{if(!w.m)return;const id=w.m.t.id;cnt[id]=(cnt[id]||0)+1;if(woGrp(w)==='akt')ak[id]=(ak[id]||0)+1});
+   ${(()=>{const act=S.admin.tims.filter(t=>t.status==='Aktif'&&woMitOk(t));const cnt={},ak={};RU.forEach(w=>{if(!w.m)return;const id=w.m.t.id;cnt[id]=(cnt[id]||0)+1;if(woGrp(w)==='akt')ak[id]=(ak[id]||0)+1});
      const L=act.map(t=>({t,nm:t.nama_1,ids:[...new Set([t.id_akun_1,t.id_akun_2,t.username_akun_1,t.email_1,t.email_2].map(v=>String(v||'').trim()).filter(Boolean))].join(' / '),n:cnt[t.id]||0,a:ak[t.id]||0})).sort((a,b)=>(!a.ids&&!a.nm)-(!b.ids&&!b.nm)||(a.n>0)-(b.n>0)||a.t.mitra.localeCompare(b.t.mitra));
      const noId=L.filter(x=>!x.ids&&!x.t.nama_1).length,zero=L.filter(x=>!x.n).length;
-     return `<details class="card" style="margin-bottom:16px"><summary style="cursor:pointer;font-weight:700">Cek akun tim di dashboard · ${nf(L.length)} tim aktif${noId?` · <span style="color:var(--bad)">${noId} tanpa ID / nama</span>`:''}${zero?` · <span style="color:var(--warn)">${zero} belum ada pelanggan ${esc(perLabel(IWO.per))}</span>`:''}</summary>
+     return `<details class="card" style="margin-bottom:16px"><summary style="cursor:pointer;font-weight:700">Cek akun tim di dashboard · ${nf(L.length)} tim aktif${noId?` · <span style="color:var(--bad)">${noId} tanpa ID / nama</span>`:''}${zero?` · <span style="color:var(--warn)">${zero} belum ada pelanggan (${esc(rpLabel(IWO.d1,IWO.d2))})</span>`:''}</summary>
       <p class="sub2" style="margin:8px 0">Semua tim yang terdaftar (kecuali Ditolak) ditarik otomatis. Pelanggan dicocokkan lewat <b>nama</b> sales/IKR dulu (jadi 2 orang yang memakai 1 ID tetap terpisah), lalu lewat ID akun / email. Jika jumlahnya 0 padahal di aplikasi ada pelanggan, periksa penulisan ID akun / email tim (mis. <span class="mono">SLC0011</span>).</p>
       <div class="tbl-wrap" style="max-height:420px"><table><thead><tr><th>Tim</th><th>Mitra</th><th>ID akun / email</th><th class="num">Pelanggan</th><th class="num">Sudah aktif</th></tr></thead><tbody>
       ${L.map(x=>`<tr><td><b>${esc(aName(x.t))}</b> ${tag(x.t.jenis)}<div class="sub2">${esc(names(x.t))}</div></td><td>${esc(x.t.mitra)}</td><td class="mono">${x.ids?esc(x.ids):x.t.nama_1?'<span class="sub2">dicocokkan lewat nama</span>':pill('belum ada ID / nama','bad')}</td><td class="num">${!x.n?pill('0','warn'):nf(x.n)}</td><td class="num">${nf(x.a)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Belum ada tim aktif.</td></tr>'}
@@ -2583,7 +2688,7 @@ function drawWO(){
    <div class="tbl-wrap" style="margin-top:10px;max-height:420px"><table><thead><tr><th>Tanggal</th><th>ID akun / Nama IKR</th><th>Tim</th><th class="num">Jumlah</th><th>Sumber</th><th></th></tr></thead><tbody>
    ${recent.map(a=>`<tr><td>${fmtD(a.tanggal)}</td><td class="mono">${esc(a.id_akun)}</td><td>${a.tim_id?esc(nm(a.tim_id)):pill('belum terhubung','warn')}</td><td class="num">${nf(a.jumlah)}</td><td class="sub2">${esc(a.sumber)}</td><td>${a.sumber==='wo'?'':`<button class="btn sm" data-del="${esc(a.tanggal+'|'+a.id_akun+'|'+a.sumber)}">Hapus</button>`}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Belum ada data.</td></tr>'}
    </tbody></table></div></details>`;
-  $$('#woBody [data-wst]').forEach(b=>b.onclick=()=>{IWO.st=b.dataset.wst;const sel=$('#woSt');if(sel)sel.value=IWO.st;drawWO()});
+  $$('#woBody [data-wst]').forEach(b=>b.onclick=()=>{IWO.st=IWO.st===b.dataset.wst?'':b.dataset.wst;const sel=$('#woSt');if(sel)sel.value=IWO.st;drawWO()});
   $$('#woBody [data-del]').forEach(b=>b.onclick=async()=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Yakin?';return}b.disabled=true;try{await api('admin_ach_delete',{pw:S.pw,keys:[b.dataset.del]});toast('Dihapus');await refreshAll()}catch(e){toast(e.message,true)}});
 }
 function renderInputOld(){
