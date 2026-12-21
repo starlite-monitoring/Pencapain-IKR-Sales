@@ -784,6 +784,7 @@ html[data-theme=dark] .auth-f input{background:#0f172a;border-color:#334155}
 tr.rowlink{cursor:pointer}tr.rowlink:hover td{background:var(--accent-soft)!important}
 .card.inv-in.hot{border-color:#e0a73a;box-shadow:0 0 0 1px #e0a73a33}
 .rumus-ln{margin-top:6px;font-size:12.5px;color:var(--text-2);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;line-height:1.55}
+.pm-bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px;min-width:70px}.pm-bar>i{display:block;height:100%;border-radius:9px}
 /* Menu akun: avatar + dropdown */
 .acct{position:relative}
 .acct-btn{border:0;background:none;padding:0;cursor:pointer;border-radius:50%;display:grid}
@@ -831,6 +832,7 @@ b.tlink{color:var(--accent);cursor:pointer}tr.rowlink:hover b.tlink{text-decorat
   <div class="sbrand"><img class="s" data-logo="star" alt="Starlite"><div class="sb-tx" id="progName">PROGRAM SUBSIDI<small>SALES &amp; IKR STARLITE</small></div></div>
   <h6>MENU</h6>
   <a href="#home" data-v="home" data-g="home"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="lbl">Dashboard</span><span class="sl">Dashboard</span></a>
+  <a href="#perfm" data-v="perfm" data-g="perfm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="9" width="3" height="9" rx="1"/></svg><span class="lbl">Performa Tim</span><span class="sl">Performa</span></a>
   <a href="#tracking" data-v="tracking" data-g="tracking,daftar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="18" rx="2"/><path d="M9 3.5h6v3H9z"/><path d="M9 12l2 2 4-4"/><path d="M9 17.5h6"/></svg><span class="lbl">Pendaftaran Mitra</span><span class="sl">Daftar</span><span id="nPipe"></span></a>
   <a href="#tagihan" data-v="tagihan" data-g="tagihan,hitung"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/></svg><span class="lbl">Finance · Penagihan</span><span class="sl">Finance</span><span id="nInv"></span></a>
   <a href="#input" data-v="input" data-g="input"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.4 3.4 0 0 1 0 6.8"/><path d="M18.2 14.8c1.7.8 2.8 2.6 3.3 5.2"/></svg><span class="lbl">Detail Pelanggan Aktivasi</span><span class="sl">Pelanggan</span><span id="nUnm"></span></a>
@@ -1028,6 +1030,19 @@ b.tlink{color:var(--accent);cursor:pointer}tr.rowlink:hover b.tlink{text-decorat
     <div id="gBody"></div>
   </section>
 
+  <!-- ============ PERFORMA TIM ============ -->
+  <section id="v-perfm" class="view hidden">
+    <div class="ph">
+      <div><h1>Performa Tim</h1><p>Pantau progres tiap tim terhadap target: proyeksi akhir bulan, tim yang tidak aktif, dan tren harian.</p></div>
+      <div class="sp"></div>
+      <div class="ctl">
+        <label class="f">Periode<select id="pmPer"></select></label>
+        <label class="f">Mitra<select id="pmMitra"></select></label>
+        <div class="chips" id="pmJenis"><span class="chip on" data-j="">Semua</span><span class="chip" data-j="IKR">IKR</span><span class="chip" data-j="Sales">Sales</span></div>
+      </div>
+    </div>
+    <div id="pmBody"></div>
+  </section>
   <!-- ============ PERHITUNGAN ============ -->
   <section id="v-hitung" class="view hidden">
     <div class="ph">
@@ -1275,7 +1290,7 @@ const nPers=L=>L.reduce((s,t)=>s+mems(t).length,0);
 const names=t=>mems(t).map(i=>t['nama_'+i]).join(' & ');
 const tName=t=>t.nama_tim||('Tim '+String((t.anggota&&t.anggota[0])||t.nama_1||'').split(' ')[0]).trim();
 const aName=t=>t.nama_tim||('Tim '+String(t.nama_1||'').split(' ')[0]).trim();
-const VIEWS=['home','tracking','tagihan','hitung','daftar','input','akses','admins','setting'];
+const VIEWS=['home','perfm','tracking','tagihan','hitung','daftar','input','akses','admins','setting'];
 
 /* Tombol mata untuk melihat kata sandi */
 function addEyes(root){(root||document).querySelectorAll('input[type=password]:not([data-eye])').forEach(inp=>{inp.dataset.eye=1;
@@ -1399,6 +1414,7 @@ function route(){
 window.addEventListener('hashchange',route);
 function renderView(){if(!S.admin)return;const v=S.view;
   if(v==='home')renderDash();
+  if(v==='perfm')renderPerfM();
   if(v==='akses')renderAkses();
   if(v==='admins')renderAdmins();
   if(v==='tracking')renderPipe();
@@ -2644,6 +2660,44 @@ function openGaji(tid,per,back){const t=S.admin.tims.find(x=>x.id===tid);if(!t)r
   const o=m.querySelector('#gOpen');if(o)o.onclick=()=>openInvAdmin(b.id);const bk=m.querySelector('#gBack');if(bk)bk.onclick=back;
   m.querySelector('#gTeam').onclick=()=>openTeamPer(tid,per,'',()=>openGaji(tid,per,back))}
 /* Rincian per mitra: semua tim + gaji (klik dari Rekap WO per mitra) */
+let PMJ='',PMS='';
+function renderPerfM(){if(!S.admin)return;const c=cfg();
+  const ps=$('#pmPer');if(!ps.options.length){ps.innerHTML=pMonths().map(([v,l],i)=>`<option value="${v}">${l}${i===0?' (berjalan)':''}</option>`).join('');ps.onchange=renderPerfM}
+  const ms=$('#pmMitra');{const cur=ms.value;const ml=[...new Set([...mitraList(),...S.admin.tims.map(t=>t.mitra)].filter(Boolean))];const h='<option value="">Semua mitra</option>'+ml.map(m=>`<option>${esc(m)}</option>`).join('');
+    if(ms.dataset.h!==h){ms.innerHTML=h;ms.dataset.h=h;if(ml.includes(cur))ms.value=cur}ms.onchange=renderPerfM;comboSel(ms,'Semua mitra · ketik nama')}
+  $$('#pmJenis .chip').forEach(x=>{x.classList.toggle('on',x.dataset.j===PMJ);x.onclick=()=>{PMJ=x.dataset.j;renderPerfM()}});
+  const per=ps.value,mi=ms.value,R0=range('M:'+per),today=ymd(new Date()),cur=per===today.slice(0,7);
+  const last=ymd(new Date(+per.slice(0,4),+per.slice(5),0)),upto=cur?today:last,hk=+c.hari_kerja===5?5:6;
+  const wdAll=workdays(per+'-01',last,hk),wdGone=Math.max(1,workdays(per+'-01',upto,hk));
+  const T=S.admin.tims.filter(t=>t.status==='Aktif'&&(!PMJ||t.jenis===PMJ)&&(!mi||t.mitra===mi));
+  const sr=sumRange(new Set(T.map(t=>t.id)),R0);
+  const days=[];for(let d=new Date(per+'-01T00:00');ymd(d)<=upto;d.setDate(d.getDate()+1))days.push(ymd(d));
+  const dAgo=d=>Math.round((new Date(today+'T00:00')-new Date(d+'T00:00'))/864e5);
+  const rows=T.map(t=>{const dd=sr.days[t.id]||{},n=sr.sum[t.id]||0,tg=tgtOf(t,1),act=Object.keys(dd).length,lastD=Object.keys(dd).sort().pop()||'';
+    const proj=cur?Math.round(n/wdGone*wdAll):n,cap=tg?n/tg:0,idle=cur?(lastD?dAgo(lastD):dAgo(per+'-01')+1):0;
+    const st=cap>=1?['Capai target','good']:proj>=tg?['On track','info']:proj>=tg*.6?['Perlu dorongan','warn']:['Tertinggal','bad'];
+    return{t,n,tg,act,lastD,proj,cap,idle,st,avg:act?n/act:0,spark:days.map(d=>dd[d]||0)}});
+  const cnt=k=>rows.filter(r=>r.st[0]===k).length,idleN=rows.filter(r=>cur&&r.idle>=3).length;
+  const F=PMS==='idle'?rows.filter(r=>cur&&r.idle>=3):PMS?rows.filter(r=>r.st[0]===PMS):rows.slice();
+  F.sort((a,b)=>b.cap-a.cap||b.n-a.n);
+  const col=v=>v>=1?'#2f9e5b':v>=.6?'#d08a1e':'#d0553a';
+  const bar=v=>`<div class="pm-bar"><i style="width:${Math.round(Math.min(1,v)*100)}%;background:${col(v)}"></i></div>`;
+  const spark=a=>{const mx=Math.max(1,...a),w=Math.max(60,a.length*4),bw=w/a.length;return `<svg width="${w}" height="26" viewBox="0 0 ${w} 26" aria-hidden="true">${a.map((v,i)=>{const h=v?Math.max(3,v/mx*24):1;return `<rect x="${(i*bw+.5).toFixed(1)}" y="${(26-h).toFixed(1)}" width="${Math.max(1.5,bw-1.2).toFixed(1)}" height="${h.toFixed(1)}" rx="1" fill="${v?'#2f7fd8':'#d5dce6'}"/>`}).join('')}</svg>`};
+  const chip=(k,l,n)=>`<span class="chip ${PMS===k?'on':''}" data-pms="${k}">${l} <b>${n}</b></span>`;
+  $('#pmBody').innerHTML=`<div class="kpis k5" style="grid-template-columns:repeat(5,1fr)">
+    <div class="kpi"><div class="k">Tim aktif</div><div class="v">${nf(rows.length)}</div><div class="d">${mi?esc(mi):nf(new Set(rows.map(r=>r.t.mitra)).size)+' mitra'} · ${esc(perLabel(per))}</div></div>
+    <div class="kpi"><div class="k">Capai target</div><div class="v">${nf(cnt('Capai target'))}</div><div class="d">aktivasi sudah ≥ target</div></div>
+    <div class="kpi"><div class="k">On track</div><div class="v">${nf(cnt('On track'))}</div><div class="d">proyeksi akhir bulan ≥ target</div></div>
+    <div class="kpi"><div class="k">Perlu perhatian</div><div class="v">${nf(cnt('Perlu dorongan')+cnt('Tertinggal'))}</div><div class="d">proyeksi di bawah target</div></div>
+    <div class="kpi"><div class="k">Tidak aktif ≥3 hari</div><div class="v">${cur?nf(idleN):'–'}</div><div class="d">${cur?'tanpa aktivasi 3 hari terakhir':'hanya untuk bulan berjalan'}</div></div></div>
+   <div class="card" style="padding:0"><div style="padding:14px 18px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><h2 style="margin:0">${mi?'Performa tim · '+esc(mi):'Performa semua tim'}</h2><div class="sub2">${cur?`Hari kerja berjalan ${nf(wdGone)} dari ${nf(wdAll)} · proyeksi = rata-rata per hari kerja × ${nf(wdAll)} hari`:'Periode selesai · proyeksi = hasil akhir'} · klik baris untuk detail tim</div></div>
+    <div class="chips">${chip('','Semua',rows.length)}${chip('Capai target','Capai target',cnt('Capai target'))}${chip('On track','On track',cnt('On track'))}${chip('Perlu dorongan','Perlu dorongan',cnt('Perlu dorongan'))}${chip('Tertinggal','Tertinggal',cnt('Tertinggal'))}${cur?chip('idle','Tidak aktif ≥3 hari',idleN):''}</div></div>
+   <div class="tbl-wrap" style="border:0;border-top:1px solid var(--line);border-radius:0;max-height:680px"><table><thead><tr><th class="ctr">#</th><th>Tim</th><th>Mitra · stasiun</th><th style="min-width:130px">Aktivasi / target</th><th class="ctr">Hari aktif</th><th class="ctr">Rata-rata / hari</th><th class="ctr">Proyeksi akhir bulan</th><th>Aktivasi terakhir</th><th>Tren harian</th><th>Status</th></tr></thead><tbody>
+   ${F.map((r,i)=>`<tr class="rowlink" data-pmt="${esc(r.t.id)}" data-rk="${i+1}"><td class="ctr">${i+1}</td><td><b class="tlink">${esc(aName(r.t))}</b> ${tag(r.t.jenis)}<div class="sub2">${esc(names(r.t))}</div></td><td>${esc(r.t.mitra||'–')}<div class="sub2">${esc(r.t.stasiun||'–')}</div></td><td><b>${nf(r.n)}</b> / ${nf(r.tg)} <span class="sub2">· ${pct(r.cap)}</span>${bar(r.cap)}</td><td class="ctr">${nf(r.act)}</td><td class="ctr">${r.act?r.avg.toFixed(1).replace('.',','):'–'}</td><td class="ctr"><b style="color:${col(r.tg?r.proj/r.tg:0)}">${nf(r.proj)}</b><div class="sub2">${r.tg?pct(r.proj/r.tg):''}</div></td><td>${r.lastD?fmtD(r.lastD):'<span class="sub2">belum ada</span>'}${cur&&r.idle>=3?`<div class="sub2" style="color:var(--bad)">${nf(r.idle)} hari tanpa aktivasi</div>`:cur&&r.lastD?`<div class="sub2">${r.idle?r.idle+' hari lalu':'hari ini'}</div>`:''}</td><td>${spark(r.spark)}</td><td>${pill(r.st[0],r.st[1])}</td></tr>`).join('')||'<tr><td colspan="10" class="empty">Tidak ada tim untuk filter ini.</td></tr>'}
+   </tbody></table></div></div>`;
+  $$('#pmBody [data-pms]').forEach(x=>x.onclick=()=>{PMS=x.dataset.pms;renderPerfM()});
+  $$('#pmBody [data-pmt]').forEach(x=>x.onclick=()=>openTeamPer(x.dataset.pmt,per,+x.dataset.rk))}
+
 function openMitraGaji(mitra,per){const T=S.admin.tims.filter(t=>t.mitra===mitra&&['Aktif','Nonaktif'].includes(t.status)).map(t=>{const x=calcTeam(t,per);return{t,g:gajiAk(t,x.hc),b:invOfTeam(t.id,per)}}).filter(r=>r.t.status==='Aktif'||r.g.hc).sort((a,b)=>b.g.hc-a.g.hc);
   const tot=T.reduce((s,r)=>s+r.g.pay,0),hc=T.reduce((s,r)=>s+r.g.hc,0);
   const m=modal(`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h2 style="margin:0">${esc(mitra)}</h2><div class="sub2">${esc(perLabel(per))} · ${nf(T.length)} tim · ${nf(hc)} aktivasi (WO sudah aktif) · klik nama tim untuk melihat detail</div></div><div style="font-size:22px;font-weight:800">${rp(tot)}</div></div>
