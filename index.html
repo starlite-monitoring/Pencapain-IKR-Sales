@@ -830,7 +830,8 @@ tr.rowlink{cursor:pointer}tr.rowlink:hover td{background:var(--accent-soft)!impo
 .cd-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .tot-big{text-align:right;border:1px solid var(--line);border-radius:10px;padding:6px 14px;background:var(--surface-2)}.tot-big small{display:block;font-size:11.5px;color:var(--text-2);font-weight:600}.tot-big b{font-size:24px;font-weight:800;line-height:1.15}
 .mp-ch{margin-top:14px;padding:14px 16px}
-.pm-c th,.pm-c td{text-align:center!important}.pm-c th:nth-child(2),.pm-c td:nth-child(2){text-align:left!important}
+.pm-c th,.pm-c td{text-align:center!important}.pm-c th:nth-child(2),.pm-c td:nth-child(2),.pm-c th:nth-child(3),.pm-c td:nth-child(3){text-align:left!important}
+.tot-big em{display:block;font-style:normal;font-size:10.5px;color:var(--muted);font-weight:500;margin-top:1px}
 .mp-k{text-align:center}
 .pm-c th:last-child,.pm-c td:last-child{text-align:left!important}.pm-c .pm-st .pill{justify-content:flex-start;text-align:left;padding-left:12px}
 .tot-big{text-align:center!important}
@@ -2879,13 +2880,15 @@ function pmTable(F,cur,o,X){const {col,bar,spark}=X;
    </tbody></table></div>`}
 
 function openMitraPerf(mitra,y0){const per=ymd(new Date()).slice(0,7);const X=pmCalc(per,mitra,''),{rows,F,cnt,idleN,cur}=X;
-  const woB=(()=>{const WM=woTimMap(S.admin.tims);return (IWO.cache[per]||[]).filter(w=>{const x=WM[String(w.nama_ikr||'').trim().toUpperCase()];return x&&x.t.mitra===mitra&&woGrp({...w,m:x})==='blm'}).length})();
+  const mIds=new Set(S.admin.tims.filter(t=>t.mitra===mitra).map(t=>t.id)),totAll=S.admin.ach.filter(a=>a.tim_id&&mIds.has(a.tim_id)).reduce((s,a)=>s+(+a.jumlah||0),0);
+  const nJ=j=>rows.filter(r=>r.t.jenis===j).length;
+  const woB=(()=>{const WM=woTimMap(S.admin.tims);return Object.values(IWO.cache).filter(Array.isArray).flat().filter(w=>{const x=WM[String(w.nama_ikr||'').trim().toUpperCase()];return x&&x.t.mitra===mitra&&woGrp({...w,m:x})==='blm'}).length})();
   const tot=rows.reduce((a,r)=>a+r.n,0),tg=rows.reduce((a,r)=>a+r.tg,0),pr=rows.reduce((a,r)=>a+r.proj,0);
   const k=(l,v,d,c)=>`<div class="mp-k"><div class="l">${l}</div><div class="v"${c?` style="color:${c}"`:''}>${v}</div>${d?`<div class="d">${d}</div>`:''}</div>`;
-  const m=modal(`<div class="mp-hd"><div><h2 style="margin:0">${esc(mitra)}</h2><div class="sub2">Performa tim · ${esc(perLabel(per))} · ${nf(rows.length)} tim aktif</div></div>
+  const m=modal(`<div class="mp-hd"><div><h2 style="margin:0">${esc(mitra)}</h2><div class="sub2">Performa tim · ${esc(perLabel(per))} · ${nf(rows.length)} tim aktif (Sales ${nf(nJ('Sales'))} · IKR ${nf(nJ('IKR'))})</div></div>
     <div style="text-align:right"><div style="font-size:22px;font-weight:800">${nf(tot)} <span style="font-size:13px;font-weight:600;color:var(--text-2)">/ ${nf(tg)}</span></div><div class="sub2">aktivasi / target · ${pct(tg?tot/tg:0)}</div></div></div>
    <div class="mp-ks">${k('Capai target',nf(cnt('Capai target')),'aktivasi ≥ target','#2f9e5b')}${k('On track',nf(cnt('On track')),'proyeksi ≥ target','#2a78d6')}${k('Perlu dorongan',nf(cnt('Perlu dorongan')),'proyeksi 60–99%','#d08a1e')}${k('Tertinggal',nf(cnt('Tertinggal')),'proyeksi < 60%','#d0553a')}${k('Baru aktif',nf(cnt('Baru aktif')),'≤ 3 hari kerja')}${k('Proyeksi akhir bulan',nf(pr),tg?pct(pr/tg)+' dari target':'',pr>=tg&&tg?'#2f9e5b':'')}${k('Tidak aktif ≥3 hari',cur?nf(idleN):'–','tanpa aktivasi',idleN&&cur?'#d0553a':'')}</div>
-   <div class="card mp-ch"><div class="cd-hd"><div><h4 style="margin:0;font-size:14px">Aktivasi per hari</h4><div class="sub2">Total WO aktivasi per hari (IKR + Sales) · angka di titik = total hari itu</div></div><div class="tot-row"><button type="button" class="tot-big warn" data-wobm ${woB?'':'disabled'} title="Buka daftar WO belum aktivasi mitra ini"><small>WO belum aktivasi</small><b>${nf(woB)}</b></button><div class="tot-big"><small>Total WO aktivasi</small><b>${nf(tot)}</b></div></div></div><div style="height:230px;margin-top:8px"><canvas id="cMpDay"></canvas></div></div>
+   <div class="card mp-ch"><div class="cd-hd"><div><h4 style="margin:0;font-size:14px">Aktivasi per hari</h4><div class="sub2">Total WO aktivasi per hari (IKR + Sales) · angka di titik = total hari itu</div></div><div class="tot-row"><button type="button" class="tot-big warn" data-wobm ${woB?'':'disabled'} title="Buka daftar WO belum aktivasi mitra ini"><small>WO belum aktivasi</small><b>${nf(woB)}</b><em>semua periode</em></button><div class="tot-big" title="Seluruh aktivasi mitra ini sejak awal program"><small>Total WO aktivasi</small><b>${nf(totAll)}</b><em>semua periode · ${esc(perLabel(per))}: ${nf(tot)}</em></div></div></div><div style="height:230px;margin-top:8px"><canvas id="cMpDay"></canvas></div></div>
    <div class="card pm-c" style="padding:0;margin-top:14px">${pmTable(F,cur,{inM:true},X)}</div>
    <div class="foot"><button type="button" class="btn" data-pdf>⬇ Export PDF</button><button type="button" class="btn pri" data-close>✕ Tutup</button></div>
    <div class="mp-fab"><button type="button" class="btn" data-top title="Kembali ke atas">↑ Kembali ke atas</button></div>`,true);
@@ -2894,8 +2897,8 @@ function openMitraPerf(mitra,y0){const per=ymd(new Date()).slice(0,7);const X=pm
     const sum=j=>days.map((_,i)=>rows.filter(r=>r.t.jenis===j).reduce((a,r)=>a+(r.spark[i]||0),0));
     const I=sum('IKR'),Sl=sum('Sales'),tot=days.map((_,i)=>I[i]+Sl[i]);const c=css('--accent')||'#1a7fe0';
     const o=opts(false);o.scales.y.grace='14%';o.plugins.tooltip.callbacks={title:i=>fmtD(days[i[0].dataIndex]),label:i=>' Total WO aktivasi: '+nf(i.parsed.y),afterLabel:i=>'IKR '+nf(I[i.dataIndex])+' · Sales '+nf(Sl[i.dataIndex])};
-    chart('cMpDay',{type:'line',data:{labels:days.map(d=>+d.slice(8)),datasets:[{label:'Total WO aktivasi',data:tot,borderColor:c,backgroundColor:c+'26',fill:true,tension:0,borderWidth:2,pointRadius:3,pointBackgroundColor:c,pointHoverRadius:5}]},options:o,plugins:[BAR_TOT]})}
-  {const wb=m.querySelector('[data-wobm]');if(wb)wb.onclick=()=>{$('#modalRoot').innerHTML='';IWO.st='blm';IWO.mitra=mitra;IWO.per=per;IWO.all=false;IWO.rper='';location.hash='#input'}}
+    chart('cMpDay',{type:'line',data:{labels:days.map(d=>new Date(d+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'})),datasets:[{label:'Total WO aktivasi',data:tot,borderColor:c,backgroundColor:c+'26',fill:true,tension:0,borderWidth:2,pointRadius:3,pointBackgroundColor:c,pointHoverRadius:5}]},options:o,plugins:[BAR_TOT]})}
+  {const wb=m.querySelector('[data-wobm]');if(wb)wb.onclick=()=>{$('#modalRoot').innerHTML='';IWO.st='blm';IWO.mitra=mitra;IWO.per=per;IWO.all=true;IWO.rper='';location.hash='#input'}}
   m.querySelector('[data-top]').onclick=()=>bg.scrollTo({top:0,behavior:'smooth'});
   m.querySelector('[data-pdf]').onclick=()=>perfPdf({title:mitra,sub:'Performa tim · '+perLabel(per),F,cur,inM:true,file:'Performa-Tim-'+mitra});
   m.querySelectorAll('[data-pmt]').forEach(x=>x.onclick=()=>{const y=bg.scrollTop;openTeamPer(x.dataset.pmt,per,+x.dataset.rk,()=>openMitraPerf(mitra,y))})}
