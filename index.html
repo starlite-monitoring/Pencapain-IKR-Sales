@@ -1000,6 +1000,7 @@ b.tlink{color:var(--accent);cursor:pointer}tr.rowlink:hover b.tlink{text-decorat
       <div class="ctl">
         <div class="chips" id="pJenis"><span class="chip on" data-j="">Semua</span><span class="chip" data-j="IKR">IKR</span><span class="chip" data-j="Sales">Sales</span></div>
         <label class="f">Mitra<select id="pMitra"></select></label>
+        <label class="f">Region<select id="pWil"></select></label>
         <input id="pQ" placeholder="Cari tim / nama / HP" style="width:190px">
         <button class="btn" id="pRefresh">Muat ulang</button>
         <button class="btn pri" id="pXls" title="Export data tim + foto KTP & foto diri ke Excel">⬇ Export Excel</button>
@@ -1479,13 +1480,13 @@ function fillLists(){
 }
 function sumRange(ids,R){const sum={},daily={},days={};S.pub.ach.forEach(([tid,d,n])=>{if(!ids.has(tid)||d<R.a||d>R.b)return;sum[tid]=(sum[tid]||0)+n;daily[d]=(daily[d]||0)+n;(days[tid]=days[tid]||{})[d]=(days[tid][d]||0)+n});return{sum,daily,days}}
 /* Kotak "Pendaftaran masuk dari mitra" di dashboard super admin */
-function regInbox(inTrk){if(!S.admin)return '';
-  const L=S.admin.tims.filter(t=>['Daftar','Kontrak','Akun'].includes(t.status)).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
-  const nNew=L.filter(t=>t.status==='Daftar').length,today=ymd(new Date()),nToday=S.admin.tims.filter(t=>String(t.created_at||'').slice(0,10)===today).length;
+function regInbox(inTrk,keep,filtered){if(!S.admin)return '';
+  const L=S.admin.tims.filter(t=>['Daftar','Kontrak','Akun'].includes(t.status)&&(!keep||keep(t))).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
+  const nNew=L.filter(t=>t.status==='Daftar').length,today=ymd(new Date()),nToday=S.admin.tims.filter(t=>(!keep||keep(t))&&String(t.created_at||'').slice(0,10)===today).length;
   const ago2=d=>{const h=Math.floor((Date.now()-new Date(d))/36e5);return h<1?'baru saja':h<24?h+' jam lalu':Math.floor(h/24)+' hari lalu'};
   return `<div class="card" style="padding:0;margin-bottom:22px;${nNew?'border-color:var(--warn)':''}"><div style="padding:16px 18px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
     <div style="flex:1;min-width:240px"><h2 style="margin:0">Pendaftaran masuk dari mitra ${nNew?pill(nNew+' baru','warn'):''}</h2>
-    <p class="sub" style="margin:2px 0 0">${L.length?`${nNew} menunggu verifikasi · ${L.length-nNew} sedang diverifikasi · ${nToday} masuk hari ini`:'Belum ada pendaftaran yang menunggu. Isian mitra dari link pendaftaran akan muncul di sini.'}</p></div>
+    <p class="sub" style="margin:2px 0 0">${L.length?`${nNew} menunggu verifikasi · ${L.length-nNew} sedang diverifikasi · ${nToday} masuk hari ini`:(filtered?'Tidak ada pendaftaran menunggu untuk filter ini.':'Belum ada pendaftaran yang menunggu. Isian mitra dari link pendaftaran akan muncul di sini.')}</p></div>
     ${inTrk?'':'<a class="btn sm" href="#tracking">Lihat semua di Tracking →</a>'}</div>
     ${L.length?`<div class="tbl-wrap" style="border:0;border-top:1px solid var(--line);border-radius:0 0 12px 12px"><table><thead><tr><th>Masuk</th><th>Mitra</th><th>Tim</th><th>Jenis</th><th>Anggota · HP</th><th>Stasiun · wilayah</th><th>Status</th><th></th></tr></thead><tbody>
     ${(inTrk?L:L.slice(0,8)).map(t=>`<tr><td style="white-space:nowrap">${fmtD(String(t.created_at||'').slice(0,10))}<div class="sub2">${esc(ago2(t.created_at))}</div></td><td><b>${esc(t.mitra)}</b></td><td>${esc(aName(t))}<div class="sub2 mono" style="white-space:nowrap">${esc(t.id)}</div></td><td>${tag(t.jenis)}</td>
@@ -1821,7 +1822,7 @@ function comboSel(sel,ph){if(!sel||sel.dataset.cb)return;sel.dataset.cb=1;
   ls.addEventListener('mousedown',e=>{e.preventDefault();const d=e.target.closest('[data-i]');if(d)pick(items[+d.dataset.i])});
   new MutationObserver(sync).observe(sel,{childList:true,subtree:true});sel.addEventListener('change',sync);COMBOS.push(sync);sync()}
 setInterval(()=>COMBOS.forEach(f=>f()),700);
-[['#fMitra','Semua mitra · ketik nama'],['#pMitra','Semua mitra · ketik nama'],['#gMitra','Semua mitra · ketik nama'],['#hMitra','Semua mitra · ketik nama']].forEach(([id,ph])=>comboSel($(id),ph));
+[['#fMitra','Semua mitra · ketik nama'],['#pMitra','Semua mitra · ketik nama'],['#gMitra','Semua mitra · ketik nama'],['#hMitra','Semua mitra · ketik nama'],['#pWil','Semua region · ketik']].forEach(([id,ph])=>comboSel($(id),ph));
 /* ================== PIPELINE ================== */
 let pJ='';
 $('#pJenis').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;pJ=c.dataset.j;$$('#pJenis .chip').forEach(x=>x.classList.toggle('on',x===c));renderPipe()};
@@ -1841,7 +1842,7 @@ const ILBL={Diajukan:'Diajukan mitra',Revisi:'Perlu revisi',Dicek:'Dicek finance
 const ipill=s=>pill(ILBL[s]||s,IST[s]||'mute');
 function stageOf(status){return status==='Daftar'?'Daftar':(status==='Kontrak'||status==='Akun')?'Verifikasi':status}
 const pStage=t=>stageOf(t.status);
-$('#pMitra').addEventListener('change',()=>renderPipe());$('#pArsip').addEventListener('change',()=>renderPipe());$('#pXls').onclick=e=>exportTimXlsx(e.currentTarget);
+$('#pMitra').addEventListener('change',()=>renderPipe());$('#pWil').addEventListener('change',()=>renderPipe());$('#pArsip').addEventListener('change',()=>renderPipe());$('#pXls').onclick=e=>exportTimXlsx(e.currentTarget);
 const TSTEPS=['Daftar','Verifikasi','Aktif'];
 const TLBL={Daftar:'Mitra submit',Verifikasi:'Verifikasi',Aktif:'Selesai'};
 const accN=t=>t.id_akun_1&&t.pass_akun_1?1:0;
@@ -1870,7 +1871,7 @@ async function thumbOf(url){if(!url)return null;try{const r=await fetch(url);if(
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(bm,0,0,w,h);return{b64:cv.toDataURL('image/jpeg',.72).split(',')[1],w,h}}catch(e){return null}}
 async function exportTimXlsx(btn){
   const q=$('#pQ').value.toLowerCase(),fm=$('#pMitra').value,arsip=$('#pArsip').checked;
-  const T=S.admin.tims.filter(t=>(!pJ||t.jenis===pJ)&&(!fm||t.mitra===fm)&&(arsip||t.status!=='Nonaktif')&&(!q||Object.values(t).join(' ').toLowerCase().includes(q)))
+  const fw=$('#pWil').value;const T=S.admin.tims.filter(t=>(!pJ||t.jenis===pJ)&&(!fm||t.mitra===fm)&&(!fw||t.wilayah===fw)&&(arsip||t.status!=='Nonaktif')&&(!q||Object.values(t).join(' ').toLowerCase().includes(q)))
     .sort((a,b)=>a.mitra.localeCompare(b.mitra)||a.jenis.localeCompare(b.jenis)||aName(a).localeCompare(aName(b)));
   if(!T.length){toast('Tidak ada tim untuk di-export',true);return}
   const old=btn.textContent;btn.disabled=true;const prog=t=>{btn.textContent=t};
@@ -1905,8 +1906,9 @@ async function exportTimXlsx(btn){
   catch(e){toast(e.message,true)}finally{btn.disabled=false;btn.textContent=old}}
 function renderPipe(){
   {const sel=$('#pMitra'),cur=sel.value;const ml=[...new Set([...mitraList(),...S.admin.tims.map(t=>t.mitra)].filter(Boolean))];sel.innerHTML='<option value="">Semua mitra</option>'+ml.map(m=>`<option>${esc(m)}</option>`).join('');if(ml.includes(cur))sel.value=cur}
-  const q=$('#pQ').value.toLowerCase(),fm=$('#pMitra').value,arsip=$('#pArsip').checked;
-  const T=S.admin.tims.filter(t=>(!pJ||t.jenis===pJ)&&(!fm||t.mitra===fm)&&(!q||Object.values(t).join(' ').toLowerCase().includes(q)));
+  {const sel=$('#pWil'),cur=sel.value;const wl=[...new Set([...WIL.map(w=>w[0]),...S.admin.tims.map(t=>t.wilayah)].filter(Boolean))];const h='<option value="">Semua region</option>'+wl.map(w=>`<option>${esc(w)}</option>`).join('');if(sel.dataset.h!==h){sel.innerHTML=h;sel.dataset.h=h;if(wl.includes(cur))sel.value=cur}}
+  const q=$('#pQ').value.toLowerCase(),fm=$('#pMitra').value,fw=$('#pWil').value,arsip=$('#pArsip').checked;
+  const T=S.admin.tims.filter(t=>(!pJ||t.jenis===pJ)&&(!fm||t.mitra===fm)&&(!fw||t.wilayah===fw)&&(!q||Object.values(t).join(' ').toLowerCase().includes(q)));
   const by=s=>T.filter(t=>pStage(t)===s);
   const noId=T.filter(t=>t.status==='Aktif'&&!t.id_akun_1&&!t.id_akun_2);
   const fb=$('#flowbar');fb.className='flowbar c3';
@@ -1917,7 +1919,7 @@ function renderPipe(){
         <div><b class="g">${n('Aktif')}</b><small>Aktif</small></div><div><b class="w">${n(PROC)}</b><small>Proses daftar</small></div><div><b class="r">${n('Ditolak')}</b><small>Ditolak</small></div><div><b class="m">${na}</b><small>Nonaktif</small></div></div></div>`};
     $('#pSum').innerHTML=(pJ!=='Sales'?box('IKR','Tim IKR','ikr'):'')+(pJ!=='IKR'?box('Sales','Tim Sales','sls'):'')}
   $('#pAlert').innerHTML=noId.length?`<div class="alert">⚠ ${noId.length} tim aktif belum punya IKR/Sales ID — pencapaiannya belum terhitung: ${noId.map(t=>esc(aName(t))).join(', ')}</div>`:'';
-  $('#pInbox').innerHTML=regInbox(true);$$('#pInbox [data-regv]').forEach(b=>b.onclick=()=>openEdit(b.dataset.regv));
+  {const ids=new Set(T.map(t=>t.id));$('#pInbox').innerHTML=regInbox(true,t=>ids.has(t.id),!!(fm||fw||pJ||q))}$$('#pInbox [data-regv]').forEach(b=>b.onclick=()=>openEdit(b.dataset.regv));
   const isProc=t=>['Daftar','Kontrak','Akun'].includes(t.status);
   const order=[...new Set([...mitraList(),...T.map(t=>t.mitra)])].filter(m=>!fm||m===fm)
     .map((m,i)=>({m,i,p:T.filter(t=>t.mitra===m&&isProc(t)).length})).sort((a,b)=>(b.p>0)-(a.p>0)||a.i-b.i).map(x=>x.m);
@@ -2660,7 +2662,7 @@ function openGaji(tid,per,back){const t=S.admin.tims.find(x=>x.id===tid);if(!t)r
   const o=m.querySelector('#gOpen');if(o)o.onclick=()=>openInvAdmin(b.id);const bk=m.querySelector('#gBack');if(bk)bk.onclick=back;
   m.querySelector('#gTeam').onclick=()=>openTeamPer(tid,per,'',()=>openGaji(tid,per,back))}
 /* Rincian per mitra: semua tim + gaji (klik dari Rekap WO per mitra) */
-let PMJ='',PMS='';
+let PMJ='';
 function renderPerfM(){if(!S.admin)return;const c=cfg();
   const ps=$('#pmPer');if(!ps.options.length){ps.innerHTML=pMonths().map(([v,l],i)=>`<option value="${v}">${l}${i===0?' (berjalan)':''}</option>`).join('');ps.onchange=renderPerfM}
   const ms=$('#pmMitra');{const cur=ms.value;const ml=[...new Set([...mitraList(),...S.admin.tims.map(t=>t.mitra)].filter(Boolean))];const h='<option value="">Semua mitra</option>'+ml.map(m=>`<option>${esc(m)}</option>`).join('');
@@ -2669,33 +2671,35 @@ function renderPerfM(){if(!S.admin)return;const c=cfg();
   const per=ps.value,mi=ms.value,R0=range('M:'+per),today=ymd(new Date()),cur=per===today.slice(0,7);
   const last=ymd(new Date(+per.slice(0,4),+per.slice(5),0)),upto=cur?today:last,hk=+c.hari_kerja===5?5:6;
   const wdAll=workdays(per+'-01',last,hk),wdGone=Math.max(1,workdays(per+'-01',upto,hk));
-  const T=S.admin.tims.filter(t=>t.status==='Aktif'&&(!PMJ||t.jenis===PMJ)&&(!mi||t.mitra===mi));
+  const ta=t=>String(t.tgl_aktif||t.tgl_verifikasi||t.created_at||'').slice(0,10);
+  const T=S.admin.tims.filter(t=>t.status==='Aktif'&&(!PMJ||t.jenis===PMJ)&&(!mi||t.mitra===mi)&&!(ta(t)&&ta(t)>last));
   const sr=sumRange(new Set(T.map(t=>t.id)),R0);
   const days=[];for(let d=new Date(per+'-01T00:00');ymd(d)<=upto;d.setDate(d.getDate()+1))days.push(ymd(d));
   const dAgo=d=>Math.round((new Date(today+'T00:00')-new Date(d+'T00:00'))/864e5);
   const rows=T.map(t=>{const dd=sr.days[t.id]||{},n=sr.sum[t.id]||0,tg=tgtOf(t,1),act=Object.keys(dd).length,lastD=Object.keys(dd).sort().pop()||'';
-    const proj=cur?Math.round(n/wdGone*wdAll):n,cap=tg?n/tg:0,idle=cur?(lastD?dAgo(lastD):dAgo(per+'-01')+1):0;
-    const st=cap>=1?['Capai target','good']:proj>=tg?['On track','info']:proj>=tg*.6?['Perlu dorongan','warn']:['Tertinggal','bad'];
-    return{t,n,tg,act,lastD,proj,cap,idle,st,avg:act?n/act:0,spark:days.map(d=>dd[d]||0)}});
+    // patokan mulai = tanggal akun aktif (bila aktif di tengah bulan), bukan tanggal 1
+    const st0=ta(t)&&ta(t)>per+'-01'?ta(t):per+'-01',isNew=st0!==per+'-01';
+    const wG=Math.max(1,workdays(st0,upto,hk)),wA=Math.max(1,workdays(st0,last,hk));
+    const proj=cur?Math.round(n/wG*wA):n,cap=tg?n/tg:0,idle=cur?Math.max(0,lastD?dAgo(lastD):dAgo(st0)):0;
+    const baru=cur&&cap<1&&workdays(st0,upto,hk)<=3;
+    const st=cap>=1?['Capai target','good']:baru?['Baru aktif','info']:proj>=tg?['On track','info']:proj>=tg*.6?['Perlu dorongan','warn']:['Tertinggal','bad'];
+    return{t,n,tg,act,lastD,proj,cap,idle,st,st0,isNew,baru,avg:act?n/act:0,spark:days.map(d=>d<st0?null:(dd[d]||0))}});
   const cnt=k=>rows.filter(r=>r.st[0]===k).length,idleN=rows.filter(r=>cur&&r.idle>=3).length;
-  const F=PMS==='idle'?rows.filter(r=>cur&&r.idle>=3):PMS?rows.filter(r=>r.st[0]===PMS):rows.slice();
+  const F=rows.slice();
   F.sort((a,b)=>b.cap-a.cap||b.n-a.n);
   const col=v=>v>=1?'#2f9e5b':v>=.6?'#d08a1e':'#d0553a';
   const bar=v=>`<div class="pm-bar"><i style="width:${Math.round(Math.min(1,v)*100)}%;background:${col(v)}"></i></div>`;
-  const spark=a=>{const mx=Math.max(1,...a),w=Math.max(60,a.length*4),bw=w/a.length;return `<svg width="${w}" height="26" viewBox="0 0 ${w} 26" aria-hidden="true">${a.map((v,i)=>{const h=v?Math.max(3,v/mx*24):1;return `<rect x="${(i*bw+.5).toFixed(1)}" y="${(26-h).toFixed(1)}" width="${Math.max(1.5,bw-1.2).toFixed(1)}" height="${h.toFixed(1)}" rx="1" fill="${v?'#2f7fd8':'#d5dce6'}"/>`}).join('')}</svg>`};
-  const chip=(k,l,n)=>`<span class="chip ${PMS===k?'on':''}" data-pms="${k}">${l} <b>${n}</b></span>`;
-  $('#pmBody').innerHTML=`<div class="kpis k5" style="grid-template-columns:repeat(5,1fr)">
+  const spark=a=>{const mx=Math.max(1,...a.map(v=>v||0)),w=Math.max(60,a.length*4),bw=w/a.length;return `<svg width="${w}" height="26" viewBox="0 0 ${w} 26" aria-hidden="true">${a.map((v,i)=>{const h=v?Math.max(3,v/mx*24):1;return `<rect x="${(i*bw+.5).toFixed(1)}" y="${(26-h).toFixed(1)}" width="${Math.max(1.5,bw-1.2).toFixed(1)}" height="${h.toFixed(1)}" rx="1" fill="${v?'#2f7fd8':v===null?'transparent':'#d5dce6'}"/>`}).join('')}</svg>`};
+    $('#pmBody').innerHTML=`<div class="kpis k5" style="grid-template-columns:repeat(5,1fr)">
     <div class="kpi"><div class="k">Tim aktif</div><div class="v">${nf(rows.length)}</div><div class="d">${mi?esc(mi):nf(new Set(rows.map(r=>r.t.mitra)).size)+' mitra'} · ${esc(perLabel(per))}</div></div>
     <div class="kpi"><div class="k">Capai target</div><div class="v">${nf(cnt('Capai target'))}</div><div class="d">aktivasi sudah ≥ target</div></div>
     <div class="kpi"><div class="k">On track</div><div class="v">${nf(cnt('On track'))}</div><div class="d">proyeksi akhir bulan ≥ target</div></div>
     <div class="kpi"><div class="k">Perlu perhatian</div><div class="v">${nf(cnt('Perlu dorongan')+cnt('Tertinggal'))}</div><div class="d">proyeksi di bawah target</div></div>
     <div class="kpi"><div class="k">Tidak aktif ≥3 hari</div><div class="v">${cur?nf(idleN):'–'}</div><div class="d">${cur?'tanpa aktivasi 3 hari terakhir':'hanya untuk bulan berjalan'}</div></div></div>
-   <div class="card" style="padding:0"><div style="padding:14px 18px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><h2 style="margin:0">${mi?'Performa tim · '+esc(mi):'Performa semua tim'}</h2><div class="sub2">${cur?`Hari kerja berjalan ${nf(wdGone)} dari ${nf(wdAll)} · proyeksi = rata-rata per hari kerja × ${nf(wdAll)} hari`:'Periode selesai · proyeksi = hasil akhir'} · klik baris untuk detail tim</div></div>
-    <div class="chips">${chip('','Semua',rows.length)}${chip('Capai target','Capai target',cnt('Capai target'))}${chip('On track','On track',cnt('On track'))}${chip('Perlu dorongan','Perlu dorongan',cnt('Perlu dorongan'))}${chip('Tertinggal','Tertinggal',cnt('Tertinggal'))}${cur?chip('idle','Tidak aktif ≥3 hari',idleN):''}</div></div>
-   <div class="tbl-wrap" style="border:0;border-top:1px solid var(--line);border-radius:0;max-height:680px"><table><thead><tr><th class="ctr">#</th><th>Tim</th><th>Mitra · stasiun</th><th style="min-width:130px">Aktivasi / target</th><th class="ctr">Hari aktif</th><th class="ctr">Rata-rata / hari</th><th class="ctr">Proyeksi akhir bulan</th><th>Aktivasi terakhir</th><th>Tren harian</th><th>Status</th></tr></thead><tbody>
-   ${F.map((r,i)=>`<tr class="rowlink" data-pmt="${esc(r.t.id)}" data-rk="${i+1}"><td class="ctr">${i+1}</td><td><b class="tlink">${esc(aName(r.t))}</b> ${tag(r.t.jenis)}<div class="sub2">${esc(names(r.t))}</div></td><td>${esc(r.t.mitra||'–')}<div class="sub2">${esc(r.t.stasiun||'–')}</div></td><td><b>${nf(r.n)}</b> / ${nf(r.tg)} <span class="sub2">· ${pct(r.cap)}</span>${bar(r.cap)}</td><td class="ctr">${nf(r.act)}</td><td class="ctr">${r.act?r.avg.toFixed(1).replace('.',','):'–'}</td><td class="ctr"><b style="color:${col(r.tg?r.proj/r.tg:0)}">${nf(r.proj)}</b><div class="sub2">${r.tg?pct(r.proj/r.tg):''}</div></td><td>${r.lastD?fmtD(r.lastD):'<span class="sub2">belum ada</span>'}${cur&&r.idle>=3?`<div class="sub2" style="color:var(--bad)">${nf(r.idle)} hari tanpa aktivasi</div>`:cur&&r.lastD?`<div class="sub2">${r.idle?r.idle+' hari lalu':'hari ini'}</div>`:''}</td><td>${spark(r.spark)}</td><td>${pill(r.st[0],r.st[1])}</td></tr>`).join('')||'<tr><td colspan="10" class="empty">Tidak ada tim untuk filter ini.</td></tr>'}
+   <div class="card" style="padding:0">
+   <div class="tbl-wrap" style="border:0;border-radius:12px;max-height:680px"><table><thead><tr><th class="ctr">#</th><th>Tim</th><th>Mitra · stasiun</th><th style="min-width:130px">Aktivasi / target</th><th class="ctr">Hari aktif</th><th class="ctr">Rata-rata / hari</th><th class="ctr">Proyeksi akhir bulan</th><th>Aktivasi terakhir</th><th>Tren harian</th><th>Status</th></tr></thead><tbody>
+   ${F.map((r,i)=>`<tr class="rowlink" data-pmt="${esc(r.t.id)}" data-rk="${i+1}"><td class="ctr">${i+1}</td><td><b class="tlink">${esc(aName(r.t))}</b> ${tag(r.t.jenis)}<div class="sub2">${esc(names(r.t))}</div>${r.isNew?`<div class="sub2" style="color:var(--info)">aktif sejak ${fmtD(r.st0)}</div>`:''}</td><td>${esc(r.t.mitra||'–')}<div class="sub2">${esc(r.t.stasiun||'–')}</div></td><td><b>${nf(r.n)}</b> / ${nf(r.tg)} <span class="sub2">· ${pct(r.cap)}</span>${bar(r.cap)}</td><td class="ctr">${nf(r.act)}</td><td class="ctr">${r.act?r.avg.toFixed(1).replace('.',','):'–'}</td><td class="ctr"><b style="color:${col(r.tg?r.proj/r.tg:0)}">${nf(r.proj)}</b><div class="sub2">${r.tg?pct(r.proj/r.tg):''}</div></td><td>${r.lastD?fmtD(r.lastD):'<span class="sub2">belum ada</span>'}${cur&&r.idle>=3?`<div class="sub2" style="color:var(--bad)">${nf(r.idle)} hari tanpa aktivasi${r.lastD?'':' sejak aktif'}</div>`:cur&&r.lastD?`<div class="sub2">${r.idle?r.idle+' hari lalu':'hari ini'}</div>`:cur?`<div class="sub2">${r.idle?'aktif '+r.idle+' hari lalu':'baru aktif hari ini'}</div>`:''}</td><td>${spark(r.spark)}</td><td>${pill(r.st[0],r.st[1])}</td></tr>`).join('')||'<tr><td colspan="10" class="empty">Tidak ada tim untuk filter ini.</td></tr>'}
    </tbody></table></div></div>`;
-  $$('#pmBody [data-pms]').forEach(x=>x.onclick=()=>{PMS=x.dataset.pms;renderPerfM()});
   $$('#pmBody [data-pmt]').forEach(x=>x.onclick=()=>openTeamPer(x.dataset.pmt,per,+x.dataset.rk))}
 
 function openMitraGaji(mitra,per){const T=S.admin.tims.filter(t=>t.mitra===mitra&&['Aktif','Nonaktif'].includes(t.status)).map(t=>{const x=calcTeam(t,per);return{t,g:gajiAk(t,x.hc),b:invOfTeam(t.id,per)}}).filter(r=>r.t.status==='Aktif'||r.g.hc).sort((a,b)=>b.g.hc-a.g.hc);
