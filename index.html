@@ -818,6 +818,15 @@ tr.rowlink{cursor:pointer}tr.rowlink:hover td{background:var(--accent-soft)!impo
 @media(max-width:900px){.mp-ks{grid-template-columns:repeat(3,1fr)}}
 .mp-fab{position:fixed;right:88px;bottom:22px;display:flex;gap:8px;z-index:60}
 .mp-fab .btn{box-shadow:0 6px 18px rgba(15,23,42,.22)}
+.dl-w{position:relative;display:flex;align-items:center;gap:8px}
+.dl-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--accent);display:grid;place-items:center;cursor:pointer;padding:0}
+.dl-btn:hover,.dl-btn[aria-expanded=true]{background:var(--accent-soft);border-color:var(--accent)}
+.dl-prog{font-size:12px;color:var(--text-2);white-space:nowrap}
+.dl-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:90;width:270px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 36px rgba(15,23,42,.18);overflow:hidden}
+.dl-h{padding:10px 14px;font-size:12px;font-weight:700;color:var(--text-2);border-bottom:1px solid var(--line)}
+.dl-menu button{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;padding:10px 14px;cursor:pointer;text-align:left;color:var(--text)}
+.dl-menu button:hover{background:var(--surface-2)}.dl-menu b{display:block;font-size:13.5px}.dl-menu small{display:block;font-size:11.5px;color:var(--muted)}
+.dl-ic{flex:none;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff}.dl-ic.xls{background:#1f9d55}.dl-ic.pdf{background:#d0453a}
 /* Menu akun: avatar + dropdown */
 .acct{position:relative}
 .acct-btn{border:0;background:none;padding:0;cursor:pointer;border-radius:50%;display:grid}
@@ -889,6 +898,10 @@ b.tlink{color:var(--accent);cursor:pointer}tr.rowlink:hover b.tlink{text-decorat
   <div class="topbar">
     <nav class="vtabs hidden" id="vtabs"></nav>
     <div class="acct">
+      <div class="dl-w hidden" id="dlW"><span class="dl-prog" id="dlProg"></span><button type="button" class="dl-btn" id="dlBtn" title="Unduh data (Excel / PDF)" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button>
+        <div class="dl-menu hidden" id="dlMenu" role="menu"><div class="dl-h">Unduh data tim</div>
+          <button type="button" role="menuitem" data-dl="xls"><span class="dl-ic xls">XLS</span><span><b>Export Excel</b><small>Data tim + foto KTP &amp; foto diri</small></span></button>
+          <button type="button" role="menuitem" data-dl="pdf"><span class="dl-ic pdf">PDF</span><span><b>Export PDF</b><small>Daftar tim sesuai filter</small></span></button></div></div>
       <button type="button" class="acct-btn hidden" id="acctBtn" title="Akun" aria-haspopup="menu" aria-expanded="false"><span class="acct-av" id="meAv">A</span></button>
       <div class="acct-menu hidden" id="acctMenu" role="menu">
         <div class="me-box" id="meBox"><span class="acct-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.5" r="4.2"/><path d="M3.8 20.5c.9-4 4.2-6.3 8.2-6.3s7.3 2.3 8.2 6.3z"/></svg></span><span class="me-tx"><b id="meName">admin</b><small id="meRole">Admin</small></span></div>
@@ -1032,10 +1045,8 @@ b.tlink{color:var(--accent);cursor:pointer}tr.rowlink:hover b.tlink{text-decorat
       <div><h1>Tracking Pendaftaran Tim</h1><p>Status pendaftaran tim dari mitra.</p></div>
       <div class="sp"></div>
       <div class="ctl">
-        <div class="chips" id="pJenis"><span class="chip on" data-j="">Semua</span><span class="chip" data-j="IKR">IKR</span><span class="chip" data-j="Sales">Sales</span></div>
         <div class="fpop-w"><button type="button" class="btn" id="pFbtn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg> Filter <span class="fbadge hidden" id="pFn"></span></button><div class="fpop hidden" id="pFpop"></div></div>
         <input id="pQ" placeholder="Cari tim / nama / HP" style="width:190px">
-        <button class="btn pri" id="pXls" title="Export data tim + foto KTP & foto diri ke Excel">⬇ Export Excel</button>
       </div>
     </div>
     <div class="fchips" id="pFchips"></div>
@@ -1419,7 +1430,7 @@ function showMe(){const me=String(S.me||'');const u=(S.admin?.adminU||{})[me]||'
   $('#meAv').textContent=nm.slice(0,1).toUpperCase();$('#meName').textContent=nm;$('#meRole').textContent=(isSuper()?'Superadmin':'Admin')+(me&&me!==nm?' · '+me:'');box.title='Login sebagai '+(me||nm);$('#acctBtn').title=(me||nm)+' · '+(isSuper()?'Superadmin':'Admin');
   $$('.side .sa').forEach(x=>x.classList.toggle('hidden',!isSuper()))}
 function route(){
-  $('#vtabs').classList.add('hidden');setTimeout(()=>setVP(!document.body.classList.contains('portalmode')&&!document.body.classList.contains('formmode')),0);
+  $('#vtabs').classList.add('hidden');$('#dlW').classList.add('hidden');setTimeout(()=>setVP(!document.body.classList.contains('portalmode')&&!document.body.classList.contains('formmode')),0);
   let v=location.hash.slice(1);if(v==='pipeline')v='tracking';if(SA_VIEWS.includes(v)&&S.admin&&!isSuper()){location.replace('#home');v='home'}if(v==='ikr'||v==='sales'||v==='perf'){if(v!=='perf')S.dj=v==='ikr'?'IKR':'Sales';v='home'}
   if(v==='panduan'){S.view='portal';$('#modalRoot').innerHTML='';document.body.classList.add('formmode','portalmode');$$('.view').forEach(x=>x.classList.toggle('hidden',x.id!=='v-panduan'));renderPanduan();window.scrollTo(0,0);return}
   // Portal mitra dengan login: #mitra (username & password dari admin)
@@ -1677,6 +1688,7 @@ function renderDash(){
   kpiIcons();dashWO(R,fm,dj);
   $$('#dBody [data-mx]').forEach(b=>b.onclick=()=>mitDetail(b));
   $$('#dBody [data-mp]').forEach(a=>a.onclick=e=>{e.preventDefault();openMitraPerf(a.dataset.mp)});
+  $$('#dBody [data-wob]').forEach(b=>b.onclick=()=>{IWO.st='blm';IWO.mitra=b.dataset.wob;IWO.per=ymd(new Date()).slice(0,7);IWO.all=false;IWO.rper='';location.hash='#input'});
   $$('#dBody [data-lj]').forEach(el=>el.onclick=()=>{S.dj=el.dataset.lj;renderView()});
   $$('#dBody [data-tim]').forEach(el=>el.onclick=()=>{const r=rows.find(r=>r.t.id===el.dataset.tim);openTeam(el.dataset.tim,R,r.label,r.target,r)});
   $('#updNote').textContent=P.updated?'Data diperbarui '+new Date(P.updated).toLocaleString('id-ID'):'';
@@ -1865,7 +1877,7 @@ setInterval(()=>COMBOS.forEach(f=>f()),700);
 [['#fMitra','Semua mitra · ketik nama'],['#gMitra','Semua mitra · ketik nama'],['#hMitra','Semua mitra · ketik nama']].forEach(([id,ph])=>comboSel($(id),ph));
 /* ================== PIPELINE ================== */
 let pJ='';
-$('#pJenis').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;pJ=c.dataset.j;$$('#pJenis .chip').forEach(x=>x.classList.toggle('on',x===c));renderPipe()};
+
 $('#pQ').addEventListener('input',()=>renderPipe());
 
 const regLink=()=>location.href.split('#')[0]+'#daftar';
@@ -1882,7 +1894,7 @@ const ILBL={Diajukan:'Diajukan mitra',Revisi:'Perlu revisi',Dicek:'Dicek finance
 const ipill=s=>pill(ILBL[s]||s,IST[s]||'mute');
 function stageOf(status){return status==='Daftar'?'Daftar':(status==='Kontrak'||status==='Akun')?'Verifikasi':status}
 const pStage=t=>stageOf(t.status);
-$('#pFbtn').onclick=()=>pfOpen();$('#pArsip').addEventListener('change',()=>renderPipe());$('#pXls').onclick=e=>exportTimXlsx(e.currentTarget);
+$('#pFbtn').onclick=()=>pfOpen();$('#pArsip').addEventListener('change',()=>renderPipe());
 const TSTEPS=['Daftar','Verifikasi','Aktif'];
 const TLBL={Daftar:'Mitra submit',Verifikasi:'Verifikasi',Aktif:'Selesai'};
 const accN=t=>t.id_akun_1&&t.pass_akun_1?1:0;
@@ -1948,32 +1960,43 @@ async function exportTimXlsx(btn){
 const PF={mitra:new Set(),wil:new Set()};
 const pfOk=t=>(!PF.mitra.size||PF.mitra.has(t.mitra))&&(!PF.wil.size||PF.wil.has(t.wilayah));
 function pfOpts(){return{mitra:[...new Set([...mitraList(),...S.admin.tims.map(t=>t.mitra)].filter(Boolean))],wil:[...new Set([...WIL.map(w=>w[0]),...S.admin.tims.map(t=>t.wilayah)].filter(Boolean))]}}
-function pfChips(){const el=$('#pFchips'),nb=$('#pFn');if(!el)return;const n=PF.mitra.size+PF.wil.size;nb.textContent=n||'';nb.classList.toggle('hidden',!n);$('#pFbtn').classList.toggle('on',!!n);
-  el.innerHTML=n?[...[...PF.mitra].map(v=>['mitra',v,'Mitra']),...[...PF.wil].map(v=>['wil',v,'Region'])].map(([k,v,l])=>`<span class="fchip">${l}: <b>${esc(v)}</b><button type="button" data-fx="${k}" data-v="${esc(v)}" aria-label="Hapus filter ${esc(v)}">×</button></span>`).join('')+'<button type="button" class="btn sm" data-fclr>Hapus semua filter</button>':'';
-  el.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{PF[b.dataset.fx].delete(b.dataset.v);renderPipe()});
-  const c=el.querySelector('[data-fclr]');if(c)c.onclick=()=>{PF.mitra.clear();PF.wil.clear();renderPipe()}}
-function pfOpen(){const pop=$('#pFpop');if(!pop.classList.contains('hidden')){pop.classList.add('hidden');return}
-  const O=pfOpts(),Dr={mitra:new Set(PF.mitra),wil:new Set(PF.wil)},RF=[];
-  const field=(k,lbl,ph)=>`<div class="fp-f"><div class="fp-l">${lbl}</div><div class="ms" data-k="${k}"><div class="ms-box"><span class="ms-tags"></span><input class="ms-in" placeholder="${ph}" autocomplete="off" spellcheck="false"></div><div class="ms-ls hidden"></div></div></div>`;
-  pop.innerHTML=`<div class="fp-h">Filter</div>${field('mitra','Mitra','Ketik nama mitra…')}${field('wil','Region','Ketik region…')}<div class="fp-ft"><button type="button" class="btn sm" data-r>Reset</button><button type="button" class="btn sm pri" data-ok>Terapkan</button></div>`;
-  pop.classList.remove('hidden');
-  pop.querySelectorAll('.ms').forEach(ms=>{const k=ms.dataset.k,inp=ms.querySelector('.ms-in'),ls=ms.querySelector('.ms-ls'),tg=ms.querySelector('.ms-tags');
-    const draw=()=>{const q=inp.value.trim().toLowerCase();const L=O[k].filter(v=>!q||v.toLowerCase().includes(q));
-      ls.innerHTML=L.map(v=>`<label class="ms-o"><input type="checkbox" ${Dr[k].has(v)?'checked':''} data-v="${esc(v)}"><span>${esc(v)}</span></label>`).join('')||'<div class="cb-e">Tidak ditemukan</div>';
-      ls.querySelectorAll('input').forEach(c=>c.onchange=()=>{c.checked?Dr[k].add(c.dataset.v):Dr[k].delete(c.dataset.v);tags()})};
-    const tags=()=>{tg.innerHTML=[...Dr[k]].map(v=>`<span class="ms-t">${esc(v)}<button type="button" data-v="${esc(v)}" aria-label="Hapus ${esc(v)}">×</button></span>`).join('');
-      tg.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();Dr[k].delete(b.dataset.v);tags();if(!ls.classList.contains('hidden'))draw()})};
-    inp.onfocus=()=>{pop.querySelectorAll('.ms-ls').forEach(x=>{if(x!==ls)x.classList.add('hidden')});ls.classList.remove('hidden');draw()};
-    inp.oninput=()=>{ls.classList.remove('hidden');draw()};
-    inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const f=ls.querySelector('input:not(:checked)');if(f&&inp.value.trim()){f.checked=true;f.onchange()}inp.value='';draw();ls.classList.add('hidden')}
-      else if(e.key==='Backspace'&&!inp.value&&Dr[k].size){Dr[k].delete([...Dr[k]].pop());tags();draw()}else if(e.key==='Escape')ls.classList.add('hidden')};
-    ms.querySelector('.ms-box').onclick=()=>inp.focus();RF.push(()=>{tags();ls.classList.add('hidden')});tags()});
-  pop.onmousedown=e=>{if(!e.target.closest('.ms,.fp-ft'))pop.querySelectorAll('.ms-ls').forEach(x=>x.classList.add('hidden'))};
-  pop.querySelector('[data-r]').onclick=()=>{Dr.mitra.clear();Dr.wil.clear();RF.forEach(f=>f())};
-  pop.querySelector('[data-ok]').onclick=()=>{PF.mitra=Dr.mitra;PF.wil=Dr.wil;pop.classList.add('hidden');renderPipe()}}
+function pfChips(){const el=$('#pFchips'),nb=$('#pFn');if(!el)return;const L=[...(pJ?[['j',pJ,'Jenis']]:[]),...[...PF.mitra].map(v=>['mitra',v,'Mitra']),...[...PF.wil].map(v=>['wil',v,'Region'])];const n=L.length;
+  nb.textContent=n||'';nb.classList.toggle('hidden',!n);$('#pFbtn').classList.toggle('on',!!n);
+  el.innerHTML=n?L.map(([k,v,l])=>`<span class="fchip">${l}: <b>${esc(v)}</b><button type="button" data-fx="${k}" data-v="${esc(v)}" aria-label="Hapus filter ${esc(v)}">×</button></span>`).join('')+'<button type="button" class="btn sm" data-fclr>Hapus semua filter</button>':'';
+  el.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{if(b.dataset.fx==='j')pJ='';else PF[b.dataset.fx].delete(b.dataset.v);renderPipe()});
+  const c=el.querySelector('[data-fclr]');if(c)c.onclick=()=>{pJ='';PF.mitra.clear();PF.wil.clear();renderPipe()}}
+function pfOpen(){const O=pfOpts();fPanel($('#pFpop'),{draft:{j:pJ,mitra:new Set(PF.mitra),wil:new Set(PF.wil)},
+  fields:[{k:'j',label:'Jenis tim',type:'sel',opts:[['','Semua (IKR & Sales)'],['IKR','IKR'],['Sales','Sales']]},{k:'mitra',label:'Mitra',type:'ms',ph:'Ketik nama mitra…',opts:O.mitra},{k:'wil',label:'Region',type:'ms',ph:'Ketik region…',opts:O.wil}],
+  reset:D=>{D.j='';D.mitra.clear();D.wil.clear()},apply:D=>{pJ=D.j;PF.mitra=D.mitra;PF.wil=D.wil;renderPipe()}})}
+/* Ikon unduh (kanan atas) di menu Pendaftaran: Excel / PDF */
+function pipeRows(){const q=$('#pQ').value.toLowerCase(),arsip=$('#pArsip').checked;
+  return S.admin.tims.filter(t=>pfOk(t)&&(!pJ||t.jenis===pJ)&&(arsip||t.status!=='Nonaktif')&&(!q||Object.values(t).join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>a.mitra.localeCompare(b.mitra)||a.jenis.localeCompare(b.jenis)||aName(a).localeCompare(aName(b)))}
+async function pipePdf(){const T=pipeRows();if(!T.length){toast('Tidak ada tim untuk diexport',true);return}
+  try{toast('Menyiapkan PDF…');await loadJsPDF();const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});const W=doc.internal.pageSize.getWidth();
+    const STL={Daftar:'Mitra submit',Kontrak:'Verifikasi',Akun:'Verifikasi',Aktif:'Aktif',Nonaktif:'Nonaktif',Ditolak:'Ditolak'};
+    const SC={Aktif:[47,158,91],Ditolak:[208,85,58],Nonaktif:[120,120,120],Daftar:[208,138,30],Kontrak:[42,120,214],Akun:[42,120,214]};
+    const f=[pJ?'Jenis: '+pJ:'',PF.mitra.size?'Mitra: '+[...PF.mitra].join(', '):'',PF.wil.size?'Region: '+[...PF.wil].join(', '):'',$('#pQ').value.trim()?'Cari: '+$('#pQ').value.trim():''].filter(Boolean).join(' · ')||'Semua tim';
+    const cn=k=>T.filter(t=>k.includes(t.status)).length;
+    doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('Tracking Pendaftaran Tim',14,15);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(90);
+    doc.text(doc.splitTextToSize(f,W-90),14,21);doc.text(`${T.length} tim · Aktif ${cn(['Aktif'])} · Proses daftar ${cn(['Daftar','Kontrak','Akun'])} · Ditolak ${cn(['Ditolak'])} · Nonaktif ${cn(['Nonaktif'])}`,14,27);
+    doc.text('Dicetak '+new Date().toLocaleString('id-ID'),W-14,15,{align:'right'});doc.setTextColor(0);
+    const head=['#','Mitra','Tim','Jenis','Anggota','Stasiun','Wilayah','ID akun','Tgl daftar','Tgl aktif','Status'];
+    const body=T.map((t,i)=>[i+1,t.mitra||'–',aName(t),t.jenis||'',names(t)||'–',t.stasiun||'–',t.wilayah||'–',[t.id_akun_1,t.id_akun_2].filter(Boolean).join(', ')||'–',t.created_at?fmtD(String(t.created_at).slice(0,10)):'–',t.tgl_aktif?fmtD(String(t.tgl_aktif).slice(0,10)):'–',STL[t.status]||t.status||'']);
+    doc.autoTable({head:[head],body,startY:32,theme:'grid',styles:{fontSize:7.8,cellPadding:1.7,valign:'middle',lineColor:[225,229,236]},headStyles:{fillColor:[16,36,72],textColor:255,fontStyle:'bold',halign:'center'},
+      alternateRowStyles:{fillColor:[247,249,252]},columnStyles:{0:{halign:'center',cellWidth:8},3:{halign:'center'},8:{halign:'center'},9:{halign:'center'},10:{halign:'center',fontStyle:'bold'}},
+      didParseCell:d=>{if(d.section==='body'&&d.column.index===10)d.cell.styles.textColor=SC[T[d.row.index].status]||[0,0,0]},
+      didDrawPage:()=>{const h=doc.internal.pageSize.getHeight();doc.setFontSize(8);doc.setTextColor(140);doc.text('Program Subsidi Sales & IKR Starlite',14,h-7);doc.text('Hal. '+doc.internal.getNumberOfPages(),W-14,h-7,{align:'right'});doc.setTextColor(0)}});
+    const fm=PF.mitra.size===1?[...PF.mitra][0].replace(/\s+/g,'_')+'-':'';doc.save(`Data-Tim-Mitra-Starlite-${fm}${ymd(new Date())}.pdf`.replace(/[^\w\-.]+/g,'_'));toast('PDF diunduh')}
+  catch(e){toast(e.message,true)}}
+{const w=$('#dlW'),b=$('#dlBtn'),m=$('#dlMenu');const close=()=>{m.classList.add('hidden');b.setAttribute('aria-expanded','false')};
+  b.onclick=e=>{e.stopPropagation();const o=m.classList.contains('hidden');m.classList.toggle('hidden',!o);b.setAttribute('aria-expanded',String(o))};
+  document.addEventListener('click',e=>{if(!w.contains(e.target))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  m.querySelectorAll('[data-dl]').forEach(x=>x.onclick=()=>{close();if(x.dataset.dl==='xls')exportTimXlsx($('#dlProg'));else pipePdf()})}
 document.addEventListener('mousedown',e=>{const p=$('#pFpop');if(p&&!p.classList.contains('hidden')&&!e.target.closest('#pFpop,#pFbtn'))p.classList.add('hidden')});
 document.addEventListener('keydown',e=>{const p=$('#pFpop');if(e.key==='Escape'&&p&&!p.classList.contains('hidden')&&!e.target.closest('.ms'))p.classList.add('hidden')});
 function renderPipe(){
+  $('#dlW').classList.toggle('hidden',S.view!=='tracking');
   const q=$('#pQ').value.toLowerCase(),fm=PF.mitra.size,arsip=$('#pArsip').checked;pfChips();
   const T=S.admin.tims.filter(t=>pfOk(t)&&(!pJ||t.jenis===pJ)&&(!q||Object.values(t).join(' ').toLowerCase().includes(q)));
   const by=s=>T.filter(t=>pStage(t)===s);
@@ -2199,9 +2222,10 @@ function renderHome(){
   const paidPrev=bPrev.filter(b=>b.status==='Dibayar').reduce((s,b)=>s+paidV(b),0),openB=B.filter(b=>['Diajukan','Revisi','Dicek'].includes(b.status));
   const noId=aktif.filter(t=>!t.id_akun_1&&!t.id_akun_2);
   const unm=new Set(S.admin.ach.filter(a=>!a.tim_id).map(a=>a.id_akun)).size,needPay=B.filter(b=>b.status==='Dicek').length,noBill=aktif.filter(t=>!invOfTeam(t.id,prev)).length;
+  const WOB={};{const WM=woTimMap(T);(IWO.cache[per]||[]).forEach(w=>{const x=WM[String(w.nama_ikr||'').trim().toUpperCase()];if(x&&woGrp({...w,m:x})==='blm')WOB[x.t.mitra]=(WOB[x.t.mitra]||0)+1})}
   const mit=[...new Set([...mitraList(),...T.map(t=>t.mitra)])].map(m=>{const L=T.filter(t=>t.mitra===m),A=L.filter(t=>t.status==='Aktif');const cs=calcs.filter(r=>r.t.mitra===m);
     const first=L.filter(t=>t.status!=='Ditolak').map(t=>String(t.tgl_aktif||'').slice(0,10)).filter(Boolean).sort()[0]||'';
-    return{m,L,cs,first,n:L.length,ikr:L.filter(t=>t.jenis==='IKR'&&!['Ditolak'].includes(t.status)).length,sls:L.filter(t=>t.jenis==='Sales'&&!['Ditolak'].includes(t.status)).length,a:A.length,onb:L.filter(t=>['Daftar','Kontrak','Akun'].includes(t.status)).length,tolak:L.filter(t=>t.status==='Ditolak').length,hc:cs.reduce((s,r)=>s+r.x.hc,0),cap:cs.length?cs.reduce((s,r)=>s+r.x.pct,0)/cs.length:null,est:cs.reduce((s,r)=>s+r.pay,0),
+    return{m,L,cs,first,n:L.length,ikr:A.filter(t=>t.jenis==='IKR').length,sls:A.filter(t=>t.jenis==='Sales').length,blm:WOB[m]||0,a:A.length,onb:L.filter(t=>['Daftar','Kontrak','Akun'].includes(t.status)).length,tolak:L.filter(t=>t.status==='Ditolak').length,hc:cs.reduce((s,r)=>s+r.x.hc,0),cap:cs.length?cs.reduce((s,r)=>s+r.x.pct,0)/cs.length:null,est:cs.reduce((s,r)=>s+r.pay,0),
       paid:B.filter(b=>b.periode===prev&&b.status==='Dibayar'&&b.mitra===m).reduce((s,b)=>s+paidV(b),0)}});
   const todo=[[onb.filter(t=>t.status==='Daftar').length,'pendaftaran tim baru menunggu verifikasi','#tracking'],[onb.filter(t=>t.status!=='Daftar').length,'tim sedang diverifikasi (ID IKR & kata sandi)','#tracking'],[noId.length,'tim aktif belum punya IKR/Sales ID','#tracking'],
     [unm,'ID pencapaian belum terhubung ke tim','#input'],[B.filter(b=>b.status==='Diajukan').length,'invoice diajukan mitra menunggu dicek Finance','#tagihan'],[needPay,'invoice sudah dicek, menunggu pembayaran '+PAYER,'#tagihan'],[noBill,'tim aktif belum masuk invoice '+perLabel(prev),'#tagihan']].filter(x=>x[0]>0);
@@ -2228,9 +2252,9 @@ function renderHome(){
     <div class="kpi"><div class="k">Estimasi tagihan bulan ini</div><div class="v">${rpS(est)}</div><div class="d">gaji wilayah · prorata target</div></div>
     <div class="kpi"><div class="k">Dibayar ${esc(perLabel(prev))}</div><div class="v">${rpS(paidPrev)}</div><div class="d">${bPrev.filter(b=>b.status==='Dibayar').length}/${bPrev.length} invoice · ${openB.length} belum lunas</div></div>`,
    mitra:`<div class="card" style="padding:0;margin-bottom:22px"><div style="padding:16px 18px 10px"><h2>Performa Mitra</h2><p class="sub" style="margin:2px 0 0">Diurutkan dari aktivasi (HC) terbanyak bulan ini · klik nama mitra untuk melihat performa timnya</p></div>
-     <div class="tbl-wrap msum"><table class="mtbl"><thead><tr><th class="c" style="width:44px">#</th><th>Mitra</th><th class="c" title="HC = WO pelanggan yang sudah aktif bulan ini">HC bulan ini<br><small style="font-weight:500;color:var(--muted)">WO sudah aktif</small></th><th>Capaian rata-rata</th><th class="c"><span class="jdot ikr"></span>Tim IKR</th><th class="c"><span class="jdot sls"></span>Tim Sales</th><th class="c" title="Tim yang sudah didaftarkan mitra tapi belum selesai verifikasi">Proses daftar</th><th class="c">Tim aktif</th><th class="c" title="Akun / tim yang pendaftarannya ditolak">Ditolak</th><th title="Tanggal akun tim pertama mitra ini aktif dan sudah berapa lama">Akun pertama aktif</th><th class="l">Estimasi tagihan</th><th class="l">Dibayar bulan lalu</th></tr></thead><tbody>
+     <div class="tbl-wrap msum"><table class="mtbl"><thead><tr><th class="c" style="width:44px">#</th><th>Mitra</th><th class="c" title="WO pelanggan yang sudah aktif bulan ini (dihitung sebagai HC)">WO sudah aktif</th><th class="c" title="WO bulan ini yang belum aktivasi (menunggu pembayaran / jadwal pasang / penugasan IKR)">WO belum aktivasi</th><th>Capaian rata-rata</th><th class="c" title="Hanya akun tim yang sudah aktif"><span class="jdot ikr"></span>Tim IKR<br><small style="font-weight:500;color:var(--muted)">akun aktif</small></th><th class="c" title="Hanya akun tim yang sudah aktif"><span class="jdot sls"></span>Tim Sales<br><small style="font-weight:500;color:var(--muted)">akun aktif</small></th><th class="c" title="Tim yang sudah didaftarkan mitra tapi belum selesai verifikasi">Proses daftar</th><th class="c">Tim aktif</th><th class="c" title="Akun / tim yang pendaftarannya ditolak">Ditolak</th><th title="Tanggal akun tim pertama mitra ini aktif dan sudah berapa lama">Akun pertama aktif</th><th class="l">Estimasi tagihan</th><th class="l">Dibayar bulan lalu</th></tr></thead><tbody>
      ${mit.slice().sort((a,b)=>b.hc-a.hc||b.a-a.a||a.m.localeCompare(b.m)).map((x,rk)=>{const k=mit.indexOf(x);const cell=(key,v,txt)=>`<td class="c"><button type="button" class="mcell ${v?'':'z'}" data-mx="${k}" data-key="${key}" ${v?'':'disabled'}>${txt}</button></td>`;
-       return `<tr data-mrow="${k}"><td class="c"><span class="mrank${rk<3&&x.hc?' top':''}">${rk+1}</span></td><td class="mname"><a class="mlink" href="#" data-mp="${esc(x.m)}" title="Lihat performa tim ${esc(x.m)}">${esc(x.m)}</a></td>${cell('hc',x.hc,nf(x.hc))}<td class="capc"><button type="button" class="mcell ${x.cap!=null?'':'z'}" data-mx="${k}" data-key="cap" ${x.cap!=null?'':'disabled'}><span class="cap-bar" style="--kc2:${x.cap>=.8?'#2f8a4a':x.cap>=.4?'#c7861d':'#c4553a'}"><i><b style="width:${Math.min(100,(x.cap||0)*100)}%"></b></i><em>${pct(x.cap)}</em></span></button></td>${cell('ikr',x.ikr,x.ikr)}${cell('sls',x.sls,x.sls)}${cell('onb',x.onb,x.onb||'–')}${cell('a',x.a,x.a)}${cell('tolak',x.tolak,x.tolak)}<td style="white-space:nowrap">${x.first?`${fmtD(x.first)}<span class="lama">${esc(lama(x.first))}</span>`:'<span class="sub2">–</span>'}</td><td class="l">${rp(x.est)}</td><td class="l">${rp(x.paid)}</td></tr>`}).join('')}
+       return `<tr data-mrow="${k}"><td class="c"><span class="mrank${rk<3&&x.hc?' top':''}">${rk+1}</span></td><td class="mname"><a class="mlink" href="#" data-mp="${esc(x.m)}" title="Lihat performa tim ${esc(x.m)}">${esc(x.m)}</a></td>${cell('hc',x.hc,nf(x.hc))}<td class="c"><button type="button" class="mcell ${x.blm?'':'z'}" data-wob="${esc(x.m)}" ${x.blm?'':'disabled'} title="Buka daftar WO belum aktivasi">${nf(x.blm)}</button></td><td class="capc"><button type="button" class="mcell ${x.cap!=null?'':'z'}" data-mx="${k}" data-key="cap" ${x.cap!=null?'':'disabled'}><span class="cap-bar" style="--kc2:${x.cap>=.8?'#2f8a4a':x.cap>=.4?'#c7861d':'#c4553a'}"><i><b style="width:${Math.min(100,(x.cap||0)*100)}%"></b></i><em>${pct(x.cap)}</em></span></button></td>${cell('ikr',x.ikr,x.ikr)}${cell('sls',x.sls,x.sls)}${cell('onb',x.onb,x.onb||'–')}${cell('a',x.a,x.a)}${cell('tolak',x.tolak,x.tolak)}<td style="white-space:nowrap">${x.first?`${fmtD(x.first)}<span class="lama">${esc(lama(x.first))}</span>`:'<span class="sub2">–</span>'}</td><td class="l">${rp(x.est)}</td><td class="l">${rp(x.paid)}</td></tr>`}).join('')}
      </tbody></table></div></div>`};
 }
 
@@ -2243,8 +2267,8 @@ function animNums(){$$('#dBody .kpi .v').forEach((el,i)=>{const t=el.textContent
 function mitDetail(btn){const k=+btn.dataset.mx,key=btn.dataset.key,x=HOME_MIT[k];if(!x)return;const tr=btn.closest('tr');
   const open=tr.nextElementSibling&&tr.nextElementSibling.classList.contains('mdet')?tr.nextElementSibling:null;const was=btn.classList.contains('on');
   tr.parentElement.querySelectorAll('.mcell.on').forEach(b=>b.classList.remove('on'));if(open)open.remove();if(was)return;btn.classList.add('on');
-  const live=x.L.filter(t=>t.status!=='Ditolak');const ttl={ikr:'Tim IKR',sls:'Tim Sales',a:'Tim aktif',tolak:'Akun ditolak',onb:'Proses daftar',hc:'HC bulan ini per tim',cap:'Capaian target per tim'}[key];
-  let L=key==='tolak'?x.L.filter(t=>t.status==='Ditolak'):key==='ikr'?live.filter(t=>t.jenis==='IKR'):key==='sls'?live.filter(t=>t.jenis==='Sales'):key==='a'?live.filter(t=>t.status==='Aktif'):key==='onb'?live.filter(t=>['Daftar','Kontrak','Akun'].includes(t.status)):x.cs.map(r=>r.t);
+  const live=x.L.filter(t=>t.status!=='Ditolak');const ttl={ikr:'Tim IKR (akun aktif)',sls:'Tim Sales (akun aktif)',a:'Tim aktif',tolak:'Akun ditolak',onb:'Proses daftar',hc:'WO sudah aktif bulan ini per tim',cap:'Capaian target per tim'}[key];
+  let L=key==='tolak'?x.L.filter(t=>t.status==='Ditolak'):key==='ikr'?live.filter(t=>t.jenis==='IKR'&&t.status==='Aktif'):key==='sls'?live.filter(t=>t.jenis==='Sales'&&t.status==='Aktif'):key==='a'?live.filter(t=>t.status==='Aktif'):key==='onb'?live.filter(t=>['Daftar','Kontrak','Akun'].includes(t.status)):x.cs.map(r=>r.t);
   const cOf=t=>x.cs.find(r=>r.t.id===t.id)?.x;if(key==='hc'||key==='cap')L=L.slice().sort((a,b)=>((cOf(b)||{})[key==='hc'?'hc':'pct']||0)-((cOf(a)||{})[key==='hc'?'hc':'pct']||0));
   const stl=t=>({Daftar:'Mitra submit',Kontrak:'Verifikasi',Akun:'Verifikasi',Aktif:'Aktif',Nonaktif:'Nonaktif',Ditolak:'Ditolak'+(t.alasan_tolak?' · '+t.alasan_tolak:'')}[t.status]||t.status);
   const d=document.createElement('tr');d.className='mdet';
